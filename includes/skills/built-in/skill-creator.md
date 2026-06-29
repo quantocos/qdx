@@ -1,6 +1,6 @@
 ---
 # SPDX-FileCopyrightText: 2024 Anthropic, PBC
-# SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
+# SPDX-FileCopyrightText: 2026 QHIPL <dev@mcp.quantocos.com>
 # SPDX-License-Identifier: Apache-2.0
 # Adapted from Anthropic's skill-creator (Apache-2.0) for QMCP's flat
 # single-document skill model. Original: https://github.com/anthropics/skills

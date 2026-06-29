@@ -4,7 +4,7 @@
 
 MCP server that gives AI agents full access to WordPress through PHP execution and filesystem operations.
 
-For documentation, visit [internal.quantocos.com](https://internal.quantocos.com).
+For documentation, visit [mcp.quantocos.com](https://mcp.quantocos.com/qmcp).
 
 ## Contributing
 

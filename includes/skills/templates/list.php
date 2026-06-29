@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
+// SPDX-FileCopyrightText: 2026 QHIPL <dev@mcp.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -418,7 +418,7 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                         domain: 'qmcp',
                     ),
                     esc_html($group['label']),
-                    '<a href="https://internal.quantocos.com/pro/?utm_source=plugin&utm_medium=skills" target="_blank" rel="noopener">',
+                    '<a href="https://mcp.quantocos.com/qmcp/pro/?utm_source=plugin&utm_medium=skills" target="_blank" rel="noopener">',
                     '</a>',
                 );
                 ?>

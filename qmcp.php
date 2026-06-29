@@ -1,19 +1,19 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 QHIPL <dev@internal.quantocos.com>
+// SPDX-FileCopyrightText: 2026 QHIPL <dev@mcp.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
 /**
  * Plugin Name: QMCP
- * Plugin URI: https://internal.quantocos.com
+ * Plugin URI: https://mcp.quantocos.com/qmcp
  * Description: MCP server that gives AI agents full access to WordPress through PHP execution and filesystem operations. Elementor design system intelligence layer by Quantocos.
  * Version: 1.7.1
  * Requires at least: 6.9
  * Requires PHP: 8.0
  * Author: QHIPL
- * Author URI: https://internal.quantocos.com
+ * Author URI: https://mcp.quantocos.com/qmcp
  * License: AGPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/agpl-3.0.html
  * Text Domain: qmcp
