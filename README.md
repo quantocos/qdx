@@ -1,15 +1,29 @@
-<p align="center">
-  <img src="assets/banner.png" alt="QMCP" />
-</p>
+# Quantocos WordPress Platform
 
-MCP server that gives AI agents full access to WordPress through PHP execution and filesystem operations.
+Monorepo containing QMCP and QELM plugins.
 
-For documentation, visit [mcp.quantocos.com](https://mcp.quantocos.com/qmcp).
+## Structure
 
-## Contributing
+```
+/
+├── QMCP/          WordPress MCP server (Novamira fork, rebranded)
+│   ├── qmcp.php   Main plugin file
+│   ├── includes/  Core abilities, skills, admin
+│   ├── assets/    Plugin assets
+│   └── ...
+├── QELM/          (upcoming)
+├── CLAUDE.md      Root agent instructions
+└── .gitignore
+```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+## Plugins
 
-## License
+- **QMCP** — Quantocos WordPress MCP. AI agent access to WordPress via MCP protocol. Elementor design system intelligence layer.
+- **QELM** — (TBD)
 
-[AGPL-3.0-or-later](https://www.gnu.org/licenses/agpl-3.0.html)
+## Development
+
+Each plugin is installed via symlink to a LocalWP site:
+```bash
+ln -s /path/to/QMCP /path/to/localwp/site/wp-content/plugins/qmcp
+```

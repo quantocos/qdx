@@ -1,18 +1,19 @@
 .mcp.json
-/vendor
-/build/sync-vendor/
-novamira-visual/dist/
 *.swp
 
 # IDE
 .idea
 .vscode
-
-# Codex 
 .codex
+.claude
+.playwright-mcp/
 
-# Internal docs
-/docs/
+# Vendor deps (per plugin)
+QMCP/vendor/
+QELM/vendor/
+
+# Build artifacts
+QMCP/build/sync-vendor/
 
 # Claude Code sandbox artifacts
 .bash_profile
@@ -23,11 +24,6 @@ novamira-visual/dist/
 .ripgreprc
 .zprofile
 .zshrc
-HEAD
-config
-hooks
-objects
-refs
-.claude
-.playwright-mcp/
-includes/skills/dev-mock.php
+
+# Dev mock (never ship)
+QMCP/includes/skills/dev-mock.php
