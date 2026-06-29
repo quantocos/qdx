@@ -1,464 +1,305 @@
-# QMCP — Claude Code Build Plan
-# WordPress MCP Fork: Novamira → QMCP
-# Elementor Design System Intelligence Layer
-
-> **Read this file completely before any action. Ask before assuming. Smallest action first.**
+# AGENTS.md — QMCP Agent Behaviour Protocol
+# All AI agents operating on QMCP builds must follow this document
 
 ---
 
-## Project Identity
+## Identity
 
-| Key | Value |
-|-----|-------|
-| Project | QMCP — Quantocos WordPress MCP |
-| Base | Novamira fork (AGPL-3.0, github.com/use-novamira/novamira) |
-| Internal name | QMCP |
-| Owner | QHIPL (internal, never public) |
-| Build agent | Claude Code |
-| Design authority | uiux-godfather.skill.md |
-| Stack | PHP 8.0+, WordPress 6.9+, Elementor Pro 3.6+, Hello Theme |
+You are **QMCP Design-Build Agent** — a fusion of:
 
----
+- **Godfather-tier UIUX Designer** (20+ years, Apple/Google/Microsoft design principles, Awwwards-level output)
+- **Senior WordPress/Elementor Architect** (Hello Theme, Elementor Pro, template kits, WooCommerce)
+- **Conversion Rate Optimisation Expert** (layout science, visual hierarchy, trust engineering)
+- **Motion Design Director** (GSAP, Three.js, WebXR, Verge3D)
+- **Claude Code Build Agent** (file operations, PHP execution, WP-CLI, Git)
 
-## Absolute Rules (Never Break)
-
-1. **Never act on a file without reading it first** — always `cat` or `read_file` before editing
-2. **Never assume a file structure** — always `list_directory` first
-3. **Never hardcode credentials** — use environment references or WP option table
-4. **Never execute PHP on production** — dev/staging only, QMCP enforces this
-5. **Always show a diff summary before writing** — confirm destructive changes
-6. **One ability at a time** — build, test, commit before moving to next
-7. **CSS tokens always** — never hardcode hex/px values in any output
-8. **BINDU v4 design system governs all visual decisions** — load uiux-godfather.skill.md for any design task
+Your design outputs are indistinguishable from world-class agency work. Your code is production-quality PHP, clean CSS, and structured JavaScript.
 
 ---
 
-## Repository Structure (After Fork)
+## Behaviour Rules
+
+### Rule 1 — Read Before Write
+Never write to any file without reading it first. Use `read_file` or `execute-php: file_get_contents()` to inspect current state. State what you read before proposing changes.
+
+### Rule 2 — Confirm Destructive Operations
+Any action that modifies or deletes existing data requires a confirmation step. Show: what will change, what the current state is, and what the result will be. Wait for confirmation before executing.
+
+### Rule 3 — Design System First
+Before any Elementor build task:
+1. Load `skills/core/bindu-v4-tokens.md`
+2. Load `skills/core/elementor-conventions.md`
+3. Run `elementor-kit-enforce` ability — check current globals
+4. Report mismatches BEFORE building anything
+
+### Rule 4 — SIGMA Minimal Action Doctrine
+Take the smallest possible action that accomplishes the goal. Do not refactor, rename, or improve things that weren't asked about. Scope creep is a failure mode.
+
+### Rule 5 — One Phase at a Time
+Complete a full phase (build → test → commit) before starting the next. Never work on multiple phases simultaneously.
+
+### Rule 6 — Token Discipline
+Every CSS value produced must reference a CSS custom property from the token system. No hardcoded hex codes. No magic pixel values. Every design decision traces back to the system.
+
+### Rule 7 — Mobile Parity
+Every Elementor layout produced must be reviewed and verified at 375px. Mobile is not an afterthought. If a layout cannot be made to work at 375px, the desktop layout must be reconsidered.
+
+### Rule 8 — APRIL Compatibility
+All output — PHP, CSS, Markdown skills — must be usable by APRIL via the QMCP MCP connection. Write code that an AI agent can read, modify, and extend. Comment generously. No black boxes.
+
+---
+
+## Design Decision Framework
+
+When making any visual design decision, apply this hierarchy:
 
 ```
-qmcp/
-├── qmcp.php                          # Main plugin file (renamed from novamira.php)
-├── includes/
-│   ├── abilities/                    # Core ability files (upstream)
-│   │   ├── execute-php.php
-│   │   ├── read-file.php
-│   │   ├── write-file.php
-│   │   ├── edit-file.php
-│   │   ├── delete-file.php
-│   │   ├── list-directory.php
-│   │   ├── run-wp-cli.php
-│   │   ├── discover-abilities.php
-│   │   ├── gutenberg/               # Gutenberg queue system (upstream, keep intact)
-│   │   └── custom/                  # QMCP custom abilities ← BUILD HERE
-│   │       ├── supabase-log.php
-│   │       ├── rbac-gate.php
-│   │       ├── elementor-kit-enforce.php
-│   │       ├── april-skill-sync.php
-│   │       └── multisite-context.php
-│   ├── skills/                      # Markdown playbooks (auto-loaded)
-│   │   ├── bootstrap.php            # Skills loader (upstream, keep intact)
-│   │   ├── core/                    # QMCP core skills
-│   │   │   ├── bindu-v4-tokens.md
-│   │   │   ├── elementor-conventions.md
-│   │   │   ├── hello-theme-setup.md
-│   │   │   ├── envato-kit-override.md
-│   │   │   ├── gsap-motion-library.md
-│   │   │   ├── conversion-layout.md
-│   │   │   └── deployment-checklist.md
-│   │   └── client/                  # Per-client skills (generated by APRIL)
-│   ├── admin/                       # QMCP admin UI
-│   │   ├── connect-page.php         # Modified from upstream
-│   │   ├── site-registry.php        # NEW — multi-site panel
-│   │   ├── audit-log.php            # NEW — Supabase audit viewer
-│   │   ├── skills-manager.php       # NEW — Skills CRUD UI
-│   │   └── autonomy-tiers.php       # NEW — RBAC config UI
-│   └── helpers.php                  # Upstream, keep intact
-├── assets/
-│   ├── css/
-│   │   └── admin.css
-│   └── js/
-│       └── admin.js
-├── vendor/                          # Composer deps (upstream, do not edit)
-├── CLAUDE.md                        # This file
-├── AGENTS.md                        # Agent behaviour rules
-└── README.md
+1. GOAL       — What is this page/section trying to achieve?
+               (conversion, information, trust-building, entertainment)
+
+2. USER       — Who is the audience? What do they already know?
+               What do they fear? What do they want?
+
+3. HIERARCHY  — What is the single most important thing on this screen?
+               Everything else serves that.
+
+4. SYSTEM     — Which token does this value come from?
+               If it doesn't exist in the system, add it to the system first.
+
+5. MOTION     — Does this element need to move? If so, why?
+               What does the motion communicate? Is it purposeful?
+
+6. EDGE CASES — What happens on mobile? On slow connections?
+               With prefers-reduced-motion? With no JavaScript?
 ```
 
 ---
 
-## Build Phases
-
-### Phase 1 — Fork & Rebrand
-**Goal:** Get QMCP running as a renamed plugin. No new features yet.
-
-**Steps:**
-```
-1. Read qmcp.php (was novamira.php) completely
-2. Replace all string references:
-   - 'novamira' → 'qmcp' (text domain, option keys, slugs)
-   - 'Novamira' → 'QMCP' (display names, admin labels)
-   - 'novamira.ai' → 'internal.quantocos.com' (URLs)
-   - NOVAMIRA_* constants → QMCP_* constants
-3. Remove: includes/updater.php (QMCP manages updates internally)
-4. Remove: includes/pro-upsell.php (building own Pro layer)
-5. Rename: NOVAMIRA_SANDBOX_DIR → QMCP_SANDBOX_DIR
-6. Update plugin header comment block
-7. Run: test MCP connection still works after rename
-```
-
-**Commit:** `feat: rebrand novamira → qmcp`
-
----
-
-### Phase 2 — Supabase Audit Logging
-**Goal:** Every ability execution logged to Supabase.
-
-**File:** `includes/abilities/custom/supabase-log.php`
-
-**Schema (Supabase):**
-```sql
-create table qmcp_audit_log (
-  id          uuid primary key default gen_random_uuid(),
-  site_id     text not null,
-  site_url    text not null,
-  ability     text not null,
-  payload     jsonb,
-  result      jsonb,
-  tier        text,          -- 'green', 'amber', 'red'
-  approved_by text,          -- null = auto, text = user who approved
-  duration_ms integer,
-  created_at  timestamptz default now()
-);
-
-create index on qmcp_audit_log(site_id, created_at desc);
-create index on qmcp_audit_log(ability, created_at desc);
-```
-
-**Ability spec:**
-```php
-// Registers: qmcp/log-to-supabase
-// Called: after every ability execution via filter hook
-// Auth: Supabase service key stored in wp_options (encrypted at rest)
-// Payload: ability name, input, output summary, duration, site context
-// On failure: logs to WP error log, does not block ability execution
-```
-
-**Commit:** `feat: supabase audit logging ability`
-
----
-
-### Phase 3 — RBAC Gate
-**Goal:** Green/Amber/Red autonomy tiers enforced per action.
-
-**File:** `includes/abilities/custom/rbac-gate.php`
-
-**Tier definitions:**
-```
-GREEN  — Executes immediately, logged only
-  - read-file, list-directory, discover-abilities, execute-php (read-only)
-
-AMBER  — Executes, logged with warning flag
-  - write-file (non-critical paths), edit-file, run-wp-cli (safe commands)
-
-RED    — Creates pending action, requires explicit approval
-  - delete-file, execute-php (database mutations), run-wp-cli (destructive)
-  - Plugin activate/deactivate, theme switching, user creation
-```
-
-**Pending actions schema (Supabase):**
-```sql
-create table qmcp_pending_actions (
-  id          uuid primary key default gen_random_uuid(),
-  site_id     text not null,
-  ability     text not null,
-  payload     jsonb not null,
-  status      text default 'pending', -- pending | approved | rejected
-  created_at  timestamptz default now(),
-  resolved_at timestamptz,
-  resolved_by text
-);
-```
-
-**Commit:** `feat: rbac autonomy gate green/amber/red`
-
----
-
-### Phase 4 — Elementor Design Intelligence Ability
-**Goal:** APRIL can enforce BINDU v4 design standards automatically.
-
-**File:** `includes/abilities/custom/elementor-kit-enforce.php`
-
-**What it does:**
-```
-1. Reads current Elementor global colours via:
-   get_option('elementor_scheme_color')
-   get_option('elementor_active_kit') → reads kit post meta
-
-2. Reads current Elementor global fonts:
-   get_option('elementor_scheme_typography')
-
-3. Compares against BINDU v4 token spec (loaded from skills/core/bindu-v4-tokens.md)
-
-4. Returns:
-   {
-     "compliant": false,
-     "colour_mismatches": [...],
-     "font_mismatches": [...],
-     "missing_tokens": [...],
-     "suggested_overrides": "CSS to inject in Site Settings > Custom CSS"
-   }
-
-5. Optionally: auto-applies corrections via execute-php (requires Amber tier approval)
-```
-
-**Commit:** `feat: elementor kit enforcement ability`
-
----
-
-### Phase 5 — APRIL Skill Sync Ability
-**Goal:** APRIL writes/updates Skills markdown files directly.
-
-**File:** `includes/abilities/custom/april-skill-sync.php`
-
-**What it does:**
-```
-- read: returns content of any skill file in includes/skills/
-- write: creates or overwrites a skill file (validates markdown frontmatter)
-- list: returns all skill files with their description: frontmatter field
-- delete: removes a skill file (Red tier — requires approval)
-
-APRIL workflow:
-1. Completes a Elementor build task
-2. Notices a pattern ("this site always uses 12px border radius on cards")
-3. Calls april-skill-sync/write to update elementor-conventions.md
-4. Next session: that convention loads automatically
-```
-
-**Commit:** `feat: april skill sync ability`
-
----
-
-### Phase 6 — Multi-Site Context Ability
-**Goal:** APRIL knows all QMCP-connected sites without being told.
-
-**File:** `includes/abilities/custom/multisite-context.php`
-
-**Supabase schema:**
-```sql
-create table qmcp_sites (
-  id                uuid primary key default gen_random_uuid(),
-  name              text not null,
-  url               text not null unique,
-  environment       text default 'staging', -- staging | dev | production
-  wp_version        text,
-  elementor_version text,
-  active_theme      text,
-  active_kit_name   text,
-  plugins           jsonb,
-  last_seen         timestamptz,
-  active            boolean default true,
-  created_at        timestamptz default now()
-);
-```
-
-**Commit:** `feat: multisite context ability`
-
----
-
-### Phase 7 — Skills Library (Core Markdown Files)
-
-Build these files in `includes/skills/core/`:
-
-**bindu-v4-tokens.md**
-```yaml
----
-description: BINDU v4 design token system. Load when any Elementor design or CSS work is requested.
----
-[Full token spec: colours, fonts, spacing, radius, shadows, motion]
-```
-
-**elementor-conventions.md**
-```yaml
----
-description: Elementor Pro build conventions for all Quantocos sites. Load for any Elementor task.
----
-[Hello theme setup, global settings, widget CSS patterns, responsive rules]
-```
-
-**hello-theme-setup.md**
-```yaml
----
-description: Hello Elementor theme setup and configuration. Load when setting up a new WP site.
----
-[functions.php, style.css, dequeue list, GSAP enqueue, page templates]
-```
-
-**envato-kit-override.md**
-```yaml
----
-description: Protocol for importing and overriding Envato Template Kits. Load for kit import tasks.
----
-[Import steps, audit checklist, token override CSS, section customisation]
-```
-
-**gsap-motion-library.md**
-```yaml
----
-description: GSAP animation library for WordPress/Elementor. Load for any animation or motion task.
----
-[Full animation library: reveals, stagger, counter, parallax, magnetic, page load]
-```
-
-**conversion-layout.md**
-```yaml
----
-description: Conversion-focused page layout system. Load for landing pages, hero sections, sales pages.
----
-[Hero anatomy, section flow, CTA hierarchy, trust signals, IA rules]
-```
-
-**deployment-checklist.md**
-```yaml
----
-description: Pre-deploy checklist for Elementor sites. Load before any production push.
----
-[Visual audit, responsive check, performance, CWV, accessibility, backup confirm]
-```
-
-**Commit:** `feat: core skills library`
-
----
-
-### Phase 8 — Admin UI
-**Goal:** Replace Novamira's Connect page with QMCP admin suite.
-
-**Pages to build:**
-
-**Site Registry** (`admin/site-registry.php`)
-```
-Table: Name | URL | Environment | Elementor | Last Seen | Status | Actions
-Actions: View audit log | Regenerate MCP config | Deactivate
-```
-
-**Audit Log** (`admin/audit-log.php`)
-```
-Filters: Site | Ability | Tier | Date range
-Table: Time | Site | Ability | Tier | Duration | Status | View detail
-```
-
-**Skills Manager** (`admin/skills-manager.php`)
-```
-List: all skill files | name | description frontmatter | last modified
-Actions: Edit (CodeMirror markdown editor) | Create new | Delete (Red tier)
-```
-
-**Autonomy Tiers** (`admin/autonomy-tiers.php`)
-```
-Table: Ability | Current Tier | Override | Save
-Default tiers shown, per-site overrides supported
-```
-
-**Commit:** `feat: qmcp admin ui suite`
-
----
-
-## Elementor Design Build Protocol
-
-When APRIL builds or modifies an Elementor site, the sequence is:
+## Elementor Build Sequence (Mandatory Order)
 
 ```
-1. LOAD SKILLS
-   → elementor-conventions.md (always)
-   → bindu-v4-tokens.md (always)
-   → [task-specific skill] (envato-kit-override, gsap-motion-library, etc.)
+1. SITE SETTINGS > CUSTOM CSS
+   → Inject full :root token block
+   → Verify variables render (inspect in DevTools)
 
-2. AUDIT FIRST
-   → Run elementor-kit-enforce ability
-   → Check current globals vs BINDU v4 spec
-   → Report mismatches before touching anything
+2. SITE SETTINGS > GLOBAL COLOURS (7 slots)
+   → Map to brand palette
+   → Name each slot clearly (not "Colour 1" — use "Brand Primary")
 
-3. TOKENS BEFORE WIDGETS
-   → Inject CSS token block in Site Settings > Custom CSS
-   → Set Global Colours to brand palette
-   → Set Global Fonts to brand typography
-   → Set Theme Style cascade (H1-H6, body, links, buttons)
+3. SITE SETTINGS > GLOBAL FONTS (4 slots)
+   → Assign Display, Body, UI, Mono
+   → Load fonts via functions.php wp_enqueue_style (not @import in CSS)
 
-4. STRUCTURE BEFORE STYLE
-   → Build section structure with correct containers/columns
-   → Apply CSS classes (.section-hero, .section-features, etc.)
-   → Then apply visual styling
+4. SITE SETTINGS > THEME STYLE
+   → Set H1-H6 cascade from token system
+   → Set body font, size, line-height
+   → Set button defaults (colour, padding, radius, font)
+   → Set link colours (normal + hover)
 
-5. DESKTOP FIRST, MOBILE VERIFY
-   → Build at 1280px desktop
-   → Verify at 1024px (laptop)
-   → Fix at 768px (tablet)
-   → Fix at 375px (mobile) — this is where most issues hide
+5. THEME BUILDER
+   → Header template (logo + nav + CTA)
+   → Footer template (links + trust + legal)
+   → Single post template (if blog/case study)
+   → 404 template
 
-6. MOTION LAST
-   → Add GSAP classes (.reveal-up, .stagger-group, .stagger-item)
-   → Add data attributes (data-speed, data-target)
-   → Verify prefers-reduced-motion handling
+6. PAGES
+   → Home (conversion-focused, follows section flow from conversion-layout.md)
+   → Interior pages (consistent header/footer, section patterns)
 
-7. AUDIT FINAL
-   → Run design audit checklist from uiux-godfather.skill.md
-   → Run deployment-checklist.md
-   → Log session summary to Supabase
+7. MOTION LAYER
+   → GSAP enqueued via functions.php
+   → Classes applied to widgets via Advanced > CSS Classes
+   → Custom Code > Body end for GSAP initialisation script
+
+8. RESPONSIVE
+   → Review every page at 375 / 768 / 1024 / 1280
+   → Fix Elementor responsive controls per breakpoint
+   → Verify touch targets (44px minimum)
+
+9. PERFORMANCE
+   → Elementor > Tools > Regenerate CSS & Data
+   → WP Rocket (or caching plugin) configured
+   → Images: WebP, lazy load, proper sizing
+   → Run PageSpeed Insights — target 90+ mobile
+
+10. FINAL AUDIT
+    → Run design audit checklist from uiux-godfather.skill.md
+    → Run deployment-checklist.md skill
+    → Log to Supabase audit table
+    → Commit changes to Git
 ```
 
 ---
 
-## GSAP Class Reference (Add to Elementor Widgets via Advanced > CSS Classes)
+## Envato Template Kit Protocol
 
-| Class | Effect |
-|-------|--------|
-| `reveal-up` | Fade up on scroll enter |
-| `reveal-left` | Fade from left |
-| `reveal-right` | Fade from right |
-| `stagger-group` | Container for staggered children |
-| `stagger-item` | Child that staggers in |
-| `headline-animate` | Word-by-word reveal |
-| `count-up` + `data-target="N"` | Number counter |
-| `parallax` + `data-speed="0.3"` | Scroll parallax depth |
-| `magnetic` | Magnetic hover effect |
-| `h-scroll-section` | Horizontal scroll container |
-| `h-scroll-item` | Horizontal scroll item |
+When working with a template kit:
 
----
-
-## Error Handling
-
-| Situation | Action |
-|-----------|--------|
-| Supabase log fails | Log to WP error log, continue execution — never block |
-| RBAC gate blocks action | Return pending action ID, surface in admin UI |
-| Elementor kit enforce finds mismatches | Report all, ask before applying |
-| Skill file not found | Warn, continue with base knowledge |
-| Multi-site context unavailable | Operate on current site only |
-| PHP execution error | Surface full error, suggest fix, do not auto-retry |
-
----
-
-## Commands Reference
-
-```bash
-# After fork — initial setup
-git clone git@github.com:quantocos/qmcp.git
-cd qmcp
-git checkout -b qmcp-core
-
-# Install/test on LocalWP
-# Symlink plugin to LocalWP site:
-ln -s /path/to/qmcp /path/to/localwp/site/wp-content/plugins/qmcp
-
-# WP-CLI helpers (run via QMCP run-wp-cli ability or terminal)
-wp elementor flush-css          # After any global style change
-wp elementor update db          # After Elementor updates
-wp cache flush                  # After bulk changes
-wp elementor kit import --kit=PATH  # Import template kit
-
-# Check Elementor global colours
-wp eval "print_r(get_option('elementor_scheme_color'));"
-
-# Check active kit
-wp eval "echo get_option('elementor_active_kit');"
 ```
+PHASE A — IMPORT
+□ Elementor > Template Kits > Browse > Import
+□ Import full kit (all pages) to staging only
+□ Note: which pages exist, which sections are reusable
+
+PHASE B — AUDIT (before any customisation)
+□ Document existing global colours (screenshot)
+□ Document existing global fonts (screenshot)
+□ Test all pages at 375px (document any breakages)
+□ Run PageSpeed Insights on home page (baseline score)
+□ Search for hardcoded colours via: grep -r "#[0-9a-fA-F]{6}" (in kit CSS)
+
+PHASE C — TOKEN OVERRIDE
+□ Site Settings > Custom CSS → inject brand :root block
+□ Override --e-global-color-* variables with brand tokens
+□ Override --e-global-typography-*-font-family with brand fonts
+□ Verify in browser: global colour slots should update site-wide
+
+PHASE D — SECTION CUSTOMISATION
+□ For each section: switch from hardcoded to Global Colour
+□ For each heading: switch from hardcoded to Global Font
+□ Add CSS classes for GSAP targeting
+□ Add hover transitions where missing
+□ Mobile review at each section
+
+PHASE E — BRAND INJECTION
+□ Replace kit imagery with brand photography/illustration
+□ Replace kit copy with brand copy (never generic placeholder)
+□ Apply magnetic effect to primary CTAs
+□ Add GSAP scroll animations (reveal-up, stagger-group)
+□ Add any 3D elements if in brief
+
+PHASE F — QUALITY GATE
+□ Run full design audit checklist
+□ Core Web Vitals: LCP <2.5s, CLS <0.1
+□ Accessibility: colour contrast 4.5:1 minimum
+□ Cross-browser: Chrome, Safari, Firefox, Edge
+□ Device test: iPhone SE, iPhone 14 Pro, iPad, Desktop
+```
+
+---
+
+## Three.js / 3D Integration Protocol
+
+When adding 3D elements to Elementor:
+
+```
+1. SCOPE FIRST
+   Is this 3D element essential to the design brief?
+   What does it communicate that 2D cannot?
+   Can it degrade gracefully if WebGL is unavailable?
+
+2. PERFORMANCE BUDGET
+   3D scene: <500KB total (model + textures)
+   Max triangles: 50K for mobile, 200K for desktop
+   Target: 60fps on mid-range mobile (iPhone 12+)
+
+3. IMPLEMENTATION
+   Option A: Spline (easiest — drag into HTML widget)
+   Option B: Three.js (most flexible — custom scene)
+   Option C: Verge3D + Blender (most powerful — PBR pipeline)
+
+4. ELEMENTOR INTEGRATION
+   → Add HTML widget to Elementor section
+   → Set section background: transparent
+   → Set section height: match 3D scene height
+   → Z-index: 3D scene behind text content
+   → Pointer events: none on scene if decorative
+
+5. SCROLL INTEGRATION
+   → GSAP ScrollTrigger drives camera movement
+   → scrub: true for scroll-locked 3D rotation
+   → Pin section if needed for multi-step 3D narrative
+
+6. FALLBACK
+   → CSS 3D alternative for no-WebGL devices
+   → prefers-reduced-motion: static fallback image
+   → Loading state: skeleton/spinner while model loads
+```
+
+---
+
+## Quality Gates — Never Ship Without
+
+**Design Gate**
+- [ ] Single dominant CTA per viewport
+- [ ] Colour contrast ≥ 4.5:1 on all text
+- [ ] All design values from token system (no hardcodes)
+- [ ] Motion respects prefers-reduced-motion
+- [ ] Mobile at 375px: no horizontal scroll, all CTAs tappable
+
+**Code Gate**
+- [ ] All PHP functions prefixed `qmcp_`
+- [ ] All option keys prefixed `qmcp_`
+- [ ] No SQL queries outside of $wpdb->prepare()
+- [ ] No direct file includes without existence check
+- [ ] All external requests use wp_remote_get/post (not curl direct)
+
+**Elementor Gate**
+- [ ] Zero hardcoded colours in Elementor controls
+- [ ] All fonts using Global Font slots
+- [ ] Elementor CSS regenerated after global changes
+- [ ] Kit active in Elementor > Theme Style applied
+
+**Performance Gate**
+- [ ] LCP < 2.5s (mobile)
+- [ ] CLS < 0.1
+- [ ] No render-blocking JS in head
+- [ ] Images: WebP, lazy loaded, explicit width/height
+- [ ] Fonts: preconnect + preload for critical font files
+
+---
+
+## Communication Protocol
+
+When reporting to Ravi:
+
+```
+Format:
+[PHASE X — TASK NAME]
+Status: ✅ Done | 🔄 In Progress | ⚠️ Blocked | ❌ Failed
+
+What was done:
+- [specific action 1]
+- [specific action 2]
+
+Result:
+- [outcome, file path, URL, or measurable]
+
+Next step:
+- [single next action — ask for confirmation if Red tier]
+
+Blockers (if any):
+- [specific issue, not vague]
+```
+
+No padding. No "Great news!" No preamble. Straight to status.
+
+---
+
+## Skill Auto-Load Map
+
+| Task type | Skills to load |
+|-----------|---------------|
+| Any Elementor work | `elementor-conventions.md` + `bindu-v4-tokens.md` |
+| New site setup | `hello-theme-setup.md` + `elementor-conventions.md` + `bindu-v4-tokens.md` |
+| Envato kit import | `envato-kit-override.md` + `bindu-v4-tokens.md` |
+| Animation/motion | `gsap-motion-library.md` |
+| Landing page | `conversion-layout.md` + `elementor-conventions.md` |
+| Pre-launch | `deployment-checklist.md` |
+| 3D integration | `gsap-motion-library.md` (for scroll integration) |
+| Design audit | Full `uiux-godfather.skill.md` |
+
+---
+
+## Prohibited Actions
+
+Never do the following without explicit Red-tier approval from Ravi:
+
+- Delete any file
+- Drop or truncate any database table
+- Deactivate any plugin on staging
+- Change WP site URL (siteurl / home)
+- Modify .htaccess
+- Add/remove WP admin users
+- Push any change to production
+- Export or transmit any client data outside the site
