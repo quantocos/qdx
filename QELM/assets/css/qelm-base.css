@@ -1,0 +1,52 @@
+/* ═══════════════════════════════════════════════════════════════
+   QELM Base — Global resets for QELM widget rendering
+   Loaded after qelm-tokens.css. Never bleed into non-QELM elements.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Scoped resets (only inside QELM widget containers) ── */
+[class*="qelm-"] {
+  box-sizing: border-box;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[class*="qelm-"] *,
+[class*="qelm-"] *::before,
+[class*="qelm-"] *::after {
+  box-sizing: border-box;
+}
+
+/* ── QELM widget wrapper ── */
+.qelm-widget {
+  font-family: var(--qelm-font-body);
+  color: var(--qelm-text);
+  line-height: 1.6;
+}
+
+/* ── Focus ring (WCAG AA) ── */
+[class*="qelm-"]:focus-visible {
+  outline: 2px solid var(--qelm-brand-primary);
+  outline-offset: 2px;
+}
+
+/* ── Reduced motion ── */
+@media (prefers-reduced-motion: reduce) {
+  [class*="qelm-"] {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* ── Screen reader only ── */
+.qelm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}

@@ -1,0 +1,54 @@
+/* ═══════════════════════════════════════════════════════════════
+   QELM Admin — Settings page styles
+   ═══════════════════════════════════════════════════════════════ */
+
+.qelm-settings-wrap {
+  max-width: 960px;
+  margin: 20px auto 0;
+  padding: 0 20px;
+}
+
+.qelm-settings-wrap h1 {
+  font-size: 24px;
+  font-weight: 700;
+  margin-bottom: var(--qelm-space-8, 32px);
+}
+
+.qelm-tier-group {
+  background: var(--qelm-surface, #111118);
+  border: 1px solid var(--qelm-border, rgba(255,255,255,0.08));
+  border-radius: var(--qelm-radius-lg, 12px);
+  padding: var(--qelm-space-6, 24px);
+  margin-bottom: var(--qelm-space-6, 24px);
+}
+
+.qelm-tier-group h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 var(--qelm-space-4, 16px);
+  color: var(--qelm-text, #f5f5f5);
+}
+
+.qelm-widget-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+}
+
+.qelm-widget-toggle:last-child {
+  border-bottom: none;
+}
+
+.qelm-widget-toggle label {
+  flex: 1;
+  font-size: 14px;
+  color: var(--qelm-text-muted, #888899);
+}
+
+.qelm-widget-toggle input[type="checkbox"] {
+  accent-color: var(--qelm-brand-primary, #6c63ff);
+  width: 18px;
+  height: 18px;
+}
