@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/run-wp-cli', [
-    'label' => __('Run WP-CLI Command', domain: 'novamira'),
+wp_register_ability('qmcp/run-wp-cli', [
+    'label' => __('Run WP-CLI Command', domain: 'qmcp'),
     'description' => __(
         'Runs a WP-CLI command on the server. Can be run synchronously (default) or asynchronously in the background.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'code-execution',
     'input_schema' => [
@@ -70,8 +70,8 @@ wp_register_ability('novamira/run-wp-cli', [
         ],
         'required' => ['success'],
     ],
-    'execute_callback' => 'novamira_run_wp_cli',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_run_wp_cli',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
@@ -83,9 +83,9 @@ wp_register_ability('novamira/run-wp-cli', [
     ],
 ]);
 
-wp_register_ability('novamira/get-wp-cli-job', [
-    'label' => __('Get WP-CLI Job Status', domain: 'novamira'),
-    'description' => __('Checks the status of an asynchronous background WP-CLI job.', domain: 'novamira'),
+wp_register_ability('qmcp/get-wp-cli-job', [
+    'label' => __('Get WP-CLI Job Status', domain: 'qmcp'),
+    'description' => __('Checks the status of an asynchronous background WP-CLI job.', domain: 'qmcp'),
     'category' => 'code-execution',
     'input_schema' => [
         'type' => 'object',
@@ -143,8 +143,8 @@ wp_register_ability('novamira/get-wp-cli-job', [
         ],
         'required' => ['success', 'job_id', 'status'],
     ],
-    'execute_callback' => 'novamira_get_wp_cli_job',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_get_wp_cli_job',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
@@ -162,14 +162,14 @@ wp_register_ability('novamira/get-wp-cli-job', [
  * @param array $input Input parameters.
  * @return array|WP_Error
  */
-function novamira_run_wp_cli(array $input)
+function qmcp_run_wp_cli(array $input)
 {
     $raw_args = is_array($input['args'] ?? null) ? $input['args'] : [];
     $args = [];
     /** @var mixed $arg */
     foreach ($raw_args as $arg) {
         if (!is_string($arg)) {
-            return new WP_Error('invalid_wp_cli_arg', __('WP-CLI arguments must be strings.', domain: 'novamira'));
+            return new WP_Error('invalid_wp_cli_arg', __('WP-CLI arguments must be strings.', domain: 'qmcp'));
         }
         $args[] = $arg;
     }
@@ -179,28 +179,28 @@ function novamira_run_wp_cli(array $input)
     if (!function_exists('proc_open') || !function_exists('exec')) {
         return new WP_Error('process_execution_disabled', __(
             'Process execution (proc_open or exec) is disabled in PHP configuration.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
 
-    $wp_path = novamira_find_wp_cli_path();
+    $wp_path = qmcp_find_wp_cli_path();
     if ($wp_path === null) {
         return new WP_Error('wp_cli_not_found', __(
             'WP-CLI is not installed or not executable on this server.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
 
     // Automatically append --allow-root if executing as root.
-    if (novamira_is_current_user_root() && !in_array(needle: '--allow-root', haystack: $args, strict: true)) {
+    if (qmcp_is_current_user_root() && !in_array(needle: '--allow-root', haystack: $args, strict: true)) {
         array_unshift($args, '--allow-root');
     }
 
     if ($async) {
-        return novamira_run_wp_cli_async($wp_path, $args);
+        return qmcp_run_wp_cli_async($wp_path, $args);
     }
 
-    return novamira_run_wp_cli_sync($wp_path, $args);
+    return qmcp_run_wp_cli_sync($wp_path, $args);
 }
 
 /**
@@ -209,19 +209,19 @@ function novamira_run_wp_cli(array $input)
  * @param array $input Input parameters.
  * @return array|WP_Error
  */
-function novamira_get_wp_cli_job(array $input)
+function qmcp_get_wp_cli_job(array $input)
 {
     $job_id = (string) ($input['job_id'] ?? '');
     if (!preg_match('/^[a-f0-9]{16}$/i', $job_id)) {
-        return new WP_Error('invalid_job_id', __('Invalid job ID format.', domain: 'novamira'));
+        return new WP_Error('invalid_job_id', __('Invalid job ID format.', domain: 'qmcp'));
     }
 
-    $job_dir = novamira_get_sandbox_dir(ensure_exists: false) . 'wp-cli-jobs/';
+    $job_dir = qmcp_get_sandbox_dir(ensure_exists: false) . 'wp-cli-jobs/';
     $log_file = $job_dir . 'job_' . $job_id . '.log';
     $status_file = $job_dir . 'job_' . $job_id . '.status';
 
     if (!is_file($log_file)) {
-        return novamira_get_missing_wp_cli_job_result($job_id, $status_file);
+        return qmcp_get_missing_wp_cli_job_result($job_id, $status_file);
     }
 
     $status = 'running';
@@ -237,7 +237,7 @@ function novamira_get_wp_cli_job(array $input)
     $offset = (int) ($input['offset'] ?? 0);
     $limit = (int) ($input['limit'] ?? 1_048_576);
 
-    $slice = novamira_read_log_slice($log_file, $offset, $limit);
+    $slice = qmcp_read_log_slice($log_file, $offset, $limit);
     if (is_wp_error($slice)) {
         return $slice;
     }
@@ -263,7 +263,7 @@ function novamira_get_wp_cli_job(array $input)
  * @param string $status_file Status file path.
  * @return array
  */
-function novamira_get_missing_wp_cli_job_result(string $job_id, string $status_file): array
+function qmcp_get_missing_wp_cli_job_result(string $job_id, string $status_file): array
 {
     if (!is_file($status_file)) {
         return [
@@ -299,7 +299,7 @@ function novamira_get_missing_wp_cli_job_result(string $job_id, string $status_f
  * @param int    $limit    Max bytes to read.
  * @return array{content: string, bytes_read: int, truncated: bool}|WP_Error
  */
-function novamira_read_log_slice(string $log_file, int $offset, int $limit): array|WP_Error
+function qmcp_read_log_slice(string $log_file, int $offset, int $limit): array|WP_Error
 {
     $size = (int) filesize($log_file);
     if ($offset >= $size) {
@@ -312,7 +312,7 @@ function novamira_read_log_slice(string $log_file, int $offset, int $limit): arr
 
     $handle = fopen(filename: $log_file, mode: 'rb');
     if ($handle === false) {
-        return new WP_Error('read_failed', sprintf(__('Could not open log file: %s', domain: 'novamira'), $log_file));
+        return new WP_Error('read_failed', sprintf(__('Could not open log file: %s', domain: 'qmcp'), $log_file));
     }
 
     if ($offset > 0) {
@@ -324,7 +324,7 @@ function novamira_read_log_slice(string $log_file, int $offset, int $limit): arr
     fclose($handle);
 
     if ($content === false) {
-        return new WP_Error('read_failed', sprintf(__('Could not read log file: %s', domain: 'novamira'), $log_file));
+        return new WP_Error('read_failed', sprintf(__('Could not read log file: %s', domain: 'qmcp'), $log_file));
     }
 
     $bytes_read = strlen($content);
@@ -342,7 +342,7 @@ function novamira_read_log_slice(string $log_file, int $offset, int $limit): arr
  *
  * @return string|null
  */
-function novamira_find_wp_cli_path(): ?string
+function qmcp_find_wp_cli_path(): ?string
 {
     if (function_exists('exec')) {
         $output = [];
@@ -383,7 +383,7 @@ function novamira_find_wp_cli_path(): ?string
  *
  * @return bool
  */
-function novamira_is_current_user_root(): bool
+function qmcp_is_current_user_root(): bool
 {
     if (function_exists('posix_getuid')) {
         return posix_getuid() === 0;
@@ -413,7 +413,7 @@ function novamira_is_current_user_root(): bool
  * @param list<string> $args    Arguments array.
  * @return array
  */
-function novamira_run_wp_cli_sync(string $wp_path, array $args): array
+function qmcp_run_wp_cli_sync(string $wp_path, array $args): array
 {
     $cmd = array_merge([$wp_path], $args);
 
@@ -432,7 +432,7 @@ function novamira_run_wp_cli_sync(string $wp_path, array $args): array
             'success' => false,
             'exit_code' => -1,
             'stdout' => '',
-            'stderr' => __('Failed to start process.', domain: 'novamira'),
+            'stderr' => __('Failed to start process.', domain: 'qmcp'),
             'job_id' => null,
             'pid' => null,
         ];
@@ -443,7 +443,7 @@ function novamira_run_wp_cli_sync(string $wp_path, array $args): array
         fclose($stdin_pipe);
     }
 
-    [$stdout, $stderr] = novamira_collect_process_output(
+    [$stdout, $stderr] = qmcp_collect_process_output(
         stdout_pipe: $pipes[1] ?? null,
         stderr_pipe: $pipes[2] ?? null,
     );
@@ -465,7 +465,7 @@ function novamira_run_wp_cli_sync(string $wp_path, array $args): array
  * @param mixed $stderr_pipe Stderr pipe resource.
  * @return array{string, string}
  */
-function novamira_collect_process_output(mixed $stdout_pipe, mixed $stderr_pipe): array
+function qmcp_collect_process_output(mixed $stdout_pipe, mixed $stderr_pipe): array
 {
     if (is_resource($stdout_pipe)) {
         stream_set_blocking(stream: $stdout_pipe, enable: false);
@@ -514,7 +514,7 @@ function novamira_collect_process_output(mixed $stdout_pipe, mixed $stderr_pipe)
         }
 
         foreach ($read as $pipe) {
-            novamira_append_process_pipe_output($pipe, $stdout_pipe, $stderr_pipe, $stdout, $stderr);
+            qmcp_append_process_pipe_output($pipe, $stdout_pipe, $stderr_pipe, $stdout, $stderr);
         }
     }
 
@@ -530,7 +530,7 @@ function novamira_collect_process_output(mixed $stdout_pipe, mixed $stderr_pipe)
  * @param string $stdout      Stdout buffer.
  * @param string $stderr      Stderr buffer.
  */
-function novamira_append_process_pipe_output(
+function qmcp_append_process_pipe_output(
     mixed $pipe,
     mixed $stdout_pipe,
     mixed $stderr_pipe,
@@ -563,10 +563,10 @@ function novamira_append_process_pipe_output(
  * @param list<string> $args    Arguments array.
  * @return array
  */
-function novamira_run_wp_cli_async(string $wp_path, array $args): array
+function qmcp_run_wp_cli_async(string $wp_path, array $args): array
 {
     $job_id = bin2hex(random_bytes(8));
-    $job_dir = novamira_get_sandbox_dir(ensure_exists: true) . 'wp-cli-jobs/';
+    $job_dir = qmcp_get_sandbox_dir(ensure_exists: true) . 'wp-cli-jobs/';
     if (!is_dir($job_dir)) {
         wp_mkdir_p($job_dir);
     }
@@ -576,7 +576,7 @@ function novamira_run_wp_cli_async(string $wp_path, array $args): array
     if (file_put_contents(filename: $log_file, data: '') === false) {
         return [
             'success' => false,
-            'stderr' => sprintf(__('Failed to create log file: %s', domain: 'novamira'), $log_file),
+            'stderr' => sprintf(__('Failed to create log file: %s', domain: 'qmcp'), $log_file),
         ];
     }
 
@@ -611,7 +611,7 @@ function novamira_run_wp_cli_async(string $wp_path, array $args): array
             'job_id' => $job_id,
             'exit_code' => $rc,
             'stdout' => '',
-            'stderr' => __('Failed to start background WP-CLI process.', domain: 'novamira'),
+            'stderr' => __('Failed to start background WP-CLI process.', domain: 'qmcp'),
         ];
     }
 

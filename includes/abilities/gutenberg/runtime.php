@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Post;
 
@@ -18,7 +18,7 @@ function finalizer_runtime_startup_instruction(): string
     $runtime = finalizer_runtime_status();
     if (($runtime['online'] ?? false) === true) {
         return sprintf(
-            'The Novamira Block Editor Queue page is open. Keep %s open while Gutenberg static/native changes are queued and finalized. You can stream %s with curl -N, or poll %s with curl, to check whether the page is still online. If a later status shows finalizer_runtime.online=false, ask the user to reopen it before treating queued changes as live.',
+            'The QMCP Block Editor Queue page is open. Keep %s open while Gutenberg static/native changes are queued and finalized. You can stream %s with curl -N, or poll %s with curl, to check whether the page is still online. If a later status shows finalizer_runtime.online=false, ask the user to reopen it before treating queued changes as live.',
             finalizer_dashboard_url(),
             (string) ($runtime['sse_url'] ?? finalizer_runtime_sse_url()),
             (string) ($runtime['poll_url'] ?? finalizer_runtime_poll_url()),
@@ -26,7 +26,7 @@ function finalizer_runtime_startup_instruction(): string
     }
 
     return sprintf(
-        'The Novamira Block Editor Queue page is not currently online. Before queueing Gutenberg static/native changes, ask the user to open %s in wp-admin and keep it open while you work. Stream %s with curl -N, or poll %s with curl; if it stays or becomes offline, ask the user to reopen it before treating queued changes as live.',
+        'The QMCP Block Editor Queue page is not currently online. Before queueing Gutenberg static/native changes, ask the user to open %s in wp-admin and keep it open while you work. Stream %s with curl -N, or poll %s with curl; if it stays or becomes offline, ask the user to reopen it before treating queued changes as live.',
         finalizer_dashboard_url(),
         (string) ($runtime['sse_url'] ?? finalizer_runtime_sse_url()),
         (string) ($runtime['poll_url'] ?? finalizer_runtime_poll_url()),
@@ -78,7 +78,7 @@ function finalizer_runtime_poll_url(?int $batch_id = null): string
 {
     return add_query_arg(
         finalizer_runtime_url_args($batch_id),
-        rest_url('novamira/v1/gutenberg/finalizer-runtime/status'),
+        rest_url('qmcp/v1/gutenberg/finalizer-runtime/status'),
     );
 }
 
@@ -86,7 +86,7 @@ function finalizer_runtime_sse_url(?int $batch_id = null): string
 {
     return add_query_arg(
         finalizer_runtime_url_args($batch_id),
-        rest_url('novamira/v1/gutenberg/finalizer-runtime/events'),
+        rest_url('qmcp/v1/gutenberg/finalizer-runtime/events'),
     );
 }
 
@@ -234,7 +234,7 @@ function finalizer_runtime_last_seen_at(array $records): string
 
 function finalizer_runtime_user_can_finalize_batch(int $user_id, WP_Post $batch): bool
 {
-    if (novamira_user_can_manage($user_id)) {
+    if (qmcp_user_can_manage($user_id)) {
         return true;
     }
 

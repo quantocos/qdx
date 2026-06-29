@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/delete-file', [
-    'label' => __('Delete File', domain: 'novamira'),
+wp_register_ability('qmcp/delete-file', [
+    'label' => __('Delete File', domain: 'qmcp'),
     'description' => __(
         'Deletes a file or directory from the server filesystem. Non-empty directories require the recursive flag. Critical WordPress directories (ABSPATH root, wp-admin, wp-includes) are protected from deletion. Idempotent: deleting a non-existent path succeeds with deleted=false.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'filesystem',
     'input_schema' => [
@@ -49,16 +49,16 @@ wp_register_ability('novamira/delete-file', [
             'items_deleted' => ['type' => 'integer', 'description' => 'Number of files/directories deleted.'],
         ],
     ],
-    'execute_callback' => 'novamira_delete_file',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_delete_file',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
         'annotations' => [
             'instructions' => implode("\n", [
                 'SANDBOX NOTES:',
-                '- Files in wp-content/novamira-sandbox/ (the PHP sandbox) can be deleted.',
-                '- To exit safe mode after a crash, delete: wp-content/novamira-sandbox/.crashed',
+                '- Files in wp-content/qmcp-sandbox/ (the PHP sandbox) can be deleted.',
+                '- To exit safe mode after a crash, delete: wp-content/qmcp-sandbox/.crashed',
             ]),
             'readonly' => false,
             'destructive' => true,
@@ -73,9 +73,9 @@ wp_register_ability('novamira/delete-file', [
  * @param array $input Input with 'path', optional 'recursive'.
  * @return array|WP_Error
  */
-function novamira_delete_file($input)
+function qmcp_delete_file($input)
 {
-    $resolved = novamira_resolve_path((string) $input['path'], must_exist: false);
+    $resolved = qmcp_resolve_path((string) $input['path'], must_exist: false);
     if (is_wp_error($resolved)) {
         return $resolved;
     }
@@ -120,7 +120,7 @@ function novamira_delete_file($input)
 
     // Delete a directory.
     if (is_dir($resolved)) {
-        return novamira_delete_directory($resolved, $recursive);
+        return qmcp_delete_directory($resolved, $recursive);
     }
 
     return new WP_Error('unknown_type', sprintf('Path is not a file or directory: %s', $resolved));
@@ -133,7 +133,7 @@ function novamira_delete_file($input)
  * @param bool   $recursive Whether to delete contents recursively.
  * @return array|WP_Error
  */
-function novamira_delete_directory($resolved, $recursive)
+function qmcp_delete_directory($resolved, $recursive)
 {
     $contents = scandir($resolved);
     if ($contents === false) {

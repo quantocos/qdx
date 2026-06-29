@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -17,33 +17,33 @@ if (!defined('ABSPATH')) {
  *
  * @return array<string, list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}>>
  */
-function novamira_collect_ability_hub_rows(): array
+function qmcp_collect_ability_hub_rows(): array
 {
     if (!function_exists('wp_get_abilities')) {
         return [];
     }
 
-    $rules = novamira_get_ability_rules();
+    $rules = qmcp_get_ability_rules();
     $groups = [];
     $seen = [];
 
     foreach (wp_get_abilities() as $ability) {
-        $row = novamira_build_registered_ability_row($ability, $rules);
+        $row = qmcp_build_registered_ability_row($ability, $rules);
         if ($row === null) {
             continue;
         }
         $seen[$row['name']] = true;
-        $groups[novamira_ability_prefix($row['name'])][] = $row;
+        $groups[qmcp_ability_prefix($row['name'])][] = $row;
     }
 
-    $groups = novamira_append_disabled_ability_rows($groups, $rules, $seen);
+    $groups = qmcp_append_disabled_ability_rows($groups, $rules, $seen);
 
     foreach ($groups as $source => $rows) {
         usort($rows, static fn(array $a, array $b): int => [$a['name']] <=> [$b['name']]);
         $groups[$source] = $rows;
     }
     uksort($groups, static function (string $a, string $b): int {
-        $rank = novamira_ability_hub_group_rank($a) <=> novamira_ability_hub_group_rank($b);
+        $rank = qmcp_ability_hub_group_rank($a) <=> qmcp_ability_hub_group_rank($b);
         return $rank !== 0 ? $rank : strcasecmp($a, $b);
     });
 
@@ -56,18 +56,18 @@ function novamira_collect_ability_hub_rows(): array
  * @param array<string, array{disabled: bool}> $rules
  * @return array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}|null
  */
-function novamira_build_registered_ability_row(WP_Ability $ability, array $rules): ?array
+function qmcp_build_registered_ability_row(WP_Ability $ability, array $rules): ?array
 {
     $name = $ability->get_name();
-    if (novamira_ability_is_hub_hidden($name)) {
+    if (qmcp_ability_is_hub_hidden($name)) {
         return null;
     }
     $meta = $ability->get_meta();
-    if (!novamira_ability_is_exposed($meta)) {
+    if (!qmcp_ability_is_exposed($meta)) {
         return null;
     }
 
-    $protected = novamira_ability_is_hub_protected($name);
+    $protected = qmcp_ability_is_hub_protected($name);
     $disabled = !$protected && ($rules[$name]['disabled'] ?? false);
     $category_slug = $ability->get_category();
     $category = $category_slug !== '' ? wp_get_ability_category($category_slug) : null;
@@ -77,9 +77,9 @@ function novamira_build_registered_ability_row(WP_Ability $ability, array $rules
         'label' => $ability->get_label(),
         'description' => $ability->get_description(),
         'category' => $category !== null ? $category->get_label() : $category_slug,
-        'mcp' => novamira_format_ability_mcp_meta($meta),
-        'mcp_type' => novamira_ability_mcp_type($meta),
-        'status' => $disabled ? __('Disabled', domain: 'novamira') : __('Enabled', domain: 'novamira'),
+        'mcp' => qmcp_format_ability_mcp_meta($meta),
+        'mcp_type' => qmcp_ability_mcp_type($meta),
+        'status' => $disabled ? __('Disabled', domain: 'qmcp') : __('Enabled', domain: 'qmcp'),
         'disabled' => $disabled,
         'protected' => $protected,
     ];
@@ -94,54 +94,54 @@ function novamira_build_registered_ability_row(WP_Ability $ability, array $rules
  * @param array<string, bool> $seen
  * @return array<string, list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}>>
  */
-function novamira_append_disabled_ability_rows(array $groups, array $rules, array $seen): array
+function qmcp_append_disabled_ability_rows(array $groups, array $rules, array $seen): array
 {
     foreach ($rules as $name => $rule) {
-        if (novamira_ability_is_hub_hidden($name) || array_key_exists($name, $seen) || !$rule['disabled']) {
+        if (qmcp_ability_is_hub_hidden($name) || array_key_exists($name, $seen) || !$rule['disabled']) {
             continue;
         }
-        $groups[novamira_ability_prefix($name)][] = [
+        $groups[qmcp_ability_prefix($name)][] = [
             'name' => $name,
-            'label' => __('Previously registered ability', domain: 'novamira'),
+            'label' => __('Previously registered ability', domain: 'qmcp'),
             'description' => '',
             'category' => '',
-            'mcp' => __('Unknown', domain: 'novamira'),
+            'mcp' => __('Unknown', domain: 'qmcp'),
             'mcp_type' => '',
-            'status' => __('Disabled', domain: 'novamira'),
+            'status' => __('Disabled', domain: 'qmcp'),
             'disabled' => true,
-            'protected' => novamira_ability_is_hub_protected($name),
+            'protected' => qmcp_ability_is_hub_protected($name),
         ];
     }
 
     return $groups;
 }
 
-function novamira_ability_prefix(string $ability_name): string
+function qmcp_ability_prefix(string $ability_name): string
 {
     $parts = explode('/', $ability_name, limit: 2);
-    return $parts[0] !== '' ? $parts[0] : __('Other', domain: 'novamira');
+    return $parts[0] !== '' ? $parts[0] : __('Other', domain: 'qmcp');
 }
 
 /**
  * The ability name without its provider prefix. The provider is already the
  * group header, so repeating it on every row is noise.
  */
-function novamira_ability_display_slug(string $ability_name): string
+function qmcp_ability_display_slug(string $ability_name): string
 {
     $parts = explode('/', $ability_name, limit: 2);
     return ($parts[1] ?? '') !== '' ? $parts[1] : $ability_name;
 }
 
 /**
- * Sort rank for an ability group header: the "novamira" provider first, then
+ * Sort rank for an ability group header: the "qmcp" provider first, then
  * every other provider (the caller breaks ties alphabetically).
  */
-function novamira_ability_hub_group_rank(string $source): int
+function qmcp_ability_hub_group_rank(string $source): int
 {
-    return $source === 'novamira' ? 0 : 1;
+    return $source === 'qmcp' ? 0 : 1;
 }
 
-function novamira_ability_is_hub_hidden(string $ability_name): bool
+function qmcp_ability_is_hub_hidden(string $ability_name): bool
 {
     return str_starts_with($ability_name, 'mcp-adapter/');
 }
@@ -151,7 +151,7 @@ function novamira_ability_is_hub_hidden(string $ability_name): bool
  *
  * @param array<string, mixed> $meta
  */
-function novamira_ability_is_exposed(array $meta): bool
+function qmcp_ability_is_exposed(array $meta): bool
 {
     /** @var mixed $mcp */
     $mcp = $meta['mcp'] ?? null;
@@ -161,12 +161,12 @@ function novamira_ability_is_exposed(array $meta): bool
 /**
  * @param array<string, mixed> $meta
  */
-function novamira_format_ability_mcp_meta(array $meta): string
+function qmcp_format_ability_mcp_meta(array $meta): string
 {
     /** @var mixed $mcp */
     $mcp = $meta['mcp'] ?? null;
     if (!is_array($mcp)) {
-        return __('Unknown', domain: 'novamira');
+        return __('Unknown', domain: 'qmcp');
     }
 
     return (string) ($mcp['type'] ?? 'tool');
@@ -178,7 +178,7 @@ function novamira_format_ability_mcp_meta(array $meta): string
  *
  * @param array<string, mixed> $meta
  */
-function novamira_ability_mcp_type(array $meta): string
+function qmcp_ability_mcp_type(array $meta): string
 {
     /** @var mixed $mcp */
     $mcp = $meta['mcp'] ?? null;
@@ -190,24 +190,24 @@ function novamira_ability_mcp_type(array $meta): string
     return $type === 'resource' || $type === 'prompt' ? $type : 'tool';
 }
 
-function novamira_handle_ability_hub_actions(): void
+function qmcp_handle_ability_hub_actions(): void
 {
-    if (($_POST['novamira_ability_hub_action'] ?? null) === null) {
+    if (($_POST['qmcp_ability_hub_action'] ?? null) === null) {
         return;
     }
 
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
-    check_admin_referer('novamira_ability_hub_action');
+    check_admin_referer('qmcp_ability_hub_action');
 
-    $action = is_string($_POST['novamira_ability_hub_action'] ?? null)
-        ? sanitize_key(wp_unslash($_POST['novamira_ability_hub_action']))
+    $action = is_string($_POST['qmcp_ability_hub_action'] ?? null)
+        ? sanitize_key(wp_unslash($_POST['qmcp_ability_hub_action']))
         : '';
 
     if ($action === 'bulk_update') {
-        novamira_handle_ability_hub_bulk_action();
+        qmcp_handle_ability_hub_bulk_action();
         return;
     }
 
@@ -215,18 +215,18 @@ function novamira_handle_ability_hub_actions(): void
         ? sanitize_text_field(wp_unslash($_POST['ability_name']))
         : '';
 
-    if (!novamira_is_valid_ability_name($ability_name)) {
-        wp_safe_redirect(admin_url('admin.php?page=novamira-abilities&novamira_result=invalid'));
+    if (!qmcp_is_valid_ability_name($ability_name)) {
+        wp_safe_redirect(admin_url('admin.php?page=qmcp-abilities&qmcp_result=invalid'));
         exit();
     }
 
-    $rules = novamira_get_ability_rules();
+    $rules = qmcp_get_ability_rules();
     $rules[$ability_name] ??= ['disabled' => false];
 
-    $rules = novamira_apply_ability_hub_action_to_rules($rules, $ability_name, $action);
+    $rules = qmcp_apply_ability_hub_action_to_rules($rules, $ability_name, $action);
 
-    novamira_update_ability_rules($rules);
-    wp_safe_redirect(admin_url('admin.php?page=novamira-abilities&novamira_result=updated'));
+    qmcp_update_ability_rules($rules);
+    wp_safe_redirect(admin_url('admin.php?page=qmcp-abilities&qmcp_result=updated'));
     exit();
 }
 
@@ -235,16 +235,16 @@ function novamira_handle_ability_hub_actions(): void
  * but responds with JSON so the page does not reload (preserving open sections).
  * The browser falls back to the plain form submit if this request fails.
  */
-function novamira_handle_ability_toggle_ajax(): void
+function qmcp_handle_ability_toggle_ajax(): void
 {
-    if (!novamira_current_user_can_manage()) {
-        wp_send_json_error(['message' => __('Permission denied.', domain: 'novamira')], status_code: 403);
+    if (!qmcp_current_user_can_manage()) {
+        wp_send_json_error(['message' => __('Permission denied.', domain: 'qmcp')], status_code: 403);
     }
 
-    if (!check_ajax_referer('novamira_ability_hub_action', query_arg: false, stop: false)) {
+    if (!check_ajax_referer('qmcp_ability_hub_action', query_arg: false, stop: false)) {
         wp_send_json_error(['message' => __(
             'Your session expired. Reload the page.',
-            domain: 'novamira',
+            domain: 'qmcp',
         )], status_code: 403);
     }
 
@@ -252,48 +252,48 @@ function novamira_handle_ability_toggle_ajax(): void
         ? sanitize_text_field(wp_unslash($_POST['ability_name']))
         : '';
 
-    if (!novamira_is_valid_ability_name($ability_name) || novamira_ability_is_hub_hidden($ability_name)) {
-        wp_send_json_error(['message' => __('Invalid ability name.', domain: 'novamira')], status_code: 400);
+    if (!qmcp_is_valid_ability_name($ability_name) || qmcp_ability_is_hub_hidden($ability_name)) {
+        wp_send_json_error(['message' => __('Invalid ability name.', domain: 'qmcp')], status_code: 400);
     }
 
-    if (novamira_ability_is_hub_protected($ability_name)) {
-        wp_send_json_error(['message' => __('This ability cannot be changed.', domain: 'novamira')], status_code: 403);
+    if (qmcp_ability_is_hub_protected($ability_name)) {
+        wp_send_json_error(['message' => __('This ability cannot be changed.', domain: 'qmcp')], status_code: 403);
     }
 
-    $rules = novamira_get_ability_rules();
+    $rules = qmcp_get_ability_rules();
     $rules[$ability_name] ??= ['disabled' => false];
-    $rules = novamira_toggle_ability_disabled_rule($rules, $ability_name);
-    novamira_update_ability_rules($rules);
+    $rules = qmcp_toggle_ability_disabled_rule($rules, $ability_name);
+    qmcp_update_ability_rules($rules);
 
     $disabled = $rules[$ability_name]['disabled'] === true;
     wp_send_json_success([
         'disabled' => $disabled,
-        'status' => $disabled ? __('Disabled', domain: 'novamira') : __('Enabled', domain: 'novamira'),
-        'button' => $disabled ? __('Enable', domain: 'novamira') : __('Disable', domain: 'novamira'),
+        'status' => $disabled ? __('Disabled', domain: 'qmcp') : __('Enabled', domain: 'qmcp'),
+        'button' => $disabled ? __('Enable', domain: 'qmcp') : __('Disable', domain: 'qmcp'),
     ]);
 }
 
-function novamira_handle_ability_hub_bulk_action(): void
+function qmcp_handle_ability_hub_bulk_action(): void
 {
-    $bulk_action = novamira_get_ability_hub_bulk_action();
-    $ability_names = novamira_get_ability_hub_bulk_ability_names();
+    $bulk_action = qmcp_get_ability_hub_bulk_action();
+    $ability_names = qmcp_get_ability_hub_bulk_ability_names();
     if ($bulk_action === '' || $ability_names === []) {
-        wp_safe_redirect(admin_url('admin.php?page=novamira-abilities&novamira_result=invalid'));
+        wp_safe_redirect(admin_url('admin.php?page=qmcp-abilities&qmcp_result=invalid'));
         exit();
     }
 
-    $rules = novamira_get_ability_rules();
+    $rules = qmcp_get_ability_rules();
     foreach ($ability_names as $ability_name) {
         $rules[$ability_name] ??= ['disabled' => false];
-        $rules = novamira_apply_ability_hub_bulk_action_to_rules($rules, $ability_name, $bulk_action);
+        $rules = qmcp_apply_ability_hub_bulk_action_to_rules($rules, $ability_name, $bulk_action);
     }
 
-    novamira_update_ability_rules($rules);
-    wp_safe_redirect(admin_url('admin.php?page=novamira-abilities&novamira_result=bulk_updated'));
+    qmcp_update_ability_rules($rules);
+    wp_safe_redirect(admin_url('admin.php?page=qmcp-abilities&qmcp_result=bulk_updated'));
     exit();
 }
 
-function novamira_get_ability_hub_bulk_action(): string
+function qmcp_get_ability_hub_bulk_action(): string
 {
     $top_action = is_string($_POST['bulk_action'] ?? null) ? sanitize_key(wp_unslash($_POST['bulk_action'])) : '';
     $bottom_action = is_string($_POST['bulk_action2'] ?? null) ? sanitize_key(wp_unslash($_POST['bulk_action2'])) : '';
@@ -305,7 +305,7 @@ function novamira_get_ability_hub_bulk_action(): string
 /**
  * @return list<string>
  */
-function novamira_get_ability_hub_bulk_ability_names(): array
+function qmcp_get_ability_hub_bulk_ability_names(): array
 {
     $raw_names = is_array($_POST['ability_names'] ?? null) ? $_POST['ability_names'] : [];
 
@@ -315,7 +315,7 @@ function novamira_get_ability_hub_bulk_ability_names(): array
             continue;
         }
         $ability_name = sanitize_text_field(wp_unslash($raw_name));
-        if (!novamira_is_valid_ability_name($ability_name) || novamira_ability_is_hub_hidden($ability_name)) {
+        if (!qmcp_is_valid_ability_name($ability_name) || qmcp_ability_is_hub_hidden($ability_name)) {
             continue;
         }
         $ability_names[] = $ability_name;
@@ -328,9 +328,9 @@ function novamira_get_ability_hub_bulk_ability_names(): array
  * @param array<string, array{disabled: bool}> $rules
  * @return array<string, array{disabled: bool}>
  */
-function novamira_apply_ability_hub_bulk_action_to_rules(array $rules, string $ability_name, string $action): array
+function qmcp_apply_ability_hub_bulk_action_to_rules(array $rules, string $ability_name, string $action): array
 {
-    if (novamira_ability_is_hub_protected($ability_name)) {
+    if (qmcp_ability_is_hub_protected($ability_name)) {
         return $rules;
     }
 
@@ -350,10 +350,10 @@ function novamira_apply_ability_hub_bulk_action_to_rules(array $rules, string $a
  * @param array<string, array{disabled: bool}> $rules
  * @return array<string, array{disabled: bool}>
  */
-function novamira_apply_ability_hub_action_to_rules(array $rules, string $ability_name, string $action): array
+function qmcp_apply_ability_hub_action_to_rules(array $rules, string $ability_name, string $action): array
 {
     if ($action === 'toggle_disabled') {
-        return novamira_toggle_ability_disabled_rule($rules, $ability_name);
+        return qmcp_toggle_ability_disabled_rule($rules, $ability_name);
     }
 
     return $rules;
@@ -363,9 +363,9 @@ function novamira_apply_ability_hub_action_to_rules(array $rules, string $abilit
  * @param array<string, array{disabled: bool}> $rules
  * @return array<string, array{disabled: bool}>
  */
-function novamira_toggle_ability_disabled_rule(array $rules, string $ability_name): array
+function qmcp_toggle_ability_disabled_rule(array $rules, string $ability_name): array
 {
-    if (novamira_ability_is_hub_protected($ability_name)) {
+    if (qmcp_ability_is_hub_protected($ability_name)) {
         return $rules;
     }
 
@@ -373,9 +373,9 @@ function novamira_toggle_ability_disabled_rule(array $rules, string $ability_nam
     return $rules;
 }
 
-function novamira_handle_sandbox_actions()
+function qmcp_handle_sandbox_actions()
 {
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
@@ -387,11 +387,11 @@ function novamira_handle_sandbox_actions()
     }
 
     $file = basename($file_param);
-    if (!check_admin_referer('novamira_manage_file_' . $file)) {
+    if (!check_admin_referer('qmcp_manage_file_' . $file)) {
         return;
     }
 
-    $path = novamira_get_sandbox_dir(true) . $file;
+    $path = qmcp_get_sandbox_dir(true) . $file;
     if (!file_exists($path)) {
         return;
     }
@@ -405,34 +405,34 @@ function novamira_handle_sandbox_actions()
     };
 
     if ($result) {
-        wp_safe_redirect(admin_url('admin.php?page=novamira-sandbox&novamira_result=' . $action));
+        wp_safe_redirect(admin_url('admin.php?page=qmcp-sandbox&qmcp_result=' . $action));
         exit();
     }
 }
 
-function novamira_render_sandbox_page(): void
+function qmcp_render_sandbox_page(): void
 {
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
-    $result_message = match ($_GET['novamira_result'] ?? null) {
-        'delete' => __('File deleted.', domain: 'novamira'),
-        'disable' => __('File disabled.', domain: 'novamira'),
-        'enable' => __('File enabled.', domain: 'novamira'),
+    $result_message = match ($_GET['qmcp_result'] ?? null) {
+        'delete' => __('File deleted.', domain: 'qmcp'),
+        'disable' => __('File disabled.', domain: 'qmcp'),
+        'enable' => __('File enabled.', domain: 'qmcp'),
         'exit_safe_mode' => __(
             'Safe mode deactivated. Sandbox files will load on the next request.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ),
         default => null,
     };
-    $sandbox_dir = novamira_get_sandbox_dir(true);
+    $sandbox_dir = qmcp_get_sandbox_dir(true);
     $is_crashed = file_exists($sandbox_dir . '.crashed');
 
-    novamira_render_admin_header();
+    qmcp_render_admin_header();
     ?>
     <div class="wrap">
-        <h1 class="wp-heading-inline"><?php esc_html_e('Sandbox files', domain: 'novamira'); ?></h1>
+        <h1 class="wp-heading-inline"><?php esc_html_e('Sandbox files', domain: 'qmcp'); ?></h1>
         <hr class="wp-header-end" />
 
         <?php if ($result_message !== null): ?>
@@ -442,29 +442,29 @@ function novamira_render_sandbox_page(): void
         <?php if ($is_crashed): ?>
             <div class="notice notice-error">
                 <p>
-                    <strong><?php esc_html_e('Safe mode is active.', domain: 'novamira'); ?></strong>
+                    <strong><?php esc_html_e('Safe mode is active.', domain: 'qmcp'); ?></strong>
                     <?php esc_html_e(
                         'A sandbox file caused a fatal error on a previous request. All sandbox files are suspended until you fix or delete the broken file and exit safe mode.',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     ); ?>
                 </p>
                 <p>
                     <?php
 
                     $exit_url = wp_nonce_url(
-                        admin_url('admin.php?page=novamira-sandbox&action=exit_safe_mode&file=.crashed'),
-                        action: 'novamira_manage_file_.crashed',
+                        admin_url('admin.php?page=qmcp-sandbox&action=exit_safe_mode&file=.crashed'),
+                        action: 'qmcp_manage_file_.crashed',
                     );
                     ?>
                     <a href="<?php echo esc_url($exit_url); ?>" class="button button-primary"><?php esc_html_e(
                         'Exit Safe Mode',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     ); ?></a>
                 </p>
             </div>
         <?php endif; ?>
 
-        <?php novamira_render_sandbox_list($sandbox_dir); ?>
+        <?php qmcp_render_sandbox_list($sandbox_dir); ?>
     </div>
     <?php
 }
@@ -473,25 +473,25 @@ function novamira_render_sandbox_page(): void
  * Render the file list as a card section.
  * Layout mirrors the Skills admin page so the two pages feel consistent.
  */
-function novamira_render_sandbox_list(string $sandbox_dir): void
+function qmcp_render_sandbox_list(string $sandbox_dir): void
 {
-    $files = novamira_get_sandbox_files($sandbox_dir);
+    $files = qmcp_get_sandbox_files($sandbox_dir);
     $sandbox_status = file_exists($sandbox_dir . '.crashed') ? 'suspended' : 'active';
     ?>
-    <section class="novamira-sandbox-section">
-        <div class="novamira-sandbox-header">
-            <h2><?php esc_html_e('Files', domain: 'novamira'); ?>
+    <section class="qmcp-sandbox-section">
+        <div class="qmcp-sandbox-header">
+            <h2><?php esc_html_e('Files', domain: 'qmcp'); ?>
                 <span class="count"><?php echo (int) count($files); ?></span>
             </h2>
         </div>
         <?php if ($files === []): ?>
-            <div class="novamira-sandbox-empty"><?php esc_html_e(
+            <div class="qmcp-sandbox-empty"><?php esc_html_e(
                 'No sandbox files yet. AI agents will place generated files here.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></div>
         <?php endif; ?>
         <?php if ($files !== []): ?>
-            <?php novamira_render_sandbox_rows($sandbox_dir, $files, $sandbox_status); ?>
+            <?php qmcp_render_sandbox_rows($sandbox_dir, $files, $sandbox_status); ?>
         <?php endif; ?>
     </section>
     <?php
@@ -500,7 +500,7 @@ function novamira_render_sandbox_list(string $sandbox_dir): void
 /**
  * @return list<string>
  */
-function novamira_get_sandbox_files(string $sandbox_dir): array
+function qmcp_get_sandbox_files(string $sandbox_dir): array
 {
     $scanned_files = is_dir($sandbox_dir) ? scandir($sandbox_dir) : false;
     $files = $scanned_files !== false ? array_diff($scanned_files, ['.', '..', '.loading', '.crashed']) : [];
@@ -511,20 +511,20 @@ function novamira_get_sandbox_files(string $sandbox_dir): array
 /**
  * @param list<string> $files
  */
-function novamira_render_sandbox_rows(string $sandbox_dir, array $files, string $sandbox_status): void
+function qmcp_render_sandbox_rows(string $sandbox_dir, array $files, string $sandbox_status): void
 {
-    $format = novamira_get_datetime_format();
-    $base_url = admin_url('admin.php?page=novamira-sandbox');
+    $format = qmcp_get_datetime_format();
+    $base_url = admin_url('admin.php?page=qmcp-sandbox');
     ?>
-    <div class="novamira-sandbox-rows">
+    <div class="qmcp-sandbox-rows">
         <?php foreach ($files as $file): ?>
-            <?php novamira_render_sandbox_row($sandbox_dir, $file, $sandbox_status, $format, $base_url); ?>
+            <?php qmcp_render_sandbox_row($sandbox_dir, $file, $sandbox_status, $format, $base_url); ?>
         <?php endforeach; ?>
     </div>
     <?php
 }
 
-function novamira_render_sandbox_row(
+function qmcp_render_sandbox_row(
     string $sandbox_dir,
     string $file,
     string $sandbox_status,
@@ -532,44 +532,44 @@ function novamira_render_sandbox_row(
     string $base_url,
 ): void {
     $path = $sandbox_dir . $file;
-    $file_status = novamira_get_sandbox_file_status($file, $sandbox_status);
+    $file_status = qmcp_get_sandbox_file_status($file, $sandbox_status);
     $display_name = $file_status === 'disabled' ? substr($file, offset: 0, length: -9) : $file;
     $ext = strtolower(pathinfo($display_name, PATHINFO_EXTENSION));
     $mtime = filemtime($path);
     $wp_date = $mtime !== false ? wp_date($format, $mtime) : false;
-    $modified = $wp_date !== false ? $wp_date : __('Unknown', domain: 'novamira');
+    $modified = $wp_date !== false ? $wp_date : __('Unknown', domain: 'qmcp');
 
     $delete_url = wp_nonce_url(
         $base_url . '&action=delete&file=' . urlencode($file),
-        action: 'novamira_manage_file_' . $file,
+        action: 'qmcp_manage_file_' . $file,
     );
     ?>
-    <div class="<?php echo esc_attr('novamira-sandbox-row is-' . $file_status); ?>">
-        <?php novamira_render_sandbox_toggle($file, $file_status, $ext, $base_url); ?>
+    <div class="<?php echo esc_attr('qmcp-sandbox-row is-' . $file_status); ?>">
+        <?php qmcp_render_sandbox_toggle($file, $file_status, $ext, $base_url); ?>
 
-        <div class="novamira-sandbox-main">
+        <div class="qmcp-sandbox-main">
             <span class="slug"><?php echo esc_html($display_name); ?></span>
             <span class="meta"><?php echo esc_html($modified); ?></span>
         </div>
 
-        <div class="novamira-sandbox-pills">
-            <?php novamira_render_sandbox_pills($ext, $file_status); ?>
+        <div class="qmcp-sandbox-pills">
+            <?php qmcp_render_sandbox_pills($ext, $file_status); ?>
         </div>
 
-        <div class="novamira-sandbox-actions">
+        <div class="qmcp-sandbox-actions">
             <a
                 href="<?php echo esc_url($delete_url); ?>"
                 class="action-btn action-btn--danger"
                 onclick="return confirm('<?php echo
-                    esc_js(__('Are you sure you want to delete this file?', domain: 'novamira'))
+                    esc_js(__('Are you sure you want to delete this file?', domain: 'qmcp'))
                 ; ?>');"
-            ><?php esc_html_e('Delete', domain: 'novamira'); ?></a>
+            ><?php esc_html_e('Delete', domain: 'qmcp'); ?></a>
         </div>
     </div>
     <?php
 }
 
-function novamira_get_sandbox_file_status(string $file, string $sandbox_status): string
+function qmcp_get_sandbox_file_status(string $file, string $sandbox_status): string
 {
     if ($sandbox_status === 'suspended') {
         return 'suspended';
@@ -582,11 +582,11 @@ function novamira_get_sandbox_file_status(string $file, string $sandbox_status):
     return 'on';
 }
 
-function novamira_render_sandbox_toggle(string $file, string $file_status, string $ext, string $base_url): void
+function qmcp_render_sandbox_toggle(string $file, string $file_status, string $ext, string $base_url): void
 {
     if ($file_status === 'suspended' || $file_status !== 'disabled' && $ext !== 'php') {
         ?>
-        <span class="novamira-sandbox-check" aria-hidden="true"></span>
+        <span class="qmcp-sandbox-check" aria-hidden="true"></span>
         <?php
 
         return;
@@ -596,25 +596,25 @@ function novamira_render_sandbox_toggle(string $file, string $file_status, strin
     $toggle_action = $is_disabled ? 'enable' : 'disable';
     $toggle_url = wp_nonce_url(
         $base_url . '&action=' . $toggle_action . '&file=' . urlencode($file),
-        action: 'novamira_manage_file_' . $file,
+        action: 'qmcp_manage_file_' . $file,
     );
     ?>
     <a
         href="<?php echo esc_url($toggle_url); ?>"
-        class="novamira-sandbox-toggle"
+        class="qmcp-sandbox-toggle"
         title="<?php echo
-            $is_disabled ? esc_attr__('Enable', domain: 'novamira') : esc_attr__('Disable', domain: 'novamira')
+            $is_disabled ? esc_attr__('Enable', domain: 'qmcp') : esc_attr__('Disable', domain: 'qmcp')
         ; ?>"
         aria-label="<?php echo
             $is_disabled
-                ? esc_attr__('Enable file', domain: 'novamira')
-                : esc_attr__('Disable file', domain: 'novamira')
+                ? esc_attr__('Enable file', domain: 'qmcp')
+                : esc_attr__('Disable file', domain: 'qmcp')
         ; ?>"
-    ><span class="novamira-sandbox-check"></span></a>
+    ><span class="qmcp-sandbox-check"></span></a>
     <?php
 }
 
-function novamira_render_sandbox_pills(string $ext, string $file_status): void
+function qmcp_render_sandbox_pills(string $ext, string $file_status): void
 {
     if ($ext !== '') { ?>
         <span class="pill ext-<?php echo esc_attr($ext); ?>"><?php echo esc_html($ext); ?></span>
@@ -622,91 +622,91 @@ function novamira_render_sandbox_pills(string $ext, string $file_status): void
 
     if ($file_status === 'suspended') {
         ?>
-        <span class="pill warn"><?php esc_html_e('Suspended', domain: 'novamira'); ?></span>
+        <span class="pill warn"><?php esc_html_e('Suspended', domain: 'qmcp'); ?></span>
         <?php
 
         return;
     }
 
     if ($file_status === 'disabled') { ?>
-        <span class="pill"><?php esc_html_e('Disabled', domain: 'novamira'); ?></span>
+        <span class="pill"><?php esc_html_e('Disabled', domain: 'qmcp'); ?></span>
         <?php }
 }
 
-function novamira_render_settings_page()
+function qmcp_render_settings_page()
 {
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
-    $ability_groups = novamira_collect_ability_hub_rows();
-    $result = is_string($_GET['novamira_result'] ?? null) ? sanitize_key(wp_unslash($_GET['novamira_result'])) : null;
+    $ability_groups = qmcp_collect_ability_hub_rows();
+    $result = is_string($_GET['qmcp_result'] ?? null) ? sanitize_key(wp_unslash($_GET['qmcp_result'])) : null;
     ?>
-    <?php novamira_render_admin_header(); ?>
+    <?php qmcp_render_admin_header(); ?>
     <div
-        class="wrap novamira-hub"
-        data-alloff-label="<?php esc_attr_e('All disabled', domain: 'novamira'); ?>"
+        class="wrap qmcp-hub"
+        data-alloff-label="<?php esc_attr_e('All disabled', domain: 'qmcp'); ?>"
         data-confirm-disable="<?php esc_attr_e(
             'Disable the %d selected abilities? You can re-enable them anytime.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ); ?>"
     >
         <div class="wrap-title">
             <div>
-                <h1><?php esc_html_e('Abilities Hub', domain: 'novamira'); ?></h1>
+                <h1><?php esc_html_e('Abilities Hub', domain: 'qmcp'); ?></h1>
                 <p class="description"><?php printf(
                     /* translators: %s: link to the Configuration page */
                     esc_html__(
-                        'Manage every ability exposed to AI agents. This lists abilities registered by Novamira and any other plugin that uses the WordPress Abilities API, grouped by provider. Disabled abilities are removed from registry discovery and MCP execution while AI Abilities are enabled on the %s page.',
-                        domain: 'novamira',
+                        'Manage every ability exposed to AI agents. This lists abilities registered by QMCP and any other plugin that uses the WordPress Abilities API, grouped by provider. Disabled abilities are removed from registry discovery and MCP execution while AI Abilities are enabled on the %s page.',
+                        domain: 'qmcp',
                     ),
                     '<a href="'
-                    . esc_url(admin_url('admin.php?page=novamira-connect'))
+                    . esc_url(admin_url('admin.php?page=qmcp-connect'))
                     . '">'
-                    . esc_html__('Configuration', domain: 'novamira')
+                    . esc_html__('Configuration', domain: 'qmcp')
                     . '</a>',
                 ); ?></p>
             </div>
         </div>
-        <?php novamira_render_ability_hub_result_notice($result); ?>
+        <?php qmcp_render_ability_hub_result_notice($result); ?>
         <?php if ($ability_groups === []): ?>
             <div class="notice notice-info"><p><?php esc_html_e(
                 'No abilities are currently registered.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p></div>
         <?php endif; ?>
         <?php if ($ability_groups !== []): ?>
-            <form id="novamira-abilities-bulk" method="post">
-                <?php wp_nonce_field('novamira_ability_hub_action'); ?>
-                <input type="hidden" name="novamira_ability_hub_action" value="bulk_update" />
+            <form id="qmcp-abilities-bulk" method="post">
+                <?php wp_nonce_field('qmcp_ability_hub_action'); ?>
+                <input type="hidden" name="qmcp_ability_hub_action" value="bulk_update" />
             </form>
-            <?php novamira_render_ability_bulk_actions('top'); ?>
+            <?php qmcp_render_ability_bulk_actions('top'); ?>
         <?php endif; ?>
         <?php $expanded_source = array_key_first($ability_groups); ?>
         <?php $seen_core = false; ?>
         <?php $divider_done = false; ?>
         <?php foreach ($ability_groups as $source => $abilities): ?>
-            <?php $is_core = novamira_ability_hub_group_rank($source) === 0; ?>
+            <?php $is_core = qmcp_ability_hub_group_rank($source) === 0; ?>
             <?php if (!$is_core && $seen_core && !$divider_done): ?>
-                <?php novamira_render_ability_other_plugins_divider(); ?>
+                <?php qmcp_render_ability_other_plugins_divider(); ?>
                 <?php $divider_done = true; ?>
             <?php endif; ?>
             <?php $seen_core = $seen_core || $is_core; ?>
-            <?php novamira_render_ability_group_section($source, $abilities, $expanded_source); ?>
+            <?php qmcp_render_ability_group_section($source, $abilities, $expanded_source); ?>
         <?php endforeach; ?>
         <?php if ($ability_groups !== []): ?>
-            <?php novamira_render_ability_bulk_actions('bottom'); ?>
+            <?php qmcp_render_ability_bulk_actions('bottom'); ?>
         <?php endif; ?>
     </div>
     <?php
 }
 
-function novamira_render_ability_hub_result_notice(?string $result): void
+function qmcp_render_ability_hub_result_notice(?string $result): void
 {
     $notice = match ($result) {
-        'updated' => ['success', __('Ability rule updated.', domain: 'novamira')],
-        'bulk_updated' => ['success', __('Ability rules updated.', domain: 'novamira')],
-        'invalid' => ['error', __('Invalid ability name.', domain: 'novamira')],
+        'updated' => ['success', __('Ability rule updated.', domain: 'qmcp')],
+        'bulk_updated' => ['success', __('Ability rules updated.', domain: 'qmcp')],
+        'invalid' => ['error', __('Invalid ability name.', domain: 'qmcp')],
         default => null,
     };
 
@@ -721,32 +721,32 @@ function novamira_render_ability_hub_result_notice(?string $result): void
 }
 
 /**
- * Divider that separates Novamira's own abilities from those registered by
+ * Divider that separates QMCP's own abilities from those registered by
  * other plugins, so a provider like "jet-engine" reads clearly as the plugin's.
  */
-function novamira_render_ability_other_plugins_divider(): void
+function qmcp_render_ability_other_plugins_divider(): void
 { ?>
-    <h2 class="novamira-hub-divider"><?php esc_html_e('Registered by other plugins', domain: 'novamira'); ?></h2>
+    <h2 class="qmcp-hub-divider"><?php esc_html_e('Registered by other plugins', domain: 'qmcp'); ?></h2>
     <?php }
 
 /**
  * @param list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}> $abilities
  * @param string|null $expanded_source Group key that should render expanded.
  */
-function novamira_render_ability_group_section(string $source, array $abilities, ?string $expanded_source): void
+function qmcp_render_ability_group_section(string $source, array $abilities, ?string $expanded_source): void
 { ?>
-    <details class="novamira-hub-section"<?php echo $source === $expanded_source ? ' open' : ''; ?>>
-        <summary class="novamira-hub-header">
-            <?php novamira_render_ability_select_all(sprintf(
+    <details class="qmcp-hub-section"<?php echo $source === $expanded_source ? ' open' : ''; ?>>
+        <summary class="qmcp-hub-header">
+            <?php qmcp_render_ability_select_all(sprintf(
                 /* translators: %s: provider name */
-                __('Select all abilities from %s', domain: 'novamira'),
+                __('Select all abilities from %s', domain: 'qmcp'),
                 $source,
             )); ?>
             <h2><?php echo esc_html($source); ?>
-                <?php novamira_render_ability_header_meta($abilities); ?>
+                <?php qmcp_render_ability_header_meta($abilities); ?>
             </h2>
         </summary>
-        <?php novamira_render_ability_group_body($abilities); ?>
+        <?php qmcp_render_ability_group_body($abilities); ?>
     </details>
     <?php }
 
@@ -758,7 +758,7 @@ function novamira_render_ability_group_section(string $source, array $abilities,
  *
  * @param list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}> $abilities
  */
-function novamira_render_ability_header_meta(array $abilities): void
+function qmcp_render_ability_header_meta(array $abilities): void
 {
     $total = count($abilities);
     $enabled = 0;
@@ -773,9 +773,9 @@ function novamira_render_ability_header_meta(array $abilities): void
         esc_html($enabled === $total ? (string) $total : $enabled . ' / ' . $total)
     ; ?></span>
     <?php if ($enabled === 0 && $total > 0): ?>
-        <span class="pill status is-disabled novamira-hub-alloff"><?php
+        <span class="pill status is-disabled qmcp-hub-alloff"><?php
 
-        esc_html_e('All disabled', domain: 'novamira'); ?></span>
+        esc_html_e('All disabled', domain: 'qmcp'); ?></span>
     <?php endif; ?>
     <?php
 }
@@ -785,11 +785,11 @@ function novamira_render_ability_header_meta(array $abilities): void
  * toggles every row checkbox within its section client-side (see hub.js); the
  * actual enable/disable still goes through the existing bulk action + nonce.
  */
-function novamira_render_ability_select_all(string $label): void
+function qmcp_render_ability_select_all(string $label): void
 { ?>
-    <label class="novamira-hub-select-all">
+    <label class="qmcp-hub-select-all">
         <span class="screen-reader-text"><?php echo esc_html($label); ?></span>
-        <input type="checkbox" class="novamira-hub-select-all-input" />
+        <input type="checkbox" class="qmcp-hub-select-all-input" />
     </label>
     <?php }
 
@@ -799,19 +799,19 @@ function novamira_render_ability_select_all(string $label): void
  *
  * @param list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}> $abilities
  */
-function novamira_render_ability_group_body(array $abilities): void
+function qmcp_render_ability_group_body(array $abilities): void
 {
-    $by_category = novamira_group_abilities_by_category($abilities);
+    $by_category = qmcp_group_abilities_by_category($abilities);
     if (count($by_category) > 1) {
         foreach ($by_category as $category => $rows) {
-            novamira_render_ability_category_subsection($category, $rows);
+            qmcp_render_ability_category_subsection($category, $rows);
         }
         return;
     }
     ?>
-    <div class="novamira-hub-rows">
+    <div class="qmcp-hub-rows">
         <?php foreach ($abilities as $ability): ?>
-            <?php novamira_render_ability_hub_row($ability); ?>
+            <?php qmcp_render_ability_hub_row($ability); ?>
         <?php endforeach; ?>
     </div>
     <?php
@@ -823,7 +823,7 @@ function novamira_render_ability_group_body(array $abilities): void
  * @param list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}> $abilities
  * @return array<string, list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}>>
  */
-function novamira_group_abilities_by_category(array $abilities): array
+function qmcp_group_abilities_by_category(array $abilities): array
 {
     $groups = [];
     foreach ($abilities as $ability) {
@@ -843,24 +843,24 @@ function novamira_group_abilities_by_category(array $abilities): array
 /**
  * @param list<array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool}> $rows
  */
-function novamira_render_ability_category_subsection(string $category, array $rows): void
+function qmcp_render_ability_category_subsection(string $category, array $rows): void
 {
-    $label = $category !== '' ? $category : __('Other', domain: 'novamira');
+    $label = $category !== '' ? $category : __('Other', domain: 'qmcp');
     ?>
-    <details class="novamira-hub-subsection">
-        <summary class="novamira-hub-subheader">
-            <?php novamira_render_ability_select_all(sprintf(
+    <details class="qmcp-hub-subsection">
+        <summary class="qmcp-hub-subheader">
+            <?php qmcp_render_ability_select_all(sprintf(
                 /* translators: %s: category name */
-                __('Select all abilities in %s', domain: 'novamira'),
+                __('Select all abilities in %s', domain: 'qmcp'),
                 $label,
             )); ?>
             <h3><?php echo esc_html($label); ?>
-                <?php novamira_render_ability_header_meta($rows); ?>
+                <?php qmcp_render_ability_header_meta($rows); ?>
             </h3>
         </summary>
-        <div class="novamira-hub-rows">
+        <div class="qmcp-hub-rows">
             <?php foreach ($rows as $ability): ?>
-                <?php novamira_render_ability_hub_row($ability); ?>
+                <?php qmcp_render_ability_hub_row($ability); ?>
             <?php endforeach; ?>
         </div>
     </details>
@@ -870,17 +870,17 @@ function novamira_render_ability_category_subsection(string $category, array $ro
 /**
  * @param array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool} $ability
  */
-function novamira_render_ability_hub_row(array $ability): void
+function qmcp_render_ability_hub_row(array $ability): void
 {
-    $row_class = 'novamira-hub-row ' . ($ability['disabled'] ? 'is-off' : 'is-on');
+    $row_class = 'qmcp-hub-row ' . ($ability['disabled'] ? 'is-off' : 'is-on');
     $row_class .= $ability['protected'] ? ' is-protected' : '';
     ?>
     <div class="<?php echo esc_attr($row_class); ?>">
-        <label class="novamira-hub-select">
+        <label class="qmcp-hub-select">
             <span class="screen-reader-text"><?php echo
                 esc_html(sprintf(
                     /* translators: %s: ability name */
-                    __('Select %s', domain: 'novamira'),
+                    __('Select %s', domain: 'qmcp'),
                     $ability['name'],
                 ))
             ; ?></span>
@@ -888,14 +888,14 @@ function novamira_render_ability_hub_row(array $ability): void
                 type="checkbox"
                 name="ability_names[]"
                 value="<?php echo esc_attr($ability['name']); ?>"
-                form="novamira-abilities-bulk"
+                form="qmcp-abilities-bulk"
             />
         </label>
 
-        <?php novamira_render_ability_hub_main($ability); ?>
+        <?php qmcp_render_ability_hub_main($ability); ?>
 
-        <?php novamira_render_ability_hub_pills($ability); ?>
-        <?php novamira_render_ability_toggle_action($ability); ?>
+        <?php qmcp_render_ability_hub_pills($ability); ?>
+        <?php qmcp_render_ability_toggle_action($ability); ?>
     </div>
     <?php
 }
@@ -907,13 +907,13 @@ function novamira_render_ability_hub_row(array $ability): void
  *
  * @param array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool} $ability
  */
-function novamira_render_ability_hub_main(array $ability): void
+function qmcp_render_ability_hub_main(array $ability): void
 {
     if ($ability['description'] === '') {
         ?>
-        <div class="novamira-hub-main novamira-hub-main--plain">
+        <div class="qmcp-hub-main qmcp-hub-main--plain">
             <span class="slug" title="<?php echo esc_attr($ability['name']); ?>"><?php echo
-                esc_html(novamira_ability_display_slug($ability['name']))
+                esc_html(qmcp_ability_display_slug($ability['name']))
             ; ?></span>
             <span class="desc"><?php echo esc_html($ability['label']); ?></span>
         </div>
@@ -922,14 +922,14 @@ function novamira_render_ability_hub_main(array $ability): void
         return;
     }
     ?>
-    <details class="novamira-hub-main">
-        <summary class="novamira-hub-summary">
+    <details class="qmcp-hub-main">
+        <summary class="qmcp-hub-summary">
             <span class="slug" title="<?php echo esc_attr($ability['name']); ?>"><?php echo
-                esc_html(novamira_ability_display_slug($ability['name']))
+                esc_html(qmcp_ability_display_slug($ability['name']))
             ; ?></span>
             <span class="desc"><?php echo esc_html($ability['description']); ?></span>
         </summary>
-        <div class="novamira-hub-detail">
+        <div class="qmcp-hub-detail">
             <p class="desc-full"><?php echo esc_html($ability['description']); ?></p>
         </div>
     </details>
@@ -939,9 +939,9 @@ function novamira_render_ability_hub_main(array $ability): void
 /**
  * @param array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool} $ability
  */
-function novamira_render_ability_hub_pills(array $ability): void
+function qmcp_render_ability_hub_pills(array $ability): void
 { ?>
-    <div class="novamira-hub-pills">
+    <div class="qmcp-hub-pills">
         <?php if (in_array($ability['mcp_type'], ['prompt', 'resource'], strict: true)): ?>
             <span class="pill mcp"><?php echo esc_html($ability['mcp']); ?></span>
         <?php endif; ?>
@@ -949,7 +949,7 @@ function novamira_render_ability_hub_pills(array $ability): void
             <?php echo esc_html($ability['status']); ?>
         </span>
         <?php if ($ability['protected']): ?>
-            <span class="pill protected"><?php esc_html_e('Protected', domain: 'novamira'); ?></span>
+            <span class="pill protected"><?php esc_html_e('Protected', domain: 'qmcp'); ?></span>
         <?php endif; ?>
     </div>
     <?php }
@@ -957,18 +957,18 @@ function novamira_render_ability_hub_pills(array $ability): void
 /**
  * @param array{name: string, label: string, description: string, category: string, mcp: string, mcp_type: string, status: string, disabled: bool, protected: bool} $ability
  */
-function novamira_render_ability_toggle_action(array $ability): void
+function qmcp_render_ability_toggle_action(array $ability): void
 { ?>
-    <div class="novamira-hub-actions">
+    <div class="qmcp-hub-actions">
         <?php if (!$ability['protected']): ?>
             <form method="post">
-                <?php wp_nonce_field('novamira_ability_hub_action'); ?>
-                <input type="hidden" name="novamira_ability_hub_action" value="toggle_disabled" />
+                <?php wp_nonce_field('qmcp_ability_hub_action'); ?>
+                <input type="hidden" name="qmcp_ability_hub_action" value="toggle_disabled" />
                 <input type="hidden" name="ability_name" value="<?php echo esc_attr($ability['name']); ?>" />
                 <button type="submit" class="action-btn">
                     <?php echo
                         esc_html(
-                            $ability['disabled'] ? __('Enable', domain: 'novamira') : __('Disable', domain: 'novamira'),
+                            $ability['disabled'] ? __('Enable', domain: 'qmcp') : __('Disable', domain: 'qmcp'),
                         )
                     ; ?>
                 </button>
@@ -977,28 +977,28 @@ function novamira_render_ability_toggle_action(array $ability): void
     </div>
     <?php }
 
-function novamira_render_ability_bulk_actions(string $position): void
+function qmcp_render_ability_bulk_actions(string $position): void
 {
     $suffix = $position === 'bottom' ? '2' : '';
     ?>
     <div class="tablenav <?php echo esc_attr($position); ?>">
         <div class="alignleft actions bulkactions">
             <label for="<?php echo
-                esc_attr('novamira-bulk-action-selector-' . $position)
+                esc_attr('qmcp-bulk-action-selector-' . $position)
             ; ?>" class="screen-reader-text">
-                <?php esc_html_e('Select bulk action', domain: 'novamira'); ?>
+                <?php esc_html_e('Select bulk action', domain: 'qmcp'); ?>
             </label>
             <select
                 name="<?php echo esc_attr('bulk_action' . $suffix); ?>"
-                id="<?php echo esc_attr('novamira-bulk-action-selector-' . $position); ?>"
-                form="novamira-abilities-bulk"
+                id="<?php echo esc_attr('qmcp-bulk-action-selector-' . $position); ?>"
+                form="qmcp-abilities-bulk"
             >
-                <option value="-1"><?php esc_html_e('Bulk actions', domain: 'novamira'); ?></option>
-                <option value="enable"><?php esc_html_e('Enable', domain: 'novamira'); ?></option>
-                <option value="disable"><?php esc_html_e('Disable', domain: 'novamira'); ?></option>
+                <option value="-1"><?php esc_html_e('Bulk actions', domain: 'qmcp'); ?></option>
+                <option value="enable"><?php esc_html_e('Enable', domain: 'qmcp'); ?></option>
+                <option value="disable"><?php esc_html_e('Disable', domain: 'qmcp'); ?></option>
             </select>
-            <button type="submit" class="button action" form="novamira-abilities-bulk">
-                <?php esc_html_e('Apply', domain: 'novamira'); ?>
+            <button type="submit" class="button action" form="qmcp-abilities-bulk">
+                <?php esc_html_e('Apply', domain: 'qmcp'); ?>
             </button>
         </div>
         <br class="clear" />

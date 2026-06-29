@@ -1,15 +1,15 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Abilities\SkillWrite;
+namespace QMCP\Skills\Abilities\SkillWrite;
 
-use Novamira\Skills\Cpt;
-use Novamira\Skills\Parser;
-use Novamira\Skills\Sources;
+use QMCP\Skills\Cpt;
+use QMCP\Skills\Parser;
+use QMCP\Skills\Sources;
 use WP_Error;
 
 if (!defined('ABSPATH')) {
@@ -22,11 +22,11 @@ function register(): void
         return;
     }
 
-    wp_register_ability('novamira/skill-write', [
-        'label' => __('Write Skill', domain: 'novamira'),
+    wp_register_ability('qmcp/skill-write', [
+        'label' => __('Write Skill', domain: 'qmcp'),
         'description' => __(
-            'Create or update a Novamira user skill. The `title` is the only identifier — it is sanitised server-side (lowercase, dash-separated) and becomes both the human label and the slug used for lookups.',
-            domain: 'novamira',
+            'Create or update a QMCP user skill. The `title` is the only identifier — it is sanitised server-side (lowercase, dash-separated) and becomes both the human label and the slug used for lookups.',
+            domain: 'qmcp',
         ),
         'category' => 'skill',
         'input_schema' => [
@@ -51,7 +51,7 @@ function register(): void
             'required' => ['success'],
         ],
         'execute_callback' => __NAMESPACE__ . '\\execute',
-        'permission_callback' => 'novamira_permission_callback',
+        'permission_callback' => 'qmcp_permission_callback',
         'meta' => [
             'annotations' => [
                 'readonly' => false,
@@ -73,7 +73,7 @@ function execute(array $input): array|WP_Error
     if ($title === '') {
         return new WP_Error('invalid_title', __(
             'Title is required and must contain at least one letter or digit (lowercase, dash-separated).',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
 
@@ -84,7 +84,7 @@ function execute(array $input): array|WP_Error
 
     $content = Parser\unescape_content((string) ($input['content'] ?? ''));
     if (strlen($content) > Parser\MAX_BODY_BYTES) {
-        return new WP_Error('body_too_large', __('Body exceeds 1 MB.', domain: 'novamira'));
+        return new WP_Error('body_too_large', __('Body exceeds 1 MB.', domain: 'qmcp'));
     }
 
     // Cross-source collision: external sources are read-only; we cannot
@@ -95,7 +95,7 @@ function execute(array $input): array|WP_Error
             'slug_in_external_source',
             sprintf(
                 /* translators: 1: slug, 2: source label e.g. "Pro" */
-                __('Slug "%1$s" is already used by source "%2$s". Choose a different title.', domain: 'novamira'),
+                __('Slug "%1$s" is already used by source "%2$s". Choose a different title.', domain: 'qmcp'),
                 $title,
                 $external_label,
             ),
@@ -174,7 +174,7 @@ function resolve_conflict(string $title, string $on_conflict): WP_Error|array
     }
 
     if ($on_conflict === 'fail') {
-        return new WP_Error('slug_exists', __('A skill with this title already exists.', domain: 'novamira'), [
+        return new WP_Error('slug_exists', __('A skill with this title already exists.', domain: 'qmcp'), [
             'slug' => $title,
             'suggested_slug' => find_free_suffix($title),
         ]);

@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 use WP_Post;
@@ -14,11 +14,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-create-pending-batch', [
-    'label' => __('Create Gutenberg Pending Batch', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-create-pending-batch', [
+    'label' => __('Create Gutenberg Pending Batch', domain: 'qmcp'),
     'description' => __(
         'Creates an empty draft Gutenberg pending batch and reports the Block Editor Queue runtime with curl SSE/poll URLs. Draft batches are recoverable but not finalizable; after adding target changes, call gutenberg-enable-batch-finalization. If the runtime is offline, ask the user to open the generic Block Editor Queue page and keep it open while you work.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -42,7 +42,7 @@ wp_register_ability('novamira/gutenberg-create-pending-batch', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_create_pending_batch',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
@@ -88,7 +88,7 @@ function gutenberg_create_pending_batch(array $input): array|WP_Error
         'finalization_required' => true,
         'finalizer_runtime' => finalizer_runtime_status(),
         'user_instruction' => sprintf(
-            'Gutenberg batch #%d: %s is a draft. Add pending changes, then call novamira/gutenberg-enable-batch-finalization. %s Queued changes are not live until the Block Editor Queue page reports completion.',
+            'Gutenberg batch #%d: %s is a draft. Add pending changes, then call qmcp/gutenberg-enable-batch-finalization. %s Queued changes are not live until the Block Editor Queue page reports completion.',
             $batch->ID,
             batch_label($batch),
             finalizer_runtime_startup_instruction(),

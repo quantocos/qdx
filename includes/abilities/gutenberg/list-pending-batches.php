@@ -1,21 +1,21 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-list-pending-batches', [
-    'label' => __('List Gutenberg Pending Batches', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-list-pending-batches', [
+    'label' => __('List Gutenberg Pending Batches', domain: 'qmcp'),
     'description' => __(
         'Lists compact queue state grouped by Gutenberg batch for agent recovery, plus the current Block Editor Queue runtime status and curl SSE/poll URLs. Full block specs are not returned.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -43,7 +43,7 @@ wp_register_ability('novamira/gutenberg-list-pending-batches', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_list_pending_batches',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],

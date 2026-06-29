@@ -1,13 +1,13 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\BuiltIn;
+namespace QMCP\Skills\BuiltIn;
 
-use Novamira\Skills\Parser;
+use QMCP\Skills\Parser;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -26,7 +26,7 @@ const SOURCE_PRIORITY = 10;
 
 /**
  * Register the bundled skill source with the lookup registry. Hooked on
- * the `novamira_skill_lookup_sources` filter; idempotent.
+ * the `qmcp_skill_lookup_sources` filter; idempotent.
  *
  * @param array<string, array{id: string, priority: int, label: string, loader: callable}> $sources
  * @return array<string, array{id: string, priority: int, label: string, loader: callable}>

@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -16,19 +16,19 @@ if (!defined('ABSPATH')) {
 // ability still has `on_conflict` for agent-driven flows).
 ?>
 <form
-    id="novamira-skills-upload-form"
+    id="qmcp-skills-upload-form"
     method="post"
     enctype="multipart/form-data"
     action="<?php echo esc_url(admin_url('admin-post.php')); ?>"
-    class="novamira-skills-upload-form"
+    class="qmcp-skills-upload-form"
 >
-    <?php wp_nonce_field('novamira_skill_upload'); ?>
-    <input type="hidden" name="action" value="novamira_skill_upload" />
+    <?php wp_nonce_field('qmcp_skill_upload'); ?>
+    <input type="hidden" name="action" value="qmcp_skill_upload" />
     <input type="hidden" name="on_conflict" value="rename" />
     <input
         type="file"
         name="skill_file[]"
-        id="novamira-skills-upload-file"
+        id="qmcp-skills-upload-file"
         accept=".md"
         multiple
     />

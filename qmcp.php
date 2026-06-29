@@ -1,23 +1,23 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 QHIPL <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
 /**
- * Plugin Name: Novamira
- * Plugin URI: https://www.novamira.ai
- * Description: MCP server that gives AI agents full access to WordPress through PHP execution and filesystem operations. For development and staging environments only.
+ * Plugin Name: QMCP
+ * Plugin URI: https://internal.quantocos.com
+ * Description: MCP server that gives AI agents full access to WordPress through PHP execution and filesystem operations. Elementor design system intelligence layer by Quantocos.
  * Version: 1.7.1
  * Requires at least: 6.9
  * Requires PHP: 8.0
- * Author: Dynamic.ooo
- * Author URI: https://www.novamira.ai
+ * Author: QHIPL
+ * Author URI: https://internal.quantocos.com
  * License: AGPL-3.0-or-later
  * License URI: https://www.gnu.org/licenses/agpl-3.0.html
- * Text Domain: novamira
- * Copyright: Ovation S.r.l.
+ * Text Domain: qmcp
+ * Copyright: QHIPL
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU Affero General Public License as published by
@@ -37,46 +37,46 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-define(constant_name: 'NOVAMIRA_VERSION', value: '1.7.1');
-define(constant_name: 'NOVAMIRA_MAX_EXECUTION_TIME', value: 30);
-define('NOVAMIRA_PLUGIN_URL', plugin_dir_url(__FILE__));
-define('NOVAMIRA_SANDBOX_DIR', WP_CONTENT_DIR . '/novamira-sandbox/');
-define(constant_name: 'NOVAMIRA_VENDOR_AUTOLOAD', value: __DIR__ . '/vendor/autoload_packages.php');
-define(constant_name: 'NOVAMIRA_MCP_ADAPTER_CLASS', value: 'WP\\MCP\\Core\\McpAdapter');
+define(constant_name: 'QMCP_VERSION', value: '1.7.1');
+define(constant_name: 'QMCP_MAX_EXECUTION_TIME', value: 30);
+define('QMCP_PLUGIN_URL', plugin_dir_url(__FILE__));
+define('QMCP_SANDBOX_DIR', WP_CONTENT_DIR . '/qmcp-sandbox/');
+define(constant_name: 'QMCP_VENDOR_AUTOLOAD', value: __DIR__ . '/vendor/autoload_packages.php');
+define(constant_name: 'QMCP_MCP_ADAPTER_CLASS', value: 'WP\\MCP\\Core\\McpAdapter');
 
 /**
  * Load bundled Composer dependencies and report the common source-ZIP install mistake clearly.
  *
  * @return WP_Error|null
  */
-function novamira_load_bundled_dependencies()
+function qmcp_load_bundled_dependencies()
 {
-    if (!file_exists(NOVAMIRA_VENDOR_AUTOLOAD)) {
-        return new WP_Error('novamira_missing_vendor', __(
-            'Novamira is installed without its bundled vendor directory. This usually means the GitHub/source ZIP was installed instead of the Novamira release build ZIP. The MCP Adapter cannot load, so Novamira will not register an MCP endpoint. Install the Novamira release build ZIP before using Novamira.',
-            domain: 'novamira',
+    if (!file_exists(QMCP_VENDOR_AUTOLOAD)) {
+        return new WP_Error('qmcp_missing_vendor', __(
+            'QMCP is installed without its bundled vendor directory. This usually means the GitHub/source ZIP was installed instead of the QMCP release build ZIP. The MCP Adapter cannot load, so QMCP will not register an MCP endpoint. Install the QMCP release build ZIP before using QMCP.',
+            domain: 'qmcp',
         ));
     }
 
     try {
-        require_once NOVAMIRA_VENDOR_AUTOLOAD;
+        require_once QMCP_VENDOR_AUTOLOAD;
     } catch (\Throwable $e) {
-        return new WP_Error('novamira_autoload_failed', sprintf(
+        return new WP_Error('qmcp_autoload_failed', sprintf(
             __(
-                'Novamira could not load its bundled Composer dependencies. The MCP Adapter cannot load, so Novamira will not register an MCP endpoint. Reinstall the Novamira release build ZIP. Error: %s',
-                domain: 'novamira',
+                'QMCP could not load its bundled Composer dependencies. The MCP Adapter cannot load, so QMCP will not register an MCP endpoint. Reinstall the QMCP release build ZIP. Error: %s',
+                domain: 'qmcp',
             ),
             $e->getMessage(),
         ));
     }
 
-    if (!class_exists(NOVAMIRA_MCP_ADAPTER_CLASS)) {
-        return new WP_Error('novamira_mcp_adapter_missing', sprintf(
+    if (!class_exists(QMCP_MCP_ADAPTER_CLASS)) {
+        return new WP_Error('qmcp_mcp_adapter_missing', sprintf(
             __(
-                'Novamira loaded its Composer autoloader, but the MCP Adapter class (%s) is not available. Novamira will not register an MCP endpoint. Reinstall the Novamira release build ZIP.',
-                domain: 'novamira',
+                'QMCP loaded its Composer autoloader, but the MCP Adapter class (%s) is not available. QMCP will not register an MCP endpoint. Reinstall the QMCP release build ZIP.',
+                domain: 'qmcp',
             ),
-            NOVAMIRA_MCP_ADAPTER_CLASS,
+            QMCP_MCP_ADAPTER_CLASS,
         ));
     }
 
@@ -86,9 +86,9 @@ function novamira_load_bundled_dependencies()
 /**
  * Store a runtime MCP dependency error.
  */
-function novamira_set_mcp_dependency_error(WP_Error $error): void
+function qmcp_set_mcp_dependency_error(WP_Error $error): void
 {
-    novamira_mcp_dependency_error($error);
+    qmcp_mcp_dependency_error($error);
 }
 
 /**
@@ -96,9 +96,9 @@ function novamira_set_mcp_dependency_error(WP_Error $error): void
  *
  * @return WP_Error|null
  */
-function novamira_get_mcp_dependency_error()
+function qmcp_get_mcp_dependency_error()
 {
-    return novamira_mcp_dependency_error();
+    return qmcp_mcp_dependency_error();
 }
 
 /**
@@ -106,7 +106,7 @@ function novamira_get_mcp_dependency_error()
  *
  * @return WP_Error|null
  */
-function novamira_mcp_dependency_error(?WP_Error $error = null)
+function qmcp_mcp_dependency_error(?WP_Error $error = null)
 {
     static $current = null;
 
@@ -118,19 +118,19 @@ function novamira_mcp_dependency_error(?WP_Error $error = null)
 }
 
 /**
- * Whether the bundled MCP Adapter is available for Novamira to initialize.
+ * Whether the bundled MCP Adapter is available for QMCP to initialize.
  */
-function novamira_is_mcp_adapter_available(): bool
+function qmcp_is_mcp_adapter_available(): bool
 {
-    return novamira_get_mcp_dependency_error() === null && class_exists(NOVAMIRA_MCP_ADAPTER_CLASS);
+    return qmcp_get_mcp_dependency_error() === null && class_exists(QMCP_MCP_ADAPTER_CLASS);
 }
 
 /**
  * Block activation when the distributable dependencies are missing.
  */
-function novamira_activation_check(): void
+function qmcp_activation_check(): void
 {
-    $error = novamira_get_mcp_dependency_error();
+    $error = qmcp_get_mcp_dependency_error();
     if ($error === null) {
         return;
     }
@@ -141,29 +141,29 @@ function novamira_activation_check(): void
 
     wp_die(
         '<p>' . esc_html($error->get_error_message()) . '</p>',
-        esc_html__('Novamira installation is incomplete', domain: 'novamira'),
+        esc_html__('QMCP installation is incomplete', domain: 'qmcp'),
         ['back_link' => true],
     );
 }
 
 /**
- * Show a persistent admin error when Novamira cannot expose MCP.
+ * Show a persistent admin error when QMCP cannot expose MCP.
  */
-function novamira_render_mcp_dependency_notice(): void
+function qmcp_render_mcp_dependency_notice(): void
 {
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
     $page = $_GET['page'] ?? null;
     if (
         is_string($page)
-        && in_array($page, ['novamira-connect', 'novamira-abilities', 'novamira-sandbox'], strict: true)
+        && in_array($page, ['qmcp-connect', 'qmcp-abilities', 'qmcp-sandbox'], strict: true)
     ) {
         return;
     }
 
-    $error = novamira_get_mcp_dependency_error();
+    $error = qmcp_get_mcp_dependency_error();
     if ($error === null) {
         return;
     }
@@ -177,19 +177,19 @@ function novamira_render_mcp_dependency_notice(): void
 /**
  * Return a clear REST error at the MCP endpoint when the adapter cannot register its own route.
  */
-function novamira_register_missing_mcp_endpoint(): void
+function qmcp_register_missing_mcp_endpoint(): void
 {
-    $error = novamira_get_mcp_dependency_error();
+    $error = qmcp_get_mcp_dependency_error();
     if ($error === null) {
         return;
     }
 
     $routes = rest_get_server()->get_routes();
-    $callback = static fn() => new WP_Error('novamira_mcp_adapter_unavailable', $error->get_error_message(), [
+    $callback = static fn() => new WP_Error('qmcp_mcp_adapter_unavailable', $error->get_error_message(), [
         'status' => 500,
     ]);
 
-    foreach (['novamira', 'mcp-adapter-default-server'] as $route_slug) {
+    foreach (['qmcp', 'mcp-adapter-default-server'] as $route_slug) {
         if (array_key_exists('/mcp/' . $route_slug, $routes)) {
             continue;
         }
@@ -204,9 +204,9 @@ function novamira_register_missing_mcp_endpoint(): void
 /**
  * Initialize the MCP Adapter and convert runtime failures into visible admin notices.
  */
-function novamira_initialize_mcp_adapter(): bool
+function qmcp_initialize_mcp_adapter(): bool
 {
-    if (!novamira_is_mcp_adapter_available()) {
+    if (!qmcp_is_mcp_adapter_available()) {
         return false;
     }
 
@@ -214,11 +214,11 @@ function novamira_initialize_mcp_adapter(): bool
         \WP\MCP\Core\McpAdapter::instance();
         return true;
     } catch (\Throwable $e) {
-        novamira_set_mcp_dependency_error(
-            new WP_Error('novamira_mcp_adapter_init_failed', sprintf(
+        qmcp_set_mcp_dependency_error(
+            new WP_Error('qmcp_mcp_adapter_init_failed', sprintf(
                 __(
-                    'Novamira found the MCP Adapter, but it failed during initialization. Novamira will not register an MCP endpoint. Error: %s',
-                    domain: 'novamira',
+                    'QMCP found the MCP Adapter, but it failed during initialization. QMCP will not register an MCP endpoint. Error: %s',
+                    domain: 'qmcp',
                 ),
                 $e->getMessage(),
             )),
@@ -227,49 +227,47 @@ function novamira_initialize_mcp_adapter(): bool
     }
 }
 
-$novamira_dependency_error = novamira_load_bundled_dependencies();
-if ($novamira_dependency_error !== null) {
-    novamira_set_mcp_dependency_error($novamira_dependency_error);
+$qmcp_dependency_error = qmcp_load_bundled_dependencies();
+if ($qmcp_dependency_error !== null) {
+    qmcp_set_mcp_dependency_error($qmcp_dependency_error);
 }
 
-register_activation_hook(__FILE__, callback: 'novamira_activation_check');
-register_deactivation_hook(__FILE__, callback: 'novamira_unschedule_gutenberg_cron');
-add_action('admin_notices', callback: 'novamira_render_mcp_dependency_notice');
-add_action('network_admin_notices', callback: 'novamira_render_mcp_dependency_notice');
-add_action('rest_api_init', callback: 'novamira_register_missing_mcp_endpoint', priority: 999);
+register_activation_hook(__FILE__, callback: 'qmcp_activation_check');
+register_deactivation_hook(__FILE__, callback: 'qmcp_unschedule_gutenberg_cron');
+add_action('admin_notices', callback: 'qmcp_render_mcp_dependency_notice');
+add_action('network_admin_notices', callback: 'qmcp_render_mcp_dependency_notice');
+add_action('rest_api_init', callback: 'qmcp_register_missing_mcp_endpoint', priority: 999);
 
 require_once __DIR__ . '/includes/helpers.php';
-require_once __DIR__ . '/includes/updater.php';
 require_once __DIR__ . '/includes/admin-page.php';
 require_once __DIR__ . '/includes/connect-page.php';
-require_once __DIR__ . '/includes/pro-upsell.php';
 require_once __DIR__ . '/includes/upload-link.php';
 require_once __DIR__ . '/includes/admin-access-link.php';
 require_once __DIR__ . '/includes/skills/bootstrap.php';
 require_once __DIR__ . '/includes/instructions-admin.php';
 
-\Novamira\Context\boot_context_admin();
+\QMCP\Context\boot_context_admin();
 require_once __DIR__ . '/includes/rest-shim.php';
 
-add_action('admin_post_novamira_toggle_ai_abilities', callback: 'novamira_handle_admin_bar_toggle');
-add_action('admin_post_novamira_download_mcpb', callback: 'novamira_handle_download_mcpb');
+add_action('admin_post_qmcp_toggle_ai_abilities', callback: 'qmcp_handle_admin_bar_toggle');
+add_action('admin_post_qmcp_download_mcpb', callback: 'qmcp_handle_download_mcpb');
 
-function novamira_unschedule_gutenberg_cron(): void
+function qmcp_unschedule_gutenberg_cron(): void
 {
     require_once __DIR__ . '/includes/abilities/gutenberg/bootstrap.php';
-    \Novamira\Abilities\Gutenberg\unschedule_cleanup();
+    \QMCP\Abilities\Gutenberg\unschedule_cleanup();
 }
 
-function novamira_load_gutenberg_runtime(): void
+function qmcp_load_gutenberg_runtime(): void
 {
     require_once __DIR__ . '/includes/abilities/gutenberg/bootstrap.php';
     require_once __DIR__ . '/includes/abilities/gutenberg/runtime.php';
     require_once __DIR__ . '/includes/abilities/gutenberg/rest.php';
     require_once __DIR__ . '/includes/gutenberg-finalizer-admin.php';
-    \Novamira\GutenbergFinalizer\boot_gutenberg_finalizer_admin();
+    \QMCP\GutenbergFinalizer\boot_gutenberg_finalizer_admin();
 }
 
-function novamira_load_gutenberg_abilities(): void
+function qmcp_load_gutenberg_abilities(): void
 {
     $gutenberg_dir = __DIR__ . '/includes/abilities/gutenberg/';
     require_once $gutenberg_dir . 'bootstrap.php';
@@ -287,28 +285,28 @@ function novamira_load_gutenberg_abilities(): void
     require_once $gutenberg_dir . 'get-finalization-url.php';
 }
 
-function novamira_inject_custom_instructions(mixed $instructions): mixed
+function qmcp_inject_custom_instructions(mixed $instructions): mixed
 {
     if (!is_string($instructions)) {
         return $instructions;
     }
 
-    // Stay out while a Novamira Pro that still manages custom instructions is
+    // Stay out while a QMCP Pro that still manages custom instructions is
     // active: it injects its own copy (priority 5), so the base must not add a
     // second one. The base takes over once that Pro is gone or updated.
-    if (\Novamira\Context\legacy_pro_context_loaded()) {
+    if (\QMCP\Context\legacy_pro_context_loaded()) {
         return $instructions;
     }
 
-    if (\Novamira\Context\instructions_custom_injection_suppressed()) {
+    if (\QMCP\Context\instructions_custom_injection_suppressed()) {
         return $instructions;
     }
 
-    if (!\Novamira\Context\instructions_is_enabled()) {
+    if (!\QMCP\Context\instructions_is_enabled()) {
         return $instructions;
     }
 
-    $custom = \Novamira\Context\instructions_get_content();
+    $custom = \QMCP\Context\instructions_get_content();
     if (trim($custom) === '') {
         return $instructions;
     }
@@ -320,119 +318,119 @@ function novamira_inject_custom_instructions(mixed $instructions): mixed
     return $custom . "\n\n" . $instructions;
 }
 
-add_filter('novamira_discover_abilities_instructions', callback: 'novamira_inject_custom_instructions', priority: 6);
+add_filter('qmcp_discover_abilities_instructions', callback: 'qmcp_inject_custom_instructions', priority: 6);
 
 /**
- * Add the Novamira AI Abilities status and toggle to the WordPress admin bar.
+ * Add the QMCP AI Abilities status and toggle to the WordPress admin bar.
  */
-function novamira_register_admin_bar_toggle(\WP_Admin_Bar $wp_admin_bar): void
+function qmcp_register_admin_bar_toggle(\WP_Admin_Bar $wp_admin_bar): void
 {
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
-    $dependency_error = novamira_get_mcp_dependency_error();
-    $configured_enabled = novamira_is_enabled();
+    $dependency_error = qmcp_get_mcp_dependency_error();
+    $configured_enabled = qmcp_is_enabled();
     $active = $configured_enabled && $dependency_error === null;
     $can_enable = $configured_enabled || $dependency_error === null;
     $target = $configured_enabled ? 'off' : 'on';
     $toggle_url = wp_nonce_url(
-        admin_url('admin-post.php?action=novamira_toggle_ai_abilities&novamira_target=' . $target),
-        action: 'novamira_toggle_ai_abilities',
+        admin_url('admin-post.php?action=qmcp_toggle_ai_abilities&qmcp_target=' . $target),
+        action: 'qmcp_toggle_ai_abilities',
     );
 
     $wp_admin_bar->add_node([
-        'id' => 'novamira-mcp-status',
+        'id' => 'qmcp-mcp-status',
         'title' => match (true) {
-            $active => esc_html__('Novamira ON', domain: 'novamira'),
-            $configured_enabled => esc_html__('Novamira ERROR', domain: 'novamira'),
-            default => esc_html__('Novamira', domain: 'novamira'),
+            $active => esc_html__('QMCP ON', domain: 'qmcp'),
+            $configured_enabled => esc_html__('QMCP ERROR', domain: 'qmcp'),
+            default => esc_html__('QMCP', domain: 'qmcp'),
         },
-        'href' => admin_url('admin.php?page=novamira-connect'),
+        'href' => admin_url('admin.php?page=qmcp-connect'),
         'meta' => [
             'class' => match (true) {
-                $active => 'novamira-mcp-on',
-                $configured_enabled => 'novamira-mcp-error',
-                default => 'novamira-mcp-off',
+                $active => 'qmcp-mcp-on',
+                $configured_enabled => 'qmcp-mcp-error',
+                default => 'qmcp-mcp-off',
             },
         ],
     ]);
 
     $wp_admin_bar->add_node([
-        'id' => 'novamira-mcp-status-label',
-        'parent' => 'novamira-mcp-status',
+        'id' => 'qmcp-mcp-status-label',
+        'parent' => 'qmcp-mcp-status',
         'title' => match (true) {
-            $active => esc_html__('AI Abilities: On', domain: 'novamira'),
-            $configured_enabled => esc_html__('AI Abilities: Error', domain: 'novamira'),
-            default => esc_html__('AI Abilities: Off', domain: 'novamira'),
+            $active => esc_html__('AI Abilities: On', domain: 'qmcp'),
+            $configured_enabled => esc_html__('AI Abilities: Error', domain: 'qmcp'),
+            default => esc_html__('AI Abilities: Off', domain: 'qmcp'),
         },
     ]);
 
     if (!$can_enable) {
         $wp_admin_bar->add_node([
-            'id' => 'novamira-mcp-unavailable',
-            'parent' => 'novamira-mcp-status',
-            'title' => esc_html__('AI Abilities unavailable', domain: 'novamira'),
-            'href' => admin_url('admin.php?page=novamira-connect'),
+            'id' => 'qmcp-mcp-unavailable',
+            'parent' => 'qmcp-mcp-status',
+            'title' => esc_html__('AI Abilities unavailable', domain: 'qmcp'),
+            'href' => admin_url('admin.php?page=qmcp-connect'),
         ]);
     }
 
     if ($can_enable) {
         $wp_admin_bar->add_node([
-            'id' => 'novamira-mcp-toggle',
-            'parent' => 'novamira-mcp-status',
+            'id' => 'qmcp-mcp-toggle',
+            'parent' => 'qmcp-mcp-status',
             'title' => $configured_enabled
-                ? esc_html__('Turn Off AI Abilities', domain: 'novamira')
-                : esc_html__('Turn On AI Abilities', domain: 'novamira'),
+                ? esc_html__('Turn Off AI Abilities', domain: 'qmcp')
+                : esc_html__('Turn On AI Abilities', domain: 'qmcp'),
             'href' => $toggle_url,
             'meta' => [
-                'class' => $configured_enabled ? 'novamira-mcp-toggle-off' : 'novamira-mcp-toggle-on',
+                'class' => $configured_enabled ? 'qmcp-mcp-toggle-off' : 'qmcp-mcp-toggle-on',
             ],
         ]);
     }
 
     $wp_admin_bar->add_node([
-        'id' => 'novamira-mcp-config',
-        'parent' => 'novamira-mcp-status',
-        'title' => esc_html__('Configuration', domain: 'novamira'),
-        'href' => admin_url('admin.php?page=novamira-connect'),
+        'id' => 'qmcp-mcp-config',
+        'parent' => 'qmcp-mcp-status',
+        'title' => esc_html__('Configuration', domain: 'qmcp'),
+        'href' => admin_url('admin.php?page=qmcp-connect'),
     ]);
 }
 
 /**
  * Style the admin-bar status chip and require confirmation before enabling from the dropdown.
  */
-function novamira_render_admin_bar_toggle_assets(): void
+function qmcp_render_admin_bar_toggle_assets(): void
 {
-    if (!novamira_current_user_can_manage() || !is_admin_bar_showing()) {
+    if (!qmcp_current_user_can_manage() || !is_admin_bar_showing()) {
         return;
     }
 
-    $looks_production = novamira_looks_like_production();
+    $looks_production = qmcp_looks_like_production();
     $confirm_message = $looks_production
         ? __(
             'This looks like a production site. AI Abilities are intended for staging or development sites. Continue anyway?',
-            domain: 'novamira',
+            domain: 'qmcp',
         )
-        : __('AI agents will be able to execute PHP code and access the filesystem. Continue?', domain: 'novamira');
+        : __('AI agents will be able to execute PHP code and access the filesystem. Continue?', domain: 'qmcp');
     ?>
     <style>
-    #wp-admin-bar-novamira-mcp-status.novamira-mcp-on > .ab-item {
+    #wp-admin-bar-qmcp-mcp-status.qmcp-mcp-on > .ab-item {
         background: #c00 !important;
         color: #fff !important;
     }
-    #wp-admin-bar-novamira-mcp-status.novamira-mcp-error > .ab-item {
+    #wp-admin-bar-qmcp-mcp-status.qmcp-mcp-error > .ab-item {
         background: #996800 !important;
         color: #fff !important;
     }
-    #wp-admin-bar-novamira-mcp-status-label > .ab-item {
+    #wp-admin-bar-qmcp-mcp-status-label > .ab-item {
         cursor: default;
         font-weight: 600;
     }
     </style>
     <script>
     document.addEventListener('DOMContentLoaded', function () {
-        var toggle = document.querySelector('#wp-admin-bar-novamira-mcp-toggle.novamira-mcp-toggle-on > .ab-item');
+        var toggle = document.querySelector('#wp-admin-bar-qmcp-mcp-toggle.qmcp-mcp-toggle-on > .ab-item');
         if (!toggle) {
             return;
         }
@@ -446,16 +444,16 @@ function novamira_render_admin_bar_toggle_assets(): void
     <?php
 }
 
-add_action('admin_bar_menu', callback: 'novamira_register_admin_bar_toggle', priority: 999);
-add_action('admin_head', callback: 'novamira_render_admin_bar_toggle_assets');
-add_action('wp_head', callback: 'novamira_render_admin_bar_toggle_assets');
+add_action('admin_bar_menu', callback: 'qmcp_register_admin_bar_toggle', priority: 999);
+add_action('admin_head', callback: 'qmcp_render_admin_bar_toggle_assets');
+add_action('wp_head', callback: 'qmcp_render_admin_bar_toggle_assets');
 
 // Optional dev mock for the external-skills source. Gitignored. Loaded
 // only when the constant is set (e.g. in wp-config.php) so it never ships
 // to production builds.
 if (
-    defined('NOVAMIRA_DEV_MOCK_PRO')
-    && constant('NOVAMIRA_DEV_MOCK_PRO') === true
+    defined('QMCP_DEV_MOCK_PRO')
+    && constant('QMCP_DEV_MOCK_PRO') === true
     && file_exists(__DIR__ . '/includes/skills/dev-mock.php')
 ) {
     require_once __DIR__ . '/includes/skills/dev-mock.php';
@@ -468,8 +466,8 @@ add_filter(
     static function (array $plugin_meta, string $plugin_file): array {
         if ($plugin_file === plugin_basename(__FILE__)) {
             $plugin_meta[] =
-                '<a href="https://www.facebook.com/groups/novamira" target="_blank" rel="noopener noreferrer">'
-                . esc_html__('Community', domain: 'novamira')
+                '<a href="https://www.facebook.com/groups/qmcp" target="_blank" rel="noopener noreferrer">'
+                . esc_html__('Community', domain: 'qmcp')
                 . '</a>';
         }
         return $plugin_meta;
@@ -479,18 +477,18 @@ add_filter(
 );
 
 // Suppress noisy admin notices on the Configuration page via CSS: hide notices that are not
-// emitted by Novamira or Novamira Pro. Cheap and side-effect free, unlike iterating $wp_filter
+// emitted by QMCP or QMCP Pro. Cheap and side-effect free, unlike iterating $wp_filter
 // with Reflection (which causes memory blow-ups when Query Monitor captures every remove_action).
 add_action('admin_head', static function () {
-    if (($_GET['page'] ?? null) !== 'novamira-connect') {
+    if (($_GET['page'] ?? null) !== 'qmcp-connect') {
         return;
     }
     ?>
-    <style id="novamira-suppress-foreign-notices">
-        .wrap > .notice:not(.novamira-pro-notice):not(.novamira-keep),
-        #wpbody-content > .notice:not(.novamira-pro-notice):not(.novamira-keep),
-        #wpbody-content > .updated:not(.novamira-keep),
-        #wpbody-content > .error:not(.novamira-keep) {
+    <style id="qmcp-suppress-foreign-notices">
+        .wrap > .notice:not(.qmcp-pro-notice):not(.qmcp-keep),
+        #wpbody-content > .notice:not(.qmcp-pro-notice):not(.qmcp-keep),
+        #wpbody-content > .updated:not(.qmcp-keep),
+        #wpbody-content > .error:not(.qmcp-keep) {
             display: none !important;
         }
     </style>
@@ -500,45 +498,45 @@ add_action('admin_head', static function () {
 // Handle form actions early (before headers are sent) for PRG redirect.
 add_action('admin_init', static function () {
     $page = $_GET['page'] ?? null;
-    if ($page === 'novamira-sandbox') {
-        novamira_handle_sandbox_actions();
+    if ($page === 'qmcp-sandbox') {
+        qmcp_handle_sandbox_actions();
     }
-    if ($page === 'novamira-connect') {
-        novamira_handle_revoke_password();
-        novamira_handle_dismiss_production_warning();
+    if ($page === 'qmcp-connect') {
+        qmcp_handle_revoke_password();
+        qmcp_handle_dismiss_production_warning();
     }
-    if ($page === 'novamira-abilities') {
-        novamira_handle_ability_hub_actions();
+    if ($page === 'qmcp-abilities') {
+        qmcp_handle_ability_hub_actions();
     }
 });
 
 // Single-row toggle over AJAX so the page state (open sections) is preserved.
-add_action('wp_ajax_novamira_toggle_ability', callback: 'novamira_handle_ability_toggle_ajax');
+add_action('wp_ajax_qmcp_toggle_ability', callback: 'qmcp_handle_ability_toggle_ajax');
 
 // Admin page stylesheets — card layouts matching Skills.
 add_action('admin_enqueue_scripts', static function (string $hook): void {
-    if ($hook === 'novamira_page_novamira-abilities') {
+    if ($hook === 'qmcp_page_qmcp-abilities') {
         wp_enqueue_style(
-            'novamira-hub-admin',
-            (string) NOVAMIRA_PLUGIN_URL . 'includes/assets/hub.css',
+            'qmcp-hub-admin',
+            (string) QMCP_PLUGIN_URL . 'includes/assets/hub.css',
             [],
-            NOVAMIRA_VERSION,
+            QMCP_VERSION,
         );
         wp_enqueue_script(
-            'novamira-hub-admin',
-            (string) NOVAMIRA_PLUGIN_URL . 'includes/assets/hub.js',
+            'qmcp-hub-admin',
+            (string) QMCP_PLUGIN_URL . 'includes/assets/hub.js',
             [],
-            NOVAMIRA_VERSION,
+            QMCP_VERSION,
             args: true,
         );
     }
 
-    if ($hook === 'novamira_page_novamira-sandbox') {
+    if ($hook === 'qmcp_page_qmcp-sandbox') {
         wp_enqueue_style(
-            'novamira-sandbox-admin',
-            (string) NOVAMIRA_PLUGIN_URL . 'includes/assets/sandbox.css',
+            'qmcp-sandbox-admin',
+            (string) QMCP_PLUGIN_URL . 'includes/assets/sandbox.css',
             [],
-            NOVAMIRA_VERSION,
+            QMCP_VERSION,
         );
     }
 });
@@ -547,60 +545,60 @@ add_action('admin_enqueue_scripts', static function (string $hook): void {
 add_action('admin_menu', static function () {
     // Top-level menu item (shows the Connect page).
     add_menu_page(
-        page_title: __('Configuration', domain: 'novamira'),
-        menu_title: 'Novamira',
-        capability: novamira_manage_capability(),
-        menu_slug: 'novamira-connect',
-        callback: 'novamira_render_connect_page',
+        page_title: __('Configuration', domain: 'qmcp'),
+        menu_title: 'QMCP',
+        capability: qmcp_manage_capability(),
+        menu_slug: 'qmcp-connect',
+        callback: 'qmcp_render_connect_page',
         icon_url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHBhdGggZmlsbD0iYmxhY2siIGQ9Ik01IDRoNi41bDkuNSAxNi41VjRIMjd2MjRoLTYuNUwxMSAxMS41VjI4SDVWNHoiLz48L3N2Zz4=',
         position: 3,
     );
 
     // Rename the auto-created first submenu entry to match the page title.
     add_submenu_page(
-        parent_slug: 'novamira-connect',
-        page_title: __('Configuration', domain: 'novamira'),
-        menu_title: __('Configuration', domain: 'novamira'),
-        capability: novamira_manage_capability(),
-        menu_slug: 'novamira-connect',
-        callback: 'novamira_render_connect_page',
+        parent_slug: 'qmcp-connect',
+        page_title: __('Configuration', domain: 'qmcp'),
+        menu_title: __('Configuration', domain: 'qmcp'),
+        capability: qmcp_manage_capability(),
+        menu_slug: 'qmcp-connect',
+        callback: 'qmcp_render_connect_page',
     );
 
     // Abilities Hub sub-page.
     add_submenu_page(
-        parent_slug: 'novamira-connect',
-        page_title: __('Abilities Hub', domain: 'novamira'),
-        menu_title: __('Abilities Hub', domain: 'novamira'),
-        capability: novamira_manage_capability(),
-        menu_slug: 'novamira-abilities',
-        callback: 'novamira_render_settings_page',
+        parent_slug: 'qmcp-connect',
+        page_title: __('Abilities Hub', domain: 'qmcp'),
+        menu_title: __('Abilities Hub', domain: 'qmcp'),
+        capability: qmcp_manage_capability(),
+        menu_slug: 'qmcp-abilities',
+        callback: 'qmcp_render_settings_page',
     );
 
     // Sandbox sub-page.
     add_submenu_page(
-        parent_slug: 'novamira-connect',
-        page_title: __('Sandbox', domain: 'novamira'),
-        menu_title: __('Sandbox', domain: 'novamira'),
-        capability: novamira_manage_capability(),
-        menu_slug: 'novamira-sandbox',
-        callback: 'novamira_render_sandbox_page',
+        parent_slug: 'qmcp-connect',
+        page_title: __('Sandbox', domain: 'qmcp'),
+        menu_title: __('Sandbox', domain: 'qmcp'),
+        capability: qmcp_manage_capability(),
+        menu_slug: 'qmcp-sandbox',
+        callback: 'qmcp_render_sandbox_page',
     );
 });
 
-$is_enabled = novamira_is_enabled();
+$is_enabled = qmcp_is_enabled();
 
-if (!$is_enabled && novamira_is_domain_mismatch()) {
+if (!$is_enabled && qmcp_is_domain_mismatch()) {
     add_action('admin_notices', static function () {
-        if (!novamira_current_user_can_manage()) {
+        if (!qmcp_current_user_can_manage()) {
             return;
         }
         /** @var string $locked */
-        $locked = get_option('novamira_ai_abilities_domain', default_value: '');
+        $locked = get_option('qmcp_ai_abilities_domain', default_value: '');
         wp_admin_notice(
             sprintf(
                 esc_html__(
-                    'Novamira AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Configuration page if this is intentional.',
-                    domain: 'novamira',
+                    'QMCP AI Abilities were disabled because the site domain changed (enabled on %s). Re-enable them from the Configuration page if this is intentional.',
+                    domain: 'qmcp',
                 ),
                 '<code>' . esc_html($locked) . '</code>',
             ),
@@ -610,7 +608,7 @@ if (!$is_enabled && novamira_is_domain_mismatch()) {
 }
 
 if ($is_enabled) {
-    novamira_load_gutenberg_runtime();
+    qmcp_load_gutenberg_runtime();
 
     // Brand the default MCP server. Usage instructions are returned from the
     // discover-abilities tool instead of the initialize handshake.
@@ -618,36 +616,36 @@ if ($is_enabled) {
         if (!is_array($config)) {
             return $config;
         }
-        $config['server_id'] = 'novamira';
-        $config['server_route'] = 'novamira';
-        $config['server_name'] = 'Novamira';
+        $config['server_id'] = 'qmcp';
+        $config['server_route'] = 'qmcp';
+        $config['server_name'] = 'QMCP';
         return $config;
     });
 
     // Register a legacy alias server at the old slug so configs that still point at
     // /wp-json/mcp/mcp-adapter-default-server keep working after the rename.
-    add_action('mcp_adapter_init', callback: 'novamira_register_legacy_mcp_server', priority: 20);
+    add_action('mcp_adapter_init', callback: 'qmcp_register_legacy_mcp_server', priority: 20);
 
     // Initialize bundled MCP Adapter — its default server exposes our abilities automatically.
-    if (!novamira_initialize_mcp_adapter()) {
+    if (!qmcp_initialize_mcp_adapter()) {
         $is_enabled = false;
     }
 }
 
 /**
- * Register a legacy alias of the canonical Novamira MCP server at the pre-rename slug.
+ * Register a legacy alias of the canonical QMCP MCP server at the pre-rename slug.
  *
- * The canonical server is registered under `/mcp/novamira`. Older client configs may still
+ * The canonical server is registered under `/mcp/qmcp`. Older client configs may still
  * point at `/mcp/mcp-adapter-default-server` from before the rename — this alias keeps them
  * working with identical behavior (same tools, same auto-discovered resources and prompts).
  */
-function novamira_register_legacy_mcp_server(mixed $adapter): void
+function qmcp_register_legacy_mcp_server(mixed $adapter): void
 {
     if (!$adapter instanceof \WP\MCP\Core\McpAdapter) {
         return;
     }
 
-    if ($adapter->get_server('novamira') === null) {
+    if ($adapter->get_server('qmcp') === null) {
         return;
     }
 
@@ -655,8 +653,8 @@ function novamira_register_legacy_mcp_server(mixed $adapter): void
         'mcp-adapter-default-server',
         'mcp',
         'mcp-adapter-default-server',
-        'Novamira (legacy alias)',
-        'Legacy alias for the Novamira MCP server. New client configurations should use /wp-json/mcp/novamira.',
+        'QMCP (legacy alias)',
+        'Legacy alias for the QMCP MCP server. New client configurations should use /wp-json/mcp/ai.',
         'v1.0.0',
         [\WP\MCP\Transport\HttpTransport::class],
         \WP\MCP\Infrastructure\ErrorHandling\ErrorLogMcpErrorHandler::class,
@@ -666,8 +664,8 @@ function novamira_register_legacy_mcp_server(mixed $adapter): void
             'mcp-adapter/get-ability-info',
             'mcp-adapter/execute-ability',
         ],
-        novamira_discover_public_abilities('resource'),
-        novamira_discover_public_abilities('prompt'),
+        qmcp_discover_public_abilities('resource'),
+        qmcp_discover_public_abilities('prompt'),
     );
 }
 
@@ -676,7 +674,7 @@ function novamira_register_legacy_mcp_server(mixed $adapter): void
  *
  * @return list<string>
  */
-function novamira_discover_public_abilities(string $type): array
+function qmcp_discover_public_abilities(string $type): array
 {
     if (!function_exists('wp_get_abilities')) {
         return [];
@@ -788,13 +786,13 @@ if ($is_enabled) {
     // Info notice if the standalone MCP Adapter plugin is still active.
     if (function_exists('is_plugin_active') && is_plugin_active('mcp-adapter/mcp-adapter.php')) {
         add_action('admin_notices', static function () {
-            if (!novamira_current_user_can_manage()) {
+            if (!qmcp_current_user_can_manage()) {
                 return;
             }
             wp_admin_notice(
                 esc_html__(
-                    'Novamira bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin.',
-                    domain: 'novamira',
+                    'QMCP bundles the MCP Adapter. You can safely deactivate the standalone MCP Adapter plugin.',
+                    domain: 'qmcp',
                 ),
                 [
                     'type' => 'info',
@@ -807,32 +805,32 @@ if ($is_enabled) {
     // Register ability categories.
     add_action('wp_abilities_api_categories_init', static function () {
         wp_register_ability_category('code-execution', [
-            'label' => __('Code Execution', domain: 'novamira'),
-            'description' => __('Abilities that execute code on the WordPress server.', domain: 'novamira'),
+            'label' => __('Code Execution', domain: 'qmcp'),
+            'description' => __('Abilities that execute code on the WordPress server.', domain: 'qmcp'),
         ]);
 
         wp_register_ability_category('filesystem', [
-            'label' => __('Filesystem', domain: 'novamira'),
-            'description' => __('Server filesystem operations.', domain: 'novamira'),
+            'label' => __('Filesystem', domain: 'qmcp'),
+            'description' => __('Server filesystem operations.', domain: 'qmcp'),
         ]);
 
         wp_register_ability_category('admin-access', [
-            'label' => __('Admin Access', domain: 'novamira'),
-            'description' => __('Temporary browser access to WordPress admin.', domain: 'novamira'),
+            'label' => __('Admin Access', domain: 'qmcp'),
+            'description' => __('Temporary browser access to WordPress admin.', domain: 'qmcp'),
         ]);
 
         if (!wp_has_ability_category('mcp-adapter')) {
             wp_register_ability_category('mcp-adapter', [
-                'label' => __('MCP Adapter', domain: 'novamira'),
-                'description' => __('Meta-abilities for MCP protocol bridging.', domain: 'novamira'),
+                'label' => __('MCP Adapter', domain: 'qmcp'),
+                'description' => __('Meta-abilities for MCP protocol bridging.', domain: 'qmcp'),
             ]);
         }
 
         wp_register_ability_category('gutenberg', [
-            'label' => __('Gutenberg', domain: 'novamira'),
+            'label' => __('Gutenberg', domain: 'qmcp'),
             'description' => __(
                 'Gutenberg content abilities, including the Block Editor Queue for native/static blocks that need browser JS finalization. At the start of Gutenberg work, check the queue runtime and ask the user to keep the Block Editor Queue page open when static/native blocks may be queued.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ),
         ]);
     });
@@ -852,14 +850,14 @@ if ($is_enabled) {
         require_once $dir . 'list-directory.php';
         require_once $dir . 'discover-abilities.php';
         require_once $dir . 'run-wp-cli.php';
-        novamira_load_gutenberg_abilities();
+        qmcp_load_gutenberg_abilities();
     });
 }
 
-add_action('wp_abilities_api_init', callback: 'novamira_apply_ability_policy', priority: PHP_INT_MAX);
+add_action('wp_abilities_api_init', callback: 'qmcp_apply_ability_policy', priority: PHP_INT_MAX);
 
 // Ensure sandbox directory exists.
-wp_mkdir_p(NOVAMIRA_SANDBOX_DIR);
+wp_mkdir_p(QMCP_SANDBOX_DIR);
 
 // Load sandbox plugins.
 require_once __DIR__ . '/includes/sandbox-loader.php';

@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 use WP_Post;
@@ -14,11 +14,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-get-finalization-url', [
-    'label' => __('Get Gutenberg Finalization URL', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-get-finalization-url', [
+    'label' => __('Get Gutenberg Finalization URL', domain: 'qmcp'),
     'description' => __(
         'Returns the generic Block Editor Queue admin page URL for one ready or failed Gutenberg batch, plus the current finalizer runtime status and curl SSE/poll URLs. If the page is open and can finalize the batch, prefer watching the status URL instead of asking the user to do anything.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -40,7 +40,7 @@ wp_register_ability('novamira/gutenberg-get-finalization-url', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_get_finalization_url',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],

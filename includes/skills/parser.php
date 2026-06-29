@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Parser;
+namespace QMCP\Skills\Parser;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -132,7 +132,7 @@ function parse(string $raw): array
             $fields = parse_frontmatter($frontmatter_raw);
         }
         if ($closing === false) {
-            $parse_error = __('Frontmatter started with --- but had no closing ---', domain: 'novamira');
+            $parse_error = __('Frontmatter started with --- but had no closing ---', domain: 'qmcp');
         }
     }
 

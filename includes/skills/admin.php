@@ -1,48 +1,48 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Admin;
+namespace QMCP\Skills\Admin;
 
-use Novamira\Skills\Abilities\SkillWrite;
-use Novamira\Skills\Cpt;
-use Novamira\Skills\Notices;
-use Novamira\Skills\Parser;
-use Novamira\Skills\Sources;
+use QMCP\Skills\Abilities\SkillWrite;
+use QMCP\Skills\Cpt;
+use QMCP\Skills\Notices;
+use QMCP\Skills\Parser;
+use QMCP\Skills\Sources;
 
 if (!defined('ABSPATH')) {
     exit();
 }
 
-const PAGE_SLUG = 'novamira-skills';
+const PAGE_SLUG = 'qmcp-skills';
 
 function capability(): string
 {
-    return \novamira_manage_capability();
+    return \qmcp_manage_capability();
 }
 
 function current_user_can_manage(): bool
 {
-    return \novamira_current_user_can_manage();
+    return \qmcp_current_user_can_manage();
 }
 
 /**
- * Skills lives as a submenu under the Novamira top-level menu registered
- * in `novamira.php`. The parent slug `novamira-connect` is the canonical
+ * Skills lives as a submenu under the QMCP top-level menu registered
+ * in `ai.php`. The parent slug `qmcp-connect` is the canonical
  * Configuration page. Skills sits directly after Abilities Hub; ordering
  * is fixed in `reorder_submenu()` below because `add_submenu_page` only
  * appends, and we want a specific position rather than the tail of the
- * Novamira submenu.
+ * QMCP submenu.
  */
 function register_menu(): void
 {
     add_submenu_page(
-        parent_slug: 'novamira-connect',
-        page_title: __('Skills', domain: 'novamira'),
-        menu_title: __('Skills', domain: 'novamira'),
+        parent_slug: 'qmcp-connect',
+        page_title: __('Skills', domain: 'qmcp'),
+        menu_title: __('Skills', domain: 'qmcp'),
         capability: capability(),
         menu_slug: PAGE_SLUG,
         callback: __NAMESPACE__ . '\\render_page',
@@ -51,8 +51,8 @@ function register_menu(): void
 
 /**
  * Reposition the Context and Skills submenu entries to sit immediately after
- * Abilities Hub (slug `novamira-abilities`), in the order Context then Skills,
- * inside the Novamira menu group. Runs at a priority higher than any caller of
+ * Abilities Hub (slug `qmcp-abilities`), in the order Context then Skills,
+ * inside the QMCP menu group. Runs at a priority higher than any caller of
  * `add_submenu_page` for that parent.
  */
 // WordPress exposes the admin menu structure only via the $submenu superglobal;
@@ -61,12 +61,12 @@ function register_menu(): void
 function reorder_submenu(): void
 {
     global $submenu;
-    if (!is_array($submenu ?? null) || !is_array($submenu['novamira-connect'] ?? null)) {
+    if (!is_array($submenu ?? null) || !is_array($submenu['qmcp-connect'] ?? null)) {
         return;
     }
 
     /** @var array<int, array<int, string>> $entries */
-    $entries = $submenu['novamira-connect'];
+    $entries = $submenu['qmcp-connect'];
 
     // Pull Context and Skills out so we can re-insert them, in order, right
     // after Abilities Hub. `add_submenu_page` only appends, so pinning a
@@ -75,7 +75,7 @@ function reorder_submenu(): void
     $skills_entry = null;
     foreach ($entries as $key => $entry) {
         $slug = $entry[2] ?? null;
-        if ($slug === 'novamira-context') {
+        if ($slug === 'qmcp-context') {
             $context_entry = $entry;
             unset($entries[$key]);
             continue;
@@ -95,7 +95,7 @@ function reorder_submenu(): void
     $inserted = false;
     foreach ($entries as $entry) {
         $reordered[] = $entry;
-        if (!$inserted && ($entry[2] ?? null) === 'novamira-abilities') {
+        if (!$inserted && ($entry[2] ?? null) === 'qmcp-abilities') {
             array_push($reordered, ...$pinned);
             $inserted = true;
         }
@@ -103,13 +103,13 @@ function reorder_submenu(): void
     if (!$inserted) {
         array_push($reordered, ...$pinned);
     }
-    $submenu['novamira-connect'] = $reordered;
+    $submenu['qmcp-connect'] = $reordered;
 }
 
 function render_page(): void
 {
     if (!current_user_can_manage()) {
-        wp_die(__('You do not have permission to manage skills.', domain: 'novamira'));
+        wp_die(__('You do not have permission to manage skills.', domain: 'qmcp'));
     }
     $view = ($_GET['skill'] ?? null) !== null ? 'edit' : 'list';
     if ($view === 'edit') {
@@ -122,19 +122,19 @@ function render_page(): void
 function register_post_handlers(): void
 {
     $actions = [
-        'novamira_skill_create',
-        'novamira_skill_update',
-        'novamira_skill_delete',
-        'novamira_skill_restore',
-        'novamira_skill_permanent_delete',
-        'novamira_skill_toggle_status',
-        'novamira_skill_toggle_activation',
-        'novamira_skill_upload',
-        'novamira_skill_download',
-        'novamira_skill_download_all',
+        'qmcp_skill_create',
+        'qmcp_skill_update',
+        'qmcp_skill_delete',
+        'qmcp_skill_restore',
+        'qmcp_skill_permanent_delete',
+        'qmcp_skill_toggle_status',
+        'qmcp_skill_toggle_activation',
+        'qmcp_skill_upload',
+        'qmcp_skill_download',
+        'qmcp_skill_download_all',
     ];
     foreach ($actions as $action) {
-        $handler = 'handle_' . substr($action, strlen('novamira_skill_'));
+        $handler = 'handle_' . substr($action, strlen('qmcp_skill_'));
         // The callback is a runtime-built function-name string; the WP stubs type
         // add_action()'s callback as callable(...mixed): mixed, which a plain
         // string can never match precisely.
@@ -146,15 +146,15 @@ function register_post_handlers(): void
 function enqueue_assets(string $hook): void
 {
     // Submenu page hook id is `<parent>_page_<slug>` where `<parent>` is
-    // the sanitised menu_title of the parent top-level menu ("Novamira").
-    if ($hook !== 'novamira_page_' . PAGE_SLUG) {
+    // the sanitised menu_title of the parent top-level menu ("QMCP").
+    if ($hook !== 'qmcp_page_' . PAGE_SLUG) {
         return;
     }
     wp_enqueue_style(
-        'novamira-skills-admin',
-        (string) NOVAMIRA_PLUGIN_URL . 'includes/skills/assets/admin.css',
+        'qmcp-skills-admin',
+        (string) QMCP_PLUGIN_URL . 'includes/skills/assets/admin.css',
         [],
-        NOVAMIRA_VERSION,
+        QMCP_VERSION,
     );
 
     // CodeMirror with markdown syntax highlighting on the body textarea.
@@ -167,14 +167,14 @@ function enqueue_assets(string $hook): void
         return;
     }
     wp_add_inline_script('code-editor', sprintf(
-        'jQuery(function($){ var el = document.getElementById("novamira-skills-content"); if (el && window.wp && wp.codeEditor) { var inst = wp.codeEditor.initialize(el, %s); window.novamiraSkillsEditor = inst && inst.codemirror ? inst.codemirror : null; window.dispatchEvent(new CustomEvent("novamira-skills-editor-ready")); } });',
+        'jQuery(function($){ var el = document.getElementById("qmcp-skills-content"); if (el && window.wp && wp.codeEditor) { var inst = wp.codeEditor.initialize(el, %s); window.qmcpSkillsEditor = inst && inst.codemirror ? inst.codemirror : null; window.dispatchEvent(new CustomEvent("qmcp-skills-editor-ready")); } });',
         (string) wp_json_encode($settings),
     ));
 }
 
 function handle_create(): void
 {
-    require_capability_and_nonce('novamira_skill_create');
+    require_capability_and_nonce('qmcp_skill_create');
     $input = collect_input_from_post();
     $result = SkillWrite\execute($input + ['on_conflict' => 'fail']);
     if (is_wp_error($result)) {
@@ -196,7 +196,7 @@ function handle_create(): void
 function handle_update(): void
 {
     $post_id = read_post_id();
-    require_capability_and_nonce('novamira_skill_update_' . $post_id);
+    require_capability_and_nonce('qmcp_skill_update_' . $post_id);
     $post = load_skill_post($post_id);
     $input = collect_input_from_post();
 
@@ -204,20 +204,20 @@ function handle_update(): void
     if ($new_title === '') {
         redirect_with_notice(
             'error',
-            __('Title must contain at least one letter or digit (lowercase, dash-separated).', domain: 'novamira'),
+            __('Title must contain at least one letter or digit (lowercase, dash-separated).', domain: 'qmcp'),
             $post_id,
         );
         return;
     }
 
     if (trim($input['description']) === '') {
-        redirect_with_notice('error', __('Description is required.', domain: 'novamira'), $post_id);
+        redirect_with_notice('error', __('Description is required.', domain: 'qmcp'), $post_id);
         return;
     }
 
     $content = Parser\unescape_content($input['content']);
     if (strlen($content) > Parser\MAX_BODY_BYTES) {
-        redirect_with_notice('error', __('Body exceeds 1 MB.', domain: 'novamira'), $post_id);
+        redirect_with_notice('error', __('Body exceeds 1 MB.', domain: 'qmcp'), $post_id);
         return;
     }
 
@@ -230,7 +230,7 @@ function handle_update(): void
                 'error',
                 sprintf(
                     /* translators: 1: slug, 2: source label */
-                    __('Title "%1$s" is already used by source "%2$s". Choose a different title.', domain: 'novamira'),
+                    __('Title "%1$s" is already used by source "%2$s". Choose a different title.', domain: 'qmcp'),
                     $new_title,
                     $external,
                 ),
@@ -240,7 +240,7 @@ function handle_update(): void
         }
         $clash = SkillWrite\find_user_post_by_slug($new_title);
         if ($clash !== null && (int) $clash->ID !== $post_id) {
-            redirect_with_notice('error', __('A skill with this title already exists.', domain: 'novamira'), $post_id);
+            redirect_with_notice('error', __('A skill with this title already exists.', domain: 'qmcp'), $post_id);
             return;
         }
     }
@@ -271,7 +271,7 @@ function handle_update(): void
 function handle_delete(): void
 {
     $post_id = read_post_id();
-    require_capability_and_nonce('novamira_skill_delete_' . $post_id);
+    require_capability_and_nonce('qmcp_skill_delete_' . $post_id);
     wp_trash_post($post_id);
     Notices\set_pending_reload_notice();
     wp_safe_redirect(add_query_arg(['page' => PAGE_SLUG, 'trashed' => '1'], admin_url('admin.php')));
@@ -281,7 +281,7 @@ function handle_delete(): void
 function handle_restore(): void
 {
     $post_id = read_post_id();
-    require_capability_and_nonce('novamira_skill_restore_' . $post_id);
+    require_capability_and_nonce('qmcp_skill_restore_' . $post_id);
     wp_untrash_post($post_id);
     Notices\set_pending_reload_notice();
     wp_safe_redirect(add_query_arg(['page' => PAGE_SLUG, 'restored' => '1'], admin_url('admin.php')));
@@ -291,7 +291,7 @@ function handle_restore(): void
 function handle_permanent_delete(): void
 {
     $post_id = read_post_id();
-    require_capability_and_nonce('novamira_skill_permanent_delete_' . $post_id);
+    require_capability_and_nonce('qmcp_skill_permanent_delete_' . $post_id);
     wp_delete_post($post_id, force_delete: true);
     Notices\set_pending_reload_notice();
     wp_safe_redirect(add_query_arg(['page' => PAGE_SLUG, 'deleted' => '1'], admin_url('admin.php')));
@@ -301,7 +301,7 @@ function handle_permanent_delete(): void
 function handle_toggle_status(): void
 {
     $post_id = read_post_id();
-    require_capability_and_nonce('novamira_skill_toggle_status_' . $post_id);
+    require_capability_and_nonce('qmcp_skill_toggle_status_' . $post_id);
     $post = load_skill_post($post_id);
     $new_status = $post->post_status === 'publish' ? 'draft' : 'publish';
     wp_update_post(['ID' => $post_id, 'post_status' => $new_status]);
@@ -315,9 +315,9 @@ function handle_toggle_activation(): void
     $post_id = read_post_id();
     $field_raw = $_POST['field'] ?? '';
     $field = is_string($field_raw) ? $field_raw : '';
-    require_capability_and_nonce('novamira_skill_toggle_activation_' . $post_id);
+    require_capability_and_nonce('qmcp_skill_toggle_activation_' . $post_id);
     if (!in_array($field, ['enable_prompt', 'enable_agentic'], strict: true)) {
-        wp_die(__('Invalid field.', domain: 'novamira'));
+        wp_die(__('Invalid field.', domain: 'qmcp'));
     }
     $meta_key = $field === 'enable_prompt' ? Cpt\META_ENABLE_PROMPT : Cpt\META_ENABLE_AGENTIC;
     $current = boolval(get_post_meta($post_id, $meta_key, single: true));
@@ -331,17 +331,17 @@ const MAX_UPLOAD_FILES = 20;
 
 function handle_upload(): void
 {
-    require_capability_and_nonce('novamira_skill_upload');
+    require_capability_and_nonce('qmcp_skill_upload');
 
     $files = normalize_uploaded_files($_FILES['skill_file'] ?? null);
     if ($files === []) {
-        redirect_with_notice('error', __('No files uploaded.', domain: 'novamira'));
+        redirect_with_notice('error', __('No files uploaded.', domain: 'qmcp'));
         return;
     }
     if (count($files) > MAX_UPLOAD_FILES) {
         redirect_with_notice('error', sprintf(
             /* translators: %d: maximum number of files allowed per upload */
-            __('Too many files. Upload up to %d skills at a time.', domain: 'novamira'),
+            __('Too many files. Upload up to %d skills at a time.', domain: 'qmcp'),
             MAX_UPLOAD_FILES,
         ));
         return;
@@ -375,7 +375,7 @@ function handle_upload(): void
             }
         }
         if ($imported_ids !== []) {
-            set_transient('novamira_skill_just_imported_' . get_current_user_id(), $imported_ids, expiration: 30);
+            set_transient('qmcp_skill_just_imported_' . get_current_user_id(), $imported_ids, expiration: 30);
         }
     }
 
@@ -396,20 +396,20 @@ function handle_upload(): void
 function process_one_upload(array $file, string $on_conflict): string|\WP_Error
 {
     if ($file['error'] !== UPLOAD_ERR_OK) {
-        return new \WP_Error('upload_error', __('upload failed', domain: 'novamira'));
+        return new \WP_Error('upload_error', __('upload failed', domain: 'qmcp'));
     }
     if (!str_ends_with(strtolower($file['name']), '.md')) {
-        return new \WP_Error('not_md', __('not a .md file', domain: 'novamira'));
+        return new \WP_Error('not_md', __('not a .md file', domain: 'qmcp'));
     }
     if ($file['size'] > Parser\MAX_BODY_BYTES) {
-        return new \WP_Error('too_large', __('too large (max 1 MB)', domain: 'novamira'));
+        return new \WP_Error('too_large', __('too large (max 1 MB)', domain: 'qmcp'));
     }
     if ($file['tmp_name'] === '' || !is_readable($file['tmp_name'])) {
-        return new \WP_Error('unreadable', __('could not be read', domain: 'novamira'));
+        return new \WP_Error('unreadable', __('could not be read', domain: 'qmcp'));
     }
     $raw = file_get_contents($file['tmp_name']);
     if ($raw === false) {
-        return new \WP_Error('unreadable', __('could not be read', domain: 'novamira'));
+        return new \WP_Error('unreadable', __('could not be read', domain: 'qmcp'));
     }
 
     $parsed = Parser\parse($raw);
@@ -475,13 +475,13 @@ function build_upload_notice(array $imported, array $failed): string
     if ($imported === [] && $failed !== []) {
         return sprintf(
             /* translators: %s: list of failed files */
-            __('Upload failed: %s', domain: 'novamira'),
+            __('Upload failed: %s', domain: 'qmcp'),
             implode(', ', $failed),
         );
     }
     $head = sprintf(
         /* translators: %d: count */
-        _n('%d skill imported.', plural: '%d skills imported.', number: count($imported), domain: 'novamira'),
+        _n('%d skill imported.', plural: '%d skills imported.', number: count($imported), domain: 'qmcp'),
         count($imported),
     );
     if ($failed === []) {
@@ -489,7 +489,7 @@ function build_upload_notice(array $imported, array $failed): string
     }
     return sprintf(
         /* translators: 1: import count message, 2: list of failed files */
-        __('%1$s Failed: %2$s', domain: 'novamira'),
+        __('%1$s Failed: %2$s', domain: 'qmcp'),
         $head,
         implode(', ', $failed),
     );
@@ -498,7 +498,7 @@ function build_upload_notice(array $imported, array $failed): string
 function handle_download(): void
 {
     $post_id = read_post_id();
-    require_capability_and_nonce('novamira_skill_download_' . $post_id);
+    require_capability_and_nonce('qmcp_skill_download_' . $post_id);
     $post = load_skill_post($post_id);
 
     $enable_prompt = boolval(get_post_meta($post_id, Cpt\META_ENABLE_PROMPT, single: true));
@@ -523,12 +523,12 @@ function handle_download(): void
 
 function handle_download_all(): void
 {
-    require_capability_and_nonce('novamira_skill_download_all');
+    require_capability_and_nonce('qmcp_skill_download_all');
 
     if (!class_exists(\ZipArchive::class)) {
         redirect_with_notice('error', __(
             'Cannot build a ZIP. The PHP "zip" extension is not installed on this server.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
         return;
     }
@@ -542,20 +542,20 @@ function handle_download_all(): void
         'order' => 'ASC',
     ]);
     if ($posts === []) {
-        redirect_with_notice('error', __('No skills to download.', domain: 'novamira'));
+        redirect_with_notice('error', __('No skills to download.', domain: 'qmcp'));
         return;
     }
 
-    $tmp = wp_tempnam('novamira-skills-' . time() . '.zip');
+    $tmp = wp_tempnam('qmcp-skills-' . time() . '.zip');
     if ($tmp === '') {
-        redirect_with_notice('error', __('Could not create temporary ZIP file.', domain: 'novamira'));
+        redirect_with_notice('error', __('Could not create temporary ZIP file.', domain: 'qmcp'));
         return;
     }
 
     $zip = new \ZipArchive();
     if ($zip->open($tmp, \ZipArchive::OVERWRITE) !== true) {
         wp_delete_file($tmp);
-        redirect_with_notice('error', __('Could not open the ZIP file for writing.', domain: 'novamira'));
+        redirect_with_notice('error', __('Could not open the ZIP file for writing.', domain: 'qmcp'));
         return;
     }
 
@@ -577,11 +577,11 @@ function handle_download_all(): void
     $raw = file_get_contents($tmp);
     wp_delete_file($tmp);
     if ($raw === false) {
-        redirect_with_notice('error', __('Could not read the generated ZIP.', domain: 'novamira'));
+        redirect_with_notice('error', __('Could not read the generated ZIP.', domain: 'qmcp'));
         return;
     }
 
-    $filename = sprintf('novamira-skills-%s.zip', wp_date('Y-m-d'));
+    $filename = sprintf('qmcp-skills-%s.zip', wp_date('Y-m-d'));
     nocache_headers();
     header('Content-Type: application/zip');
     header(sprintf('Content-Disposition: attachment; filename="%s"', $filename));
@@ -593,7 +593,7 @@ function handle_download_all(): void
 function require_capability_and_nonce(string $nonce_action): void
 {
     if (!current_user_can_manage()) {
-        wp_die(__('Not allowed.', domain: 'novamira'), title: '', args: ['response' => 403]);
+        wp_die(__('Not allowed.', domain: 'qmcp'), title: '', args: ['response' => 403]);
     }
     check_admin_referer($nonce_action);
 }
@@ -603,7 +603,7 @@ function load_skill_post(int $post_id): \WP_Post
     /** @var mixed $maybe_post */
     $maybe_post = get_post($post_id);
     if (!$maybe_post instanceof \WP_Post || $maybe_post->post_type !== Cpt\POST_TYPE) {
-        wp_die(__('Skill not found.', domain: 'novamira'));
+        wp_die(__('Skill not found.', domain: 'qmcp'));
     }
     /** @var \WP_Post $maybe_post */
     return $maybe_post;
@@ -638,7 +638,7 @@ function collect_input_from_post(): array
 function redirect_with_notice(string $type, string $message, int $skill_id = 0, array $extra_args = []): void
 {
     set_transient(
-        'novamira_skill_admin_notice_' . get_current_user_id(),
+        'qmcp_skill_admin_notice_' . get_current_user_id(),
         ['type' => $type, 'message' => $message],
         expiration: 30,
     );

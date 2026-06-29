@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 use WP_Post;
@@ -14,11 +14,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-enable-batch-finalization', [
-    'label' => __('Enable Gutenberg Batch Finalization', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-enable-batch-finalization', [
+    'label' => __('Enable Gutenberg Batch Finalization', domain: 'qmcp'),
     'description' => __(
         'Marks a draft Gutenberg pending batch ready after all target changes are queued. If the Block Editor Queue page is open, it can pick up the batch automatically; otherwise the response tells the agent to ask the user to open the generic Block Editor Queue page. The response also includes token-gated SSE and poll URLs agents can watch with curl. Browser-serialized items are staged first; queued changes are still not live until the whole batch commits and reports finalized.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -41,7 +41,7 @@ wp_register_ability('novamira/gutenberg-enable-batch-finalization', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_enable_batch_finalization',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],

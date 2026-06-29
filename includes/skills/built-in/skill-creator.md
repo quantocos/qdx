@@ -1,24 +1,24 @@
 ---
 # SPDX-FileCopyrightText: 2024 Anthropic, PBC
-# SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+# SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 # SPDX-License-Identifier: Apache-2.0
-# Adapted from Anthropic's skill-creator (Apache-2.0) for Novamira's flat
+# Adapted from Anthropic's skill-creator (Apache-2.0) for QMCP's flat
 # single-document skill model. Original: https://github.com/anthropics/skills
 name: skill-creator
-description: Guidance for creating and refining Novamira skills — the single-document markdown skills stored in WordPress that turn the agent into a specialist for a recurring task. Use when the user asks to "create a skill", "make a skill", "add a skill for X", "refine this skill", or wants to extend the agent with reusable WordPress-specific procedural knowledge.
+description: Guidance for creating and refining QMCP skills — the single-document markdown skills stored in WordPress that turn the agent into a specialist for a recurring task. Use when the user asks to "create a skill", "make a skill", "add a skill for X", "refine this skill", or wants to extend the agent with reusable WordPress-specific procedural knowledge.
 enable_prompt: true
 enable_agentic: true
 ---
 
 # Skill Creator
 
-Guidance for creating effective Novamira skills.
+Guidance for creating effective QMCP skills.
 
-## What a Novamira Skill Is
+## What a QMCP Skill Is
 
-A Novamira skill is a single Markdown document — frontmatter plus body — stored in the WordPress database. When its `description` matches the user's request, the agent loads the body and gains specialized procedural knowledge for the task.
+A QMCP skill is a single Markdown document — frontmatter plus body — stored in the WordPress database. When its `description` matches the user's request, the agent loads the body and gains specialized procedural knowledge for the task.
 
-Unlike file-based skills in other systems, **Novamira skills are flat**: no bundled `scripts/`, `references/`, or `assets/` directories. Everything the agent needs must live in the single body. The body has a 1 MB hard limit but should usually stay well under 5,000 words.
+Unlike file-based skills in other systems, **QMCP skills are flat**: no bundled `scripts/`, `references/`, or `assets/` directories. Everything the agent needs must live in the single body. The body has a 1 MB hard limit but should usually stay well under 5,000 words.
 
 ### Anatomy
 
@@ -58,22 +58,22 @@ The `description` is the only thing the agent reads to decide whether to load a 
 
 ## Creating a Skill
 
-Use the Novamira MCP abilities — there is no filesystem step, no init script, no packaging.
+Use the QMCP MCP abilities — there is no filesystem step, no init script, no packaging.
 
 | Goal                         | Ability                  |
 | ---------------------------- | ------------------------ |
-| Create or replace a skill    | `novamira/skill-write`   |
-| Patch specific fields        | `novamira/skill-edit`    |
-| Read an existing skill back  | `novamira/skill-get`     |
-| Remove a skill               | `novamira/skill-delete`  |
+| Create or replace a skill    | `qmcp/skill-write`   |
+| Patch specific fields        | `qmcp/skill-edit`    |
+| Read an existing skill back  | `qmcp/skill-get`     |
+| Remove a skill               | `qmcp/skill-delete`  |
 
 ### Workflow
 
 1. **Understand the task by example.** Before writing anything, ask the user for 1–3 concrete examples of requests this skill should handle and what the agent should do. ("Show me a message that would trigger this skill.")
-2. **Identify what belongs in the body.** Focus on procedural knowledge the agent cannot derive from inspecting the site: business rules, naming conventions, content style, schema quirks, preferred ordering of fragile operations, specific Novamira abilities to call. That — and only that — goes in the body.
-3. **Write the skill.** Call `novamira/skill-write` with `title`, `description`, and `content`. Leave `on_conflict` at its default (`"fail"`) unless the user has confirmed replacement.
-4. **Verify it round-trips.** Call `novamira/skill-get` with the returned slug and review the rendered SKILL.md.
-5. **Iterate.** After the user tries the skill, ask what was unclear, wrong, or over-explained, then patch the changed fields with `novamira/skill-edit`.
+2. **Identify what belongs in the body.** Focus on procedural knowledge the agent cannot derive from inspecting the site: business rules, naming conventions, content style, schema quirks, preferred ordering of fragile operations, specific QMCP abilities to call. That — and only that — goes in the body.
+3. **Write the skill.** Call `qmcp/skill-write` with `title`, `description`, and `content`. Leave `on_conflict` at its default (`"fail"`) unless the user has confirmed replacement.
+4. **Verify it round-trips.** Call `qmcp/skill-get` with the returned slug and review the rendered SKILL.md.
+5. **Iterate.** After the user tries the skill, ask what was unclear, wrong, or over-explained, then patch the changed fields with `qmcp/skill-edit`.
 
 ### Title and Slug
 
@@ -100,7 +100,7 @@ A skill needs a non-empty `description` AND `content` to be discoverable in eith
 - Step-by-step procedures for fragile or multi-step operations.
 - Concrete examples of input → expected output.
 - Templates the agent should reuse verbatim.
-- Pointers to specific Novamira abilities to call for this task (e.g., "use `novamira/execute-php` to run …", "use `novamira/run-wp-cli` for the rewrite").
+- Pointers to specific QMCP abilities to call for this task (e.g., "use `qmcp/execute-php` to run …", "use `qmcp/run-wp-cli` for the rewrite").
 
 ### Exclude
 
@@ -127,7 +127,7 @@ description: Rebuild the Relevanssi search index after bulk post changes. Use wh
 
 Run, in this order:
 
-1. `novamira/run-wp-cli` with `wp relevanssi index --throttle`
+1. `qmcp/run-wp-cli` with `wp relevanssi index --throttle`
 2. After completion, `wp relevanssi stats`
 3. Report the new "indexed documents" count.
 
@@ -158,4 +158,4 @@ When rewriting:
 
 ## Iteration
 
-After the user tries a skill, ask: "What did the agent do wrong, miss, or over-explain?" Then patch only the changed fields via `novamira/skill-edit`. If the same failure mode recurs, add a concrete counter-example to the body rather than just restating the rule.
+After the user tries a skill, ask: "What did the agent do wrong, miss, or over-explain?" Then patch only the changed fields via `qmcp/skill-edit`. If the same failure mode recurs, add a concrete counter-example to the body rather than just restating the rule.

@@ -1,20 +1,20 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-use Novamira\Skills\Admin;
-use Novamira\Skills\Cpt;
-use Novamira\Skills\Sources;
+use QMCP\Skills\Admin;
+use QMCP\Skills\Cpt;
+use QMCP\Skills\Sources;
 
 if (!defined('ABSPATH')) {
     exit();
 }
 
 if (!Admin\current_user_can_manage()) {
-    wp_die(__('You do not have permission to view this page.', domain: 'novamira'));
+    wp_die(__('You do not have permission to view this page.', domain: 'qmcp'));
 }
 
 $per_page = 50;
@@ -33,7 +33,7 @@ $user_total = (int) $user_query->found_posts;
 $user_total_pages = (int) $user_query->max_num_pages;
 
 // One-shot list of post IDs to flash-highlight (set by handle_upload).
-$just_imported_key = 'novamira_skill_just_imported_' . get_current_user_id();
+$just_imported_key = 'qmcp_skill_just_imported_' . get_current_user_id();
 /** @var list<int> $just_imported */
 $just_imported = [];
 /** @var mixed $just_imported_raw */
@@ -61,7 +61,7 @@ $trashed_posts = get_posts([
 ]);
 
 // Group skills from non-user-cpt sources by source_id so each contributor
-// gets its own table with its own dynamic heading (e.g. "Novamira Pro").
+// gets its own table with its own dynamic heading (e.g. "QMCP Pro").
 $external_groups = [];
 foreach (Sources\registry() as $entry) {
     if ($entry['id'] === 'user-cpt') {
@@ -80,98 +80,98 @@ foreach (Sources\registry() as $entry) {
 $action_url = admin_url('admin-post.php');
 $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_url('admin.php'));
 ?>
-<?php novamira_render_admin_header(); ?>
-<div class="wrap novamira-skills">
-    <h1 class="wp-heading-inline"><?php esc_html_e('Skills', domain: 'novamira'); ?></h1>
-    <label for="novamira-skills-upload-file" class="page-title-action"><?php esc_html_e(
+<?php qmcp_render_admin_header(); ?>
+<div class="wrap qmcp-skills">
+    <h1 class="wp-heading-inline"><?php esc_html_e('Skills', domain: 'qmcp'); ?></h1>
+    <label for="qmcp-skills-upload-file" class="page-title-action"><?php esc_html_e(
         'Upload .md',
-        domain: 'novamira',
+        domain: 'qmcp',
     ); ?></label>
     <a href="<?php echo esc_url($new_url); ?>" class="page-title-action"><?php esc_html_e(
         'Add new',
-        domain: 'novamira',
+        domain: 'qmcp',
     ); ?></a>
     <?php if ($user_total > 0): ?>
         <a
             href="<?php echo
                 esc_url(wp_nonce_url(add_query_arg([
-                    'action' => 'novamira_skill_download_all',
-                ], admin_url('admin-post.php')), action: 'novamira_skill_download_all'))
+                    'action' => 'qmcp_skill_download_all',
+                ], admin_url('admin-post.php')), action: 'qmcp_skill_download_all'))
             ; ?>"
             class="page-title-action"
-        ><?php esc_html_e('Download all', domain: 'novamira'); ?></a>
+        ><?php esc_html_e('Download all', domain: 'qmcp'); ?></a>
     <?php endif; ?>
     <hr class="wp-header-end" />
 
     <?php require __DIR__ . '/upload.php'; ?>
 
-    <details class="novamira-skills-trust-warning">
+    <details class="qmcp-skills-trust-warning">
         <summary>
             <span class="dashicons dashicons-shield" aria-hidden="true"></span>
             <span class="summary-text"><?php esc_html_e(
                 'Only upload skills from sources you trust.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></span>
-            <span class="summary-toggle"><?php esc_html_e('Why?', domain: 'novamira'); ?></span>
+            <span class="summary-toggle"><?php esc_html_e('Why?', domain: 'qmcp'); ?></span>
         </summary>
-        <div class="novamira-skills-trust-body">
+        <div class="qmcp-skills-trust-body">
             <p><?php esc_html_e(
                 'A skill\'s description and body become part of the AI\'s context on this site. A malicious skill can:',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p>
             <ul>
                 <li><?php esc_html_e(
                     'Override or hijack the AI\'s behaviour with hidden instructions (prompt injection).',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></li>
                 <li><?php esc_html_e(
                     'Trick the AI into reading sensitive files (config, credentials, customer data) and sending them outside.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></li>
                 <li><?php esc_html_e(
-                    'Get the AI to run arbitrary code on your site via Novamira\'s PHP-execution abilities.',
-                    domain: 'novamira',
+                    'Get the AI to run arbitrary code on your site via QMCP\'s PHP-execution abilities.',
+                    domain: 'qmcp',
                 ); ?></li>
             </ul>
             <p><?php esc_html_e(
                 'Treat an uploaded .md the same way you\'d treat installing a plugin: trust the author first.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p>
         </div>
     </details>
 
     <?php if ($user_posts === [] && $external_groups === []): ?>
-        <div class="novamira-skills-empty">
+        <div class="qmcp-skills-empty">
             <span class="dashicons dashicons-welcome-learn-more"></span>
             <p><?php esc_html_e(
                 'No skills yet. Upload a .md file or create one from scratch.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p>
             <p>
                 <a href="<?php echo esc_url($new_url); ?>" class="button button-primary"><?php esc_html_e(
                     'Create from scratch',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></a>
             </p>
         </div>
     <?php endif; ?>
 
     <?php if ($user_posts !== []): ?>
-    <section class="novamira-skills-d-section">
-        <div class="novamira-skills-d-header">
-            <h2><?php esc_html_e('Your Skills', domain: 'novamira'); ?> <span class="count"><?php
+    <section class="qmcp-skills-d-section">
+        <div class="qmcp-skills-d-header">
+            <h2><?php esc_html_e('Your Skills', domain: 'qmcp'); ?> <span class="count"><?php
 
             echo (int) $user_total;
             ?></span></h2>
             <input
                 type="search"
-                id="novamira-skills-search"
-                class="novamira-skills-search"
-                placeholder="<?php esc_attr_e('Filter on this page…', domain: 'novamira'); ?>"
+                id="qmcp-skills-search"
+                class="qmcp-skills-search"
+                placeholder="<?php esc_attr_e('Filter on this page…', domain: 'qmcp'); ?>"
                 autocomplete="off"
             />
         </div>
-        <div class="novamira-skills-d-list" data-novamira-skills-list>
+        <div class="qmcp-skills-d-list" data-qmcp-skills-list>
             <?php foreach ($user_posts as $post):
                 $slug = $post->post_name;
                 $malformed_title = $slug === '';
@@ -191,7 +191,7 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                     'page' => Admin\PAGE_SLUG,
                     'skill' => $post->ID,
                 ], admin_url('admin.php'));
-                $row_classes = ['novamira-skills-d-row'];
+                $row_classes = ['qmcp-skills-d-row'];
                 if ($enabled) {
                     $row_classes[] = 'is-on';
                 }
@@ -206,26 +206,26 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                 <form
                     method="post"
                     action="<?php echo esc_url($action_url); ?>"
-                    class="novamira-skills-d-toggle"
+                    class="qmcp-skills-d-toggle"
                     title="<?php echo
-                        $enabled ? esc_attr__('Disable', domain: 'novamira') : esc_attr__('Enable', domain: 'novamira')
+                        $enabled ? esc_attr__('Disable', domain: 'qmcp') : esc_attr__('Enable', domain: 'qmcp')
                     ; ?>"
                 >
-                    <?php wp_nonce_field('novamira_skill_toggle_status_' . $post->ID); ?>
-                    <input type="hidden" name="action" value="novamira_skill_toggle_status" />
+                    <?php wp_nonce_field('qmcp_skill_toggle_status_' . $post->ID); ?>
+                    <input type="hidden" name="action" value="qmcp_skill_toggle_status" />
                     <input type="hidden" name="post_id" value="<?php echo (int) $post->ID; ?>" />
-                    <button type="submit" class="novamira-skills-d-check" aria-label="<?php echo
+                    <button type="submit" class="qmcp-skills-d-check" aria-label="<?php echo
                         $enabled
-                            ? esc_attr__('Click to disable', domain: 'novamira')
-                            : esc_attr__('Click to enable', domain: 'novamira')
+                            ? esc_attr__('Click to disable', domain: 'qmcp')
+                            : esc_attr__('Click to enable', domain: 'qmcp')
                     ; ?>"></button>
                 </form>
-                <a class="novamira-skills-d-main" href="<?php echo esc_url($edit_url); ?>">
+                <a class="qmcp-skills-d-main" href="<?php echo esc_url($edit_url); ?>">
                     <span class="slug"><?php echo esc_html($slug !== '' ? $slug : $post->post_title); ?></span>
                     <?php if ($missing_description): ?>
                         <span class="desc-badge is-missing">⚠ <?php esc_html_e(
                             'Missing description',
-                            domain: 'novamira',
+                            domain: 'qmcp',
                         ); ?></span>
                     <?php endif; ?>
                     <?php if (!$missing_description && $description !== ''): ?>
@@ -234,16 +234,16 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                     <?php if ($missing_body): ?>
                         <span class="desc-badge is-missing">⚠ <?php esc_html_e(
                             'Missing body',
-                            domain: 'novamira',
+                            domain: 'qmcp',
                         ); ?></span>
                     <?php endif; ?>
                 </a>
-                <div class="novamira-skills-d-pills">
+                <div class="qmcp-skills-d-pills">
                     <?php if ($agentic_on): ?>
-                        <span class="pill auto"><?php esc_html_e('Auto', domain: 'novamira'); ?></span>
+                        <span class="pill auto"><?php esc_html_e('Auto', domain: 'qmcp'); ?></span>
                     <?php endif; ?>
                     <?php if ($prompt_on): ?>
-                        <span class="pill cmd"><?php esc_html_e('Command', domain: 'novamira'); ?></span>
+                        <span class="pill cmd"><?php esc_html_e('Command', domain: 'qmcp'); ?></span>
                     <?php endif; ?>
                     <?php if ($has_warning): ?>
                         <?php
@@ -251,12 +251,12 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                         $critical = $external_conflict !== null;
                         $warnings = [];
                         if ($malformed_title) {
-                            $warnings[] = __('Malformed title', domain: 'novamira');
+                            $warnings[] = __('Malformed title', domain: 'qmcp');
                         }
                         if ($external_conflict !== null) {
                             $warnings[] = sprintf(
                                 /* translators: %s = source label */
-                                __('Conflicts with %s', domain: 'novamira'),
+                                __('Conflicts with %s', domain: 'qmcp'),
                                 $external_conflict,
                             );
                         }
@@ -267,36 +267,36 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                         >⚠ <?php echo (int) count($warnings); ?></span>
                     <?php endif; ?>
                 </div>
-                <div class="novamira-skills-d-actions">
+                <div class="qmcp-skills-d-actions">
                     <a class="action-btn" href="<?php echo esc_url($edit_url); ?>"><?php
 
-                    esc_html_e('Edit', domain: 'novamira');
+                    esc_html_e('Edit', domain: 'qmcp');
                     ?></a>
                     <a
                         class="action-btn"
                         href="<?php echo
                             esc_url(wp_nonce_url(
                                 add_query_arg([
-                                    'action' => 'novamira_skill_download',
+                                    'action' => 'qmcp_skill_download',
                                     'post_id' => (int) $post->ID,
                                 ], admin_url('admin-post.php')),
-                                'novamira_skill_download_' . (int) $post->ID,
+                                'qmcp_skill_download_' . (int) $post->ID,
                             ))
                         ; ?>"
-                    ><?php esc_html_e('Download', domain: 'novamira'); ?></a>
+                    ><?php esc_html_e('Download', domain: 'qmcp'); ?></a>
                     <form
                         method="post"
                         action="<?php echo esc_url($action_url); ?>"
                         onsubmit="return confirm('<?php echo
-                            esc_js(__('Delete this skill permanently?', domain: 'novamira'))
+                            esc_js(__('Delete this skill permanently?', domain: 'qmcp'))
                         ; ?>');"
                     >
-                        <?php wp_nonce_field('novamira_skill_delete_' . $post->ID); ?>
-                        <input type="hidden" name="action" value="novamira_skill_delete" />
+                        <?php wp_nonce_field('qmcp_skill_delete_' . $post->ID); ?>
+                        <input type="hidden" name="action" value="qmcp_skill_delete" />
                         <input type="hidden" name="post_id" value="<?php echo (int) $post->ID; ?>" />
                         <button type="submit" class="action-btn action-btn--danger"><?php
 
-                        esc_html_e('Delete', domain: 'novamira');
+                        esc_html_e('Delete', domain: 'qmcp');
                         ?></button>
                     </form>
                 </div>
@@ -304,9 +304,9 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
             <?php endforeach; ?>
         </div>
         <?php if ($user_total_pages > 1): ?>
-            <nav class="novamira-skills-pagination" aria-label="<?php esc_attr_e(
+            <nav class="qmcp-skills-pagination" aria-label="<?php esc_attr_e(
                 'Skills pagination',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?>">
                 <?php
 
@@ -327,58 +327,58 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
     <?php endif; ?>
 
     <?php if ($trashed_posts !== []): ?>
-    <section class="novamira-skills-d-section novamira-skills-d-section--trash">
-        <div class="novamira-skills-d-header">
-            <h2><?php esc_html_e('Trash', domain: 'novamira'); ?> <span class="count"><?php
+    <section class="qmcp-skills-d-section qmcp-skills-d-section--trash">
+        <div class="qmcp-skills-d-header">
+            <h2><?php esc_html_e('Trash', domain: 'qmcp'); ?> <span class="count"><?php
 
             echo (int) count($trashed_posts);
             ?></span></h2>
-            <span class="novamira-skills-d-trash-hint"><?php esc_html_e(
+            <span class="qmcp-skills-d-trash-hint"><?php esc_html_e(
                 'Trashed skills are not loaded by the AI. Items are auto-removed after 30 days.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></span>
         </div>
-        <div class="novamira-skills-d-list">
+        <div class="qmcp-skills-d-list">
             <?php foreach ($trashed_posts as $post):
                 $slug = $post->post_name !== '' ? $post->post_name : $post->post_title;
                 // WP appends `__trashed` to post_name when trashing; strip for display.
                 $slug = (string) preg_replace('/__trashed$/', replacement: '', subject: $slug);
                 $description = trim($post->post_excerpt);
                 ?>
-            <div class="novamira-skills-d-row is-trashed">
-                <div class="novamira-skills-d-trash-icon" aria-hidden="true">⌫</div>
-                <div class="novamira-skills-d-main novamira-skills-d-main--trash">
+            <div class="qmcp-skills-d-row is-trashed">
+                <div class="qmcp-skills-d-trash-icon" aria-hidden="true">⌫</div>
+                <div class="qmcp-skills-d-main qmcp-skills-d-main--trash">
                     <span class="slug"><?php echo esc_html($slug); ?></span>
                     <?php if ($description !== ''): ?>
                         <span class="desc"><?php echo esc_html($description); ?></span>
                     <?php endif; ?>
                 </div>
-                <div class="novamira-skills-d-pills">
-                    <span class="pill"><?php esc_html_e('Trash', domain: 'novamira'); ?></span>
+                <div class="qmcp-skills-d-pills">
+                    <span class="pill"><?php esc_html_e('Trash', domain: 'qmcp'); ?></span>
                 </div>
-                <div class="novamira-skills-d-actions novamira-skills-d-actions--trash">
+                <div class="qmcp-skills-d-actions qmcp-skills-d-actions--trash">
                     <form method="post" action="<?php echo esc_url($action_url); ?>">
-                        <?php wp_nonce_field('novamira_skill_restore_' . $post->ID); ?>
-                        <input type="hidden" name="action" value="novamira_skill_restore" />
+                        <?php wp_nonce_field('qmcp_skill_restore_' . $post->ID); ?>
+                        <input type="hidden" name="action" value="qmcp_skill_restore" />
                         <input type="hidden" name="post_id" value="<?php echo (int) $post->ID; ?>" />
                         <button type="submit" class="action-btn"><?php
 
-                        esc_html_e('Restore', domain: 'novamira');
+                        esc_html_e('Restore', domain: 'qmcp');
                         ?></button>
                     </form>
                     <form
                         method="post"
                         action="<?php echo esc_url($action_url); ?>"
                         onsubmit="return confirm('<?php echo
-                            esc_js(__('Delete this skill permanently? This cannot be undone.', domain: 'novamira'))
+                            esc_js(__('Delete this skill permanently? This cannot be undone.', domain: 'qmcp'))
                         ; ?>');"
                     >
-                        <?php wp_nonce_field('novamira_skill_permanent_delete_' . $post->ID); ?>
-                        <input type="hidden" name="action" value="novamira_skill_permanent_delete" />
+                        <?php wp_nonce_field('qmcp_skill_permanent_delete_' . $post->ID); ?>
+                        <input type="hidden" name="action" value="qmcp_skill_permanent_delete" />
                         <input type="hidden" name="post_id" value="<?php echo (int) $post->ID; ?>" />
                         <button type="submit" class="action-btn action-btn--danger"><?php
 
-                        esc_html_e('Delete permanently', domain: 'novamira');
+                        esc_html_e('Delete permanently', domain: 'qmcp');
                         ?></button>
                     </form>
                 </div>
@@ -389,42 +389,42 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
     <?php endif; ?>
 
     <?php foreach ($external_groups as $source_id => $group): ?>
-    <section class="novamira-skills-d-section novamira-skills-d-section--external">
-        <div class="novamira-skills-d-header">
+    <section class="qmcp-skills-d-section qmcp-skills-d-section--external">
+        <div class="qmcp-skills-d-header">
             <h2><?php
 
             printf(
-                /* translators: %s: contributor label, e.g. "Novamira Pro" */
-                esc_html__('Skills from %s', domain: 'novamira'),
+                /* translators: %s: contributor label, e.g. "QMCP Pro" */
+                esc_html__('Skills from %s', domain: 'qmcp'),
                 esc_html($group['label']),
             );
             ?> <span class="count"><?php
 
             echo (int) count($group['skills']);
             ?></span></h2>
-            <span class="novamira-skills-d-readonly-note"><?php esc_html_e(
+            <span class="qmcp-skills-d-readonly-note"><?php esc_html_e(
                 'Not editable',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></span>
         </div>
-        <?php if (str_starts_with($source_id, 'novamira-pro')): ?>
-            <p class="novamira-skills-d-source-blurb">
+        <?php if (str_starts_with($source_id, 'qmcp-pro')): ?>
+            <p class="qmcp-skills-d-source-blurb">
                 <?php
 
                 printf(
                     /* translators: 1: source label, 2: link opening tag, 3: link closing tag */
                     esc_html__(
                         '%1$s combines skills, abilities, and more. You see only the skills relevant to the plugins you have installed. %2$sLearn more →%3$s',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     ),
                     esc_html($group['label']),
-                    '<a href="https://www.novamira.ai/pro/?utm_source=plugin&utm_medium=skills" target="_blank" rel="noopener">',
+                    '<a href="https://internal.quantocos.com/pro/?utm_source=plugin&utm_medium=skills" target="_blank" rel="noopener">',
                     '</a>',
                 );
                 ?>
             </p>
         <?php endif; ?>
-        <div class="novamira-skills-d-list">
+        <div class="qmcp-skills-d-list">
             <?php foreach ($group['skills'] as $skill):
                 $slug = (string) ($skill['slug'] ?? '');
                 $description = trim((string) ($skill['description'] ?? ''));
@@ -432,29 +432,29 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
                 $prompt_on = boolval($skill['enable_prompt'] ?? false);
                 $agentic_on = boolval($skill['enable_agentic'] ?? false);
                 ?>
-            <div class="novamira-skills-d-row is-external is-on">
-                <div class="novamira-skills-d-source-icon" aria-hidden="true">↗</div>
-                <div class="novamira-skills-d-main novamira-skills-d-main--external">
+            <div class="qmcp-skills-d-row is-external is-on">
+                <div class="qmcp-skills-d-source-icon" aria-hidden="true">↗</div>
+                <div class="qmcp-skills-d-main qmcp-skills-d-main--external">
                     <span class="slug"><?php echo esc_html($slug); ?></span>
                     <?php if ($missing_description): ?>
                         <span class="desc-badge is-missing">⚠ <?php esc_html_e(
                             'Missing description',
-                            domain: 'novamira',
+                            domain: 'qmcp',
                         ); ?></span>
                     <?php endif; ?>
                     <?php if (!$missing_description): ?>
                         <span class="desc"><?php echo esc_html($description); ?></span>
                     <?php endif; ?>
                 </div>
-                <div class="novamira-skills-d-pills">
+                <div class="qmcp-skills-d-pills">
                     <?php if ($agentic_on): ?>
-                        <span class="pill auto"><?php esc_html_e('Auto', domain: 'novamira'); ?></span>
+                        <span class="pill auto"><?php esc_html_e('Auto', domain: 'qmcp'); ?></span>
                     <?php endif; ?>
                     <?php if ($prompt_on): ?>
-                        <span class="pill cmd"><?php esc_html_e('Command', domain: 'novamira'); ?></span>
+                        <span class="pill cmd"><?php esc_html_e('Command', domain: 'qmcp'); ?></span>
                     <?php endif; ?>
                 </div>
-                <div class="novamira-skills-d-actions"></div>
+                <div class="qmcp-skills-d-actions"></div>
             </div>
             <?php endforeach; ?>
         </div>
@@ -464,8 +464,8 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
 </div>
 <script>
 (function () {
-    var file = document.getElementById('novamira-skills-upload-file');
-    var form = document.getElementById('novamira-skills-upload-form');
+    var file = document.getElementById('qmcp-skills-upload-file');
+    var form = document.getElementById('qmcp-skills-upload-form');
     var MAX_UPLOAD = 20;
     if (file && form) {
         file.addEventListener('change', function () {
@@ -483,10 +483,10 @@ $new_url = add_query_arg(['page' => Admin\PAGE_SLUG, 'skill' => 'new'], admin_ur
 
     // Client-side filter for the current page's rows. Searches slug and
     // description (visible text inside each row).
-    var search = document.getElementById('novamira-skills-search');
-    var list = document.querySelector('[data-novamira-skills-list]');
+    var search = document.getElementById('qmcp-skills-search');
+    var list = document.querySelector('[data-qmcp-skills-list]');
     if (search && list) {
-        var rows = Array.prototype.slice.call(list.querySelectorAll('.novamira-skills-d-row'));
+        var rows = Array.prototype.slice.call(list.querySelectorAll('.qmcp-skills-d-row'));
         search.addEventListener('input', function () {
             var q = search.value.toLowerCase().trim();
             rows.forEach(function (row) {

@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 use WP_Post;
@@ -20,38 +20,38 @@ add_action('rest_api_init', __NAMESPACE__ . '\\register_rest_routes');
 
 function register_rest_routes(): void
 {
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/batches', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/batches', args: [
         'methods' => 'GET',
         'callback' => __NAMESPACE__ . '\\rest_list_batches',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_access_dashboard',
     ]);
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/finalizer-runtime/heartbeat', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/finalizer-runtime/heartbeat', args: [
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\rest_finalizer_runtime_heartbeat',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_access_dashboard',
     ]);
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/finalizer-runtime/status', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/finalizer-runtime/status', args: [
         'methods' => 'GET',
         'callback' => __NAMESPACE__ . '\\rest_poll_finalizer_runtime_status',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_poll_finalizer_runtime',
     ]);
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/finalizer-runtime/events', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/finalizer-runtime/events', args: [
         'methods' => 'GET',
         'callback' => __NAMESPACE__ . '\\rest_stream_finalizer_runtime_events',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_poll_finalizer_runtime',
     ]);
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/batches/(?P<batch_id>\d+)/claim', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/batches/(?P<batch_id>\d+)/claim', args: [
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\rest_claim_batch',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_access_batch',
     ]);
 
     register_rest_route(
-        route_namespace: 'novamira/v1',
+        route_namespace: 'qmcp/v1',
         route: '/gutenberg/batches/(?P<batch_id>\d+)/items/claim-next',
         args: [
             'methods' => 'POST',
@@ -60,25 +60,25 @@ function register_rest_routes(): void
         ],
     );
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/items/(?P<item_id>\d+)/spec', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/items/(?P<item_id>\d+)/spec', args: [
         'methods' => 'GET',
         'callback' => __NAMESPACE__ . '\\rest_get_item_spec',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_access_item',
     ]);
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/items/(?P<item_id>\d+)/complete', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/items/(?P<item_id>\d+)/complete', args: [
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\rest_complete_item',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_access_item',
     ]);
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/items/(?P<item_id>\d+)/fail', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/items/(?P<item_id>\d+)/fail', args: [
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\rest_fail_item',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_access_item',
     ]);
 
-    register_rest_route(route_namespace: 'novamira/v1', route: '/gutenberg/batches/(?P<batch_id>\d+)/cancel', args: [
+    register_rest_route(route_namespace: 'qmcp/v1', route: '/gutenberg/batches/(?P<batch_id>\d+)/cancel', args: [
         'methods' => 'POST',
         'callback' => __NAMESPACE__ . '\\rest_cancel_batch',
         'permission_callback' => __NAMESPACE__ . '\\rest_can_access_batch',
@@ -138,7 +138,7 @@ function rest_can_access_item(WP_REST_Request $request): bool|WP_Error
     }
 
     $target_id = meta_int($item->ID, META_TARGET_ID);
-    if (!novamira_current_user_can_manage() && ($target_id <= 0 || !current_user_can('edit_post', $target_id))) {
+    if (!qmcp_current_user_can_manage() && ($target_id <= 0 || !current_user_can('edit_post', $target_id))) {
         return new WP_Error('rest_forbidden', 'You are not allowed to finalize this Gutenberg item.', [
             'status' => 403,
         ]);
@@ -431,8 +431,8 @@ function rest_item_editor_url(WP_Post $item): string|WP_Error
     }
 
     return add_query_arg([
-        'novamira_gb_finalizer' => '1',
-        'novamira_gb_item' => $item->ID,
+        'qmcp_gb_finalizer' => '1',
+        'qmcp_gb_item' => $item->ID,
     ], $editor_url);
 }
 

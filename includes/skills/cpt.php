@@ -1,17 +1,17 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Cpt;
+namespace QMCP\Skills\Cpt;
 
 if (!defined('ABSPATH')) {
     exit();
 }
 
-const POST_TYPE = 'novamira_skill';
+const POST_TYPE = 'qmcp_skill';
 
 const META_ENABLE_PROMPT = '_enable_prompt';
 
@@ -19,16 +19,16 @@ const META_ENABLE_AGENTIC = '_enable_agentic';
 
 function register(): void
 {
-    $capability = \novamira_manage_capability();
+    $capability = \qmcp_manage_capability();
 
     register_post_type(POST_TYPE, [
-        'label' => __('Skills', domain: 'novamira'),
+        'label' => __('Skills', domain: 'qmcp'),
         'public' => false,
         'show_ui' => false,
         'show_in_rest' => false,
         'has_archive' => false,
         'rewrite' => false,
-        'capability_type' => ['novamira_skill', 'novamira_skills'],
+        'capability_type' => ['qmcp_skill', 'qmcp_skills'],
         'map_meta_cap' => true,
         'capabilities' => [
             'read' => $capability,
@@ -58,7 +58,7 @@ function register(): void
         accepted_args: 2,
     );
 
-    $auth = static fn(): bool => \novamira_current_user_can_manage();
+    $auth = static fn(): bool => \qmcp_current_user_can_manage();
 
     register_post_meta(POST_TYPE, META_ENABLE_PROMPT, [
         'type' => 'boolean',

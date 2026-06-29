@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 use WP_Post;
@@ -14,11 +14,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-get-content', [
-    'label' => __('Get Gutenberg Content', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-get-content', [
+    'label' => __('Get Gutenberg Content', domain: 'qmcp'),
     'description' => __(
         'Reads the live saved Gutenberg post_content for one target and returns a compact parsed block tree. This also reports the Block Editor Queue runtime plus curl SSE/poll URLs so agents can ask the user to open the queue page before queueing static/native block changes. This does not read queued pending block_spec data; if a non-terminal Gutenberg queue item exists for the target, pending_gutenberg_change summarizes it separately.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -68,7 +68,7 @@ wp_register_ability('novamira/gutenberg-get-content', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_get_content',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],

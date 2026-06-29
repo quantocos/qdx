@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/create-admin-access-link', [
-    'label' => __('Create Admin Access Link', domain: 'novamira'),
+wp_register_ability('qmcp/create-admin-access-link', [
+    'label' => __('Create Admin Access Link', domain: 'qmcp'),
     'description' => __(
         'Creates a temporary, one-time WordPress admin access exchange for browser automation tools. Use this when an agent needs to inspect or operate wp-admin through a browser MCP without asking the user for a password. POST the returned token and nonce in headers to receive a short-lived one-time login URL.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'admin-access',
     'input_schema' => [
@@ -39,7 +39,7 @@ wp_register_ability('novamira/create-admin-access-link', [
             ],
             'admin_path' => [
                 'type' => 'string',
-                'description' => 'Optional wp-admin-relative path to open after login, such as "plugins.php" or "admin.php?page=novamira-connect". External URLs are rejected.',
+                'description' => 'Optional wp-admin-relative path to open after login, such as "plugins.php" or "admin.php?page=qmcp-connect". External URLs are rejected.',
                 'default' => '',
             ],
         ],
@@ -88,8 +88,8 @@ wp_register_ability('novamira/create-admin-access-link', [
             'one_time',
         ],
     ],
-    'execute_callback' => 'novamira_create_admin_access_link',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_create_admin_access_link',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
@@ -113,29 +113,29 @@ wp_register_ability('novamira/create-admin-access-link', [
  * @param array $input Input with optional expiry and admin path.
  * @return array|WP_Error
  */
-function novamira_create_admin_access_link(array $input = [])
+function qmcp_create_admin_access_link(array $input = [])
 {
     $user_id = get_current_user_id();
-    if ($user_id <= 0 || !novamira_current_user_can_manage()) {
+    if ($user_id <= 0 || !qmcp_current_user_can_manage()) {
         return new WP_Error('admin_access_forbidden', 'Only administrators can create admin access links.');
     }
 
     $expires_in = max(30, min(600, (int) ($input['expires_in'] ?? 300)));
     $session_expires_in = max(60, min(3_600, (int) ($input['session_expires_in'] ?? 1_800)));
     $admin_path = (string) ($input['admin_path'] ?? '');
-    $redirect_url = novamira_resolve_admin_access_redirect($admin_path);
+    $redirect_url = qmcp_resolve_admin_access_redirect($admin_path);
     if (is_wp_error($redirect_url)) {
         return $redirect_url;
     }
 
-    $access = novamira_create_admin_access_token($user_id, $expires_in, $session_expires_in, $admin_path);
+    $access = qmcp_create_admin_access_token($user_id, $expires_in, $session_expires_in, $admin_path);
     if (is_wp_error($access)) {
         return $access;
     }
 
-    $exchange_url = rest_url('novamira/v1/admin-access');
-    $token_header = 'X-Novamira-Admin-Access-Token';
-    $nonce_header = 'X-Novamira-Admin-Access-Nonce';
+    $exchange_url = rest_url('qmcp/v1/admin-access');
+    $token_header = 'X-QMCP-Admin-Access-Token';
+    $nonce_header = 'X-QMCP-Admin-Access-Nonce';
 
     return [
         'exchange_url' => $exchange_url,

@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 use WP_Post;
@@ -14,11 +14,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-write-content', [
-    'label' => __('Write Gutenberg Content', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-write-content', [
+    'label' => __('Write Gutenberg Content', domain: 'qmcp'),
     'description' => __(
-        'Directly writes Gutenberg post_content only when every supplied block is a registered Novamira-owned dynamic-only block. Native/static Gutenberg blocks require browser JS finalization; queue them with gutenberg-add-pending-change, then call gutenberg-enable-batch-finalization and send the finalization link to the user.',
-        domain: 'novamira',
+        'Directly writes Gutenberg post_content only when every supplied block is a registered QMCP-owned dynamic-only block. Native/static Gutenberg blocks require browser JS finalization; queue them with gutenberg-add-pending-change, then call gutenberg-enable-batch-finalization and send the finalization link to the user.',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -33,7 +33,7 @@ wp_register_ability('novamira/gutenberg-write-content', [
             'post_type' => ['type' => 'string', 'description' => 'Alias for target_type.'],
             'block_spec' => [
                 'type' => 'array',
-                'description' => 'Top-level Gutenberg block specs: [{name, attributes, innerBlocks}]. Only registered novamira/* dynamic-only blocks are accepted here.',
+                'description' => 'Top-level Gutenberg block specs: [{name, attributes, innerBlocks}]. Only registered qmcp/* dynamic-only blocks are accepted here.',
                 'items' => ['type' => 'object', 'additionalProperties' => true],
             ],
         ],
@@ -55,12 +55,12 @@ wp_register_ability('novamira/gutenberg-write-content', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_write_content',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
         'annotations' => [
-            'instructions' => 'Use this only for Novamira-owned dynamic-only Gutenberg blocks where save:null means no static saved HTML is needed. For static/native blocks, this ability refuses the write and tells you to use the pending queue and Block Editor Queue browser runtime.',
+            'instructions' => 'Use this only for QMCP-owned dynamic-only Gutenberg blocks where save:null means no static saved HTML is needed. For static/native blocks, this ability refuses the write and tells you to use the pending queue and Block Editor Queue browser runtime.',
             'readonly' => false,
             'destructive' => true,
             'idempotent' => true,
@@ -122,7 +122,7 @@ function gutenberg_write_content(array $input): array|WP_Error
         'written' => true,
         'finalization_required' => false,
         'warnings' => [
-            'Direct write path used because every block is a registered Novamira-owned dynamic-only block.',
+            'Direct write path used because every block is a registered QMCP-owned dynamic-only block.',
         ],
     ];
 }

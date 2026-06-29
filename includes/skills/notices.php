@@ -1,25 +1,25 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Notices;
+namespace QMCP\Skills\Notices;
 
-use Novamira\Skills\Admin;
+use QMCP\Skills\Admin;
 
 if (!defined('ABSPATH')) {
     exit();
 }
 
-const RELOAD_NOTICE_TRANSIENT = 'novamira_skill_pending_reload_notice';
+const RELOAD_NOTICE_TRANSIENT = 'qmcp_skill_pending_reload_notice';
 
 const RELOAD_NOTICE_TTL = 60;
 
 /**
  * Mark that the skill index has changed and a reload-MCP-client notice
- * should be shown to the admin the next time they land on a Novamira
+ * should be shown to the admin the next time they land on a QMCP
  * admin page. Transient auto-expires after RELOAD_NOTICE_TTL seconds.
  */
 function set_pending_reload_notice(): void
@@ -31,7 +31,7 @@ function set_pending_reload_notice(): void
  * Hooked on `admin_notices`. Renders:
  *  - any inline notice queued by `redirect_with_notice()` (one-shot transient),
  *  - the reload-MCP-client notice while a change is "recent" (< 60s) and the
- *    current admin screen belongs to Novamira.
+ *    current admin screen belongs to QMCP.
  */
 function render(): void
 {
@@ -40,7 +40,7 @@ function render(): void
     }
 
     // Inline notice from a failed/successful action redirect.
-    $inline_key = 'novamira_skill_admin_notice_' . get_current_user_id();
+    $inline_key = 'qmcp_skill_admin_notice_' . get_current_user_id();
     /** @var array{type?: string, message?: string}|false $inline */
     $inline = get_transient($inline_key);
     if (is_array($inline)) {
@@ -54,13 +54,13 @@ function render(): void
     }
 
     // Reload notice while the change is "recent" (transient still alive)
-    // and we're on the Skills admin page specifically — other Novamira
+    // and we're on the Skills admin page specifically — other QMCP
     // screens don't need this prompt.
     $screen = function_exists('get_current_screen') ? get_current_screen() : null;
     if (!$screen instanceof \WP_Screen) {
         return;
     }
-    if ($screen->id !== 'novamira_page_' . Admin\PAGE_SLUG) {
+    if ($screen->id !== 'qmcp_page_' . Admin\PAGE_SLUG) {
         return;
     }
 
@@ -69,7 +69,7 @@ function render(): void
             '<div class="notice notice-info is-dismissible"><p>'
                 . esc_html__(
                     'Skill list updated. If your AI client is already connected to this site, restart the conversation (or reconnect the client) so it sees the new state.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 )
                 . '</p></div>'
         ;

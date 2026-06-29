@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Block_Type_Registry;
 use WP_Error;
@@ -15,53 +15,53 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-const POST_TYPE = 'novamira_gb_change';
+const POST_TYPE = 'qmcp_gb_change';
 
 const KIND_BATCH = 'batch';
 
 const KIND_ITEM = 'item';
 
-const META_KIND = '_novamira_gb_kind';
+const META_KIND = '_qmcp_gb_kind';
 
-const META_STATUS = '_novamira_gb_status';
+const META_STATUS = '_qmcp_gb_status';
 
-const META_STATUS_UPDATED_AT = '_novamira_gb_status_updated_at';
+const META_STATUS_UPDATED_AT = '_qmcp_gb_status_updated_at';
 
-const META_AGENT_LABEL = '_novamira_gb_agent_label';
+const META_AGENT_LABEL = '_qmcp_gb_agent_label';
 
-const META_AGENT_SESSION_ID = '_novamira_gb_agent_session_id';
+const META_AGENT_SESSION_ID = '_qmcp_gb_agent_session_id';
 
-const META_READY_AT = '_novamira_gb_ready_at';
+const META_READY_AT = '_qmcp_gb_ready_at';
 
-const META_FINALIZED_AT = '_novamira_gb_finalized_at';
+const META_FINALIZED_AT = '_qmcp_gb_finalized_at';
 
-const META_LEASE_OWNER = '_novamira_gb_lease_owner';
+const META_LEASE_OWNER = '_qmcp_gb_lease_owner';
 
-const META_LEASE_EXPIRES_AT = '_novamira_gb_lease_expires_at';
+const META_LEASE_EXPIRES_AT = '_qmcp_gb_lease_expires_at';
 
-const META_LAST_ERROR = '_novamira_gb_last_error';
+const META_LAST_ERROR = '_qmcp_gb_last_error';
 
-const META_TARGET_ID = '_novamira_gb_target_id';
+const META_TARGET_ID = '_qmcp_gb_target_id';
 
-const META_TARGET_TYPE = '_novamira_gb_target_type';
+const META_TARGET_TYPE = '_qmcp_gb_target_type';
 
-const META_OPERATION = '_novamira_gb_operation';
+const META_OPERATION = '_qmcp_gb_operation';
 
-const META_BASE_CONTENT_HASH = '_novamira_gb_base_content_hash';
+const META_BASE_CONTENT_HASH = '_qmcp_gb_base_content_hash';
 
-const META_BASE_CONTENT = '_novamira_gb_base_content';
+const META_BASE_CONTENT = '_qmcp_gb_base_content';
 
-const META_BASE_REVISION_ID = '_novamira_gb_base_revision_id';
+const META_BASE_REVISION_ID = '_qmcp_gb_base_revision_id';
 
-const META_SPEC_HASH = '_novamira_gb_spec_hash';
+const META_SPEC_HASH = '_qmcp_gb_spec_hash';
 
-const META_BLOCK_SPEC = '_novamira_gb_block_spec';
+const META_BLOCK_SPEC = '_qmcp_gb_block_spec';
 
-const META_VALIDATION_ERRORS = '_novamira_gb_validation_errors';
+const META_VALIDATION_ERRORS = '_qmcp_gb_validation_errors';
 
-const META_FINALIZATION_MODE = '_novamira_gb_finalization_mode';
+const META_FINALIZATION_MODE = '_qmcp_gb_finalization_mode';
 
-const META_FINALIZED_CONTENT = '_novamira_gb_finalized_content';
+const META_FINALIZED_CONTENT = '_qmcp_gb_finalized_content';
 
 const STATUS_DRAFT = 'draft';
 
@@ -110,9 +110,9 @@ const RETENTION_SECONDS = 1_209_600;
 
 const CLEANUP_START_DELAY_SECONDS = 3600;
 
-const FINALIZER_RUNTIME_TRANSIENT = 'novamira_gb_finalizer_runtimes';
+const FINALIZER_RUNTIME_TRANSIENT = 'qmcp_gb_finalizer_runtimes';
 
-const FINALIZER_RUNTIME_POLL_TOKEN_OPTION = 'novamira_gb_finalizer_poll_token';
+const FINALIZER_RUNTIME_POLL_TOKEN_OPTION = 'qmcp_gb_finalizer_poll_token';
 
 const FINALIZER_RUNTIME_POLL_TOKEN_BYTES = 16;
 
@@ -122,12 +122,12 @@ const FINALIZER_RUNTIME_TTL_SECONDS = 120;
 
 add_action('init', __NAMESPACE__ . '\\register_storage');
 add_action('init', __NAMESPACE__ . '\\schedule_cleanup');
-add_action('novamira_gutenberg_cleanup', __NAMESPACE__ . '\\cleanup_queue');
+add_action('qmcp_gutenberg_cleanup', __NAMESPACE__ . '\\cleanup_queue');
 
 function register_storage(): void
 {
     register_post_type(POST_TYPE, [
-        'label' => __('Gutenberg pending changes', domain: 'novamira'),
+        'label' => __('Gutenberg pending changes', domain: 'qmcp'),
         'public' => false,
         'show_ui' => false,
         'show_in_rest' => false,
@@ -179,20 +179,20 @@ function register_storage(): void
 
 function schedule_cleanup(): void
 {
-    if (wp_next_scheduled('novamira_gutenberg_cleanup') !== false) {
+    if (wp_next_scheduled('qmcp_gutenberg_cleanup') !== false) {
         return;
     }
 
     wp_schedule_event(
         timestamp: time() + CLEANUP_START_DELAY_SECONDS,
         recurrence: 'daily',
-        hook: 'novamira_gutenberg_cleanup',
+        hook: 'qmcp_gutenberg_cleanup',
     );
 }
 
 function unschedule_cleanup(): void
 {
-    wp_clear_scheduled_hook('novamira_gutenberg_cleanup');
+    wp_clear_scheduled_hook('qmcp_gutenberg_cleanup');
 }
 
 function cleanup_queue(): void
@@ -325,7 +325,7 @@ function atomic_status_transition(int $post_id, array $from_statuses, string $to
 
 function status_transition_lock(int $post_id): string
 {
-    $option = sprintf('novamira_gb_status_lock_%d', $post_id);
+    $option = sprintf('qmcp_gb_status_lock_%d', $post_id);
     $owner = (string) wp_generate_uuid4();
     $payload = status_transition_lock_payload($owner);
 
@@ -365,7 +365,7 @@ function status_transition_lock_is_stale(mixed $value): bool
 
 function release_status_transition_lock(int $post_id, string $owner): void
 {
-    $option = sprintf('novamira_gb_status_lock_%d', $post_id);
+    $option = sprintf('qmcp_gb_status_lock_%d', $post_id);
     /** @var mixed $value */
     $value = get_option($option, default_value: '');
     if (is_string($value) && str_starts_with($value, $owner . '|')) {
@@ -470,7 +470,7 @@ function get_items(int $batch_id, ?array $statuses = null): array
 
 function create_batch(string $label, string $agent_label, string $agent_session_id, string $agent_note): int|WP_Error
 {
-    $label = trim($label) !== '' ? sanitize_text_field($label) : __('Untitled Gutenberg batch', domain: 'novamira');
+    $label = trim($label) !== '' ? sanitize_text_field($label) : __('Untitled Gutenberg batch', domain: 'qmcp');
     $agent_label = sanitize_text_field($agent_label);
     $agent_session_id = sanitize_text_field($agent_session_id);
 
@@ -585,7 +585,7 @@ function target_title(WP_Post $target): string
 {
     $title = trim($target->post_title);
 
-    return $title !== '' ? $title : sprintf(__('(no title) #%d', domain: 'novamira'), $target->ID);
+    return $title !== '' ? $title : sprintf(__('(no title) #%d', domain: 'qmcp'), $target->ID);
 }
 
 function content_hash(string $content): string
@@ -710,18 +710,18 @@ function validate_dynamic_only_blocks(array $blocks): ?WP_Error
 {
     foreach ($blocks as $block) {
         $name = is_string($block['name'] ?? null) ? $block['name'] : '';
-        if (!is_novamira_dynamic_block($name)) {
+        if (!is_qmcp_dynamic_block($name)) {
             return new WP_Error(
                 'gutenberg_static_blocks_require_finalization',
                 sprintf(
-                    'Block "%s" is not a registered Novamira-owned dynamic-only block. Native/static Gutenberg blocks must be queued with novamira/gutenberg-add-pending-change and finalized in a browser before they are live.',
+                    'Block "%s" is not a registered QMCP-owned dynamic-only block. Native/static Gutenberg blocks must be queued with qmcp/gutenberg-add-pending-change and finalized in a browser before they are live.',
                     $name !== '' ? $name : '(missing name)',
                 ),
                 [
                     'status' => 400,
                     'finalization_required' => true,
-                    'queue_ability' => 'novamira/gutenberg-add-pending-change',
-                    'enable_ability' => 'novamira/gutenberg-enable-batch-finalization',
+                    'queue_ability' => 'qmcp/gutenberg-add-pending-change',
+                    'enable_ability' => 'qmcp/gutenberg-enable-batch-finalization',
                 ],
             );
         }
@@ -735,9 +735,9 @@ function validate_dynamic_only_blocks(array $blocks): ?WP_Error
     return null;
 }
 
-function is_novamira_dynamic_block(string $name): bool
+function is_qmcp_dynamic_block(string $name): bool
 {
-    if (!str_starts_with($name, 'novamira/')) {
+    if (!str_starts_with($name, 'qmcp/')) {
         return false;
     }
 
@@ -871,7 +871,7 @@ function item_change_summary(WP_Post $target, string $operation, array $blocks):
 {
     $names = top_level_block_names($blocks);
     $name_summary = $names === []
-        ? __('no blocks', domain: 'novamira')
+        ? __('no blocks', domain: 'qmcp')
         : implode(', ', array_slice($names, offset: 0, length: 5));
 
     return sprintf(
@@ -893,14 +893,14 @@ function finalization_url(int $batch_id): string
 
 function finalizer_dashboard_url(): string
 {
-    return add_query_arg(['page' => 'novamira-gutenberg-finalize'], admin_url('admin.php'));
+    return add_query_arg(['page' => 'qmcp-gutenberg-finalize'], admin_url('admin.php'));
 }
 
 function batch_label(WP_Post $batch): string
 {
     $label = trim($batch->post_title);
 
-    return $label !== '' ? $label : sprintf(__('Gutenberg batch #%d', domain: 'novamira'), $batch->ID);
+    return $label !== '' ? $label : sprintf(__('Gutenberg batch #%d', domain: 'qmcp'), $batch->ID);
 }
 
 function user_instruction(WP_Post $batch): string
@@ -908,7 +908,7 @@ function user_instruction(WP_Post $batch): string
     $runtime = finalizer_runtime_status($batch);
     if (($runtime['online'] ?? false) === true && ($runtime['can_finalize_batch'] ?? false) === true) {
         return sprintf(
-            'The Novamira Block Editor Queue page is open and should automatically finalize Gutenberg batch #%d: %s. Do not ask the user to do anything unless the page goes offline; stream %s with curl -N, or poll %s with curl, until the batch becomes finalized, failed, or conflicted. Do not treat these Gutenberg changes as live until finalization completes.',
+            'The QMCP Block Editor Queue page is open and should automatically finalize Gutenberg batch #%d: %s. Do not ask the user to do anything unless the page goes offline; stream %s with curl -N, or poll %s with curl, until the batch becomes finalized, failed, or conflicted. Do not treat these Gutenberg changes as live until finalization completes.',
             $batch->ID,
             batch_label($batch),
             (string) ($runtime['sse_url'] ?? finalizer_runtime_sse_url($batch->ID)),
@@ -918,7 +918,7 @@ function user_instruction(WP_Post $batch): string
 
     if (($runtime['online'] ?? false) === true) {
         return sprintf(
-            'A Novamira Block Editor Queue page is open, but that browser user may not be able to finalize Gutenberg batch #%d: %s. Ask the user to open %s as a user who can edit every target. Do not treat these Gutenberg changes as live until finalization completes.',
+            'A QMCP Block Editor Queue page is open, but that browser user may not be able to finalize Gutenberg batch #%d: %s. Ask the user to open %s as a user who can edit every target. Do not treat these Gutenberg changes as live until finalization completes.',
             $batch->ID,
             batch_label($batch),
             finalizer_dashboard_url(),
@@ -926,7 +926,7 @@ function user_instruction(WP_Post $batch): string
     }
 
     return sprintf(
-        'The Novamira Block Editor Queue page is not currently online. Ask the user to open %s and keep it open. It will automatically finalize Gutenberg batch #%d: %s when it can. Do not treat these Gutenberg changes as live until finalization completes.',
+        'The QMCP Block Editor Queue page is not currently online. Ask the user to open %s and keep it open. It will automatically finalize Gutenberg batch #%d: %s when it can. Do not treat these Gutenberg changes as live until finalization completes.',
         finalizer_dashboard_url(),
         $batch->ID,
         batch_label($batch),
@@ -1042,7 +1042,7 @@ function shape_item(WP_Post $item): array
         'target_type' => meta_string($item->ID, META_TARGET_TYPE),
         'target_title' => $target instanceof WP_Post
             ? target_title($target)
-            : sprintf(__('Missing target #%d', domain: 'novamira'), $target_id),
+            : sprintf(__('Missing target #%d', domain: 'qmcp'), $target_id),
         'operation' => meta_string($item->ID, META_OPERATION),
         'status' => status($item->ID),
         'created_at' => $item->post_date_gmt,
@@ -1153,14 +1153,14 @@ function conflict_payload(WP_Post $item): array
         'agent_label' => $agent_label !== '' ? $agent_label : 'the originating agent',
         'target_id' => $target_id,
         'target_type' => $target_type,
-        'cancel_ability' => 'novamira/gutenberg-delete-pending-batch',
+        'cancel_ability' => 'qmcp/gutenberg-delete-pending-batch',
         'cancel_params' => ['batch_id' => $item->post_parent],
     ];
 }
 
 function current_user_can_finalize_batch(WP_Post $batch): bool
 {
-    if (novamira_current_user_can_manage()) {
+    if (qmcp_current_user_can_manage()) {
         return true;
     }
 
@@ -1217,7 +1217,7 @@ function release_expired_leases_for_batch(WP_Post $batch): void
             META_LAST_ERROR,
             __(
                 'A previous Block Editor Queue tab stopped before renewing its lease. Retry finalization for this batch.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ),
         );
         clear_lease($batch->ID);
@@ -1272,7 +1272,7 @@ function claim_batch(int $batch_id): array|WP_Error
     if ($current_status === STATUS_DRAFT) {
         return new WP_Error(
             'gutenberg_batch_not_ready',
-            'Draft Gutenberg batches cannot be finalized until novamira/gutenberg-enable-batch-finalization is called.',
+            'Draft Gutenberg batches cannot be finalized until qmcp/gutenberg-enable-batch-finalization is called.',
             ['status' => 409],
         );
     }

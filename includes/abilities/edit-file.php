@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/edit-file', [
-    'label' => __('Edit File', domain: 'novamira'),
+wp_register_ability('qmcp/edit-file', [
+    'label' => __('Edit File', domain: 'qmcp'),
     'description' => __(
         'Edits an existing file by replacing an exact string match with new content. Works like the edit tool in AI code agents: specify the old text to find and the new text to replace it with. The old string must be unique in the file unless replace_all is set.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'filesystem',
     'input_schema' => [
@@ -53,8 +53,8 @@ wp_register_ability('novamira/edit-file', [
             'size' => ['type' => 'integer', 'description' => 'Final file size in bytes.'],
         ],
     ],
-    'execute_callback' => 'novamira_edit_file',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_edit_file',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
@@ -90,7 +90,7 @@ wp_register_ability('novamira/edit-file', [
  * @param string $new_string Text to replace with.
  * @return string The new content.
  */
-function novamira_edit_replace_first(string $content, string $old_string, string $new_string): string
+function qmcp_edit_replace_first(string $content, string $old_string, string $new_string): string
 {
     /** @var int $pos — caller guarantees $old_string exists in $content */
     $pos = strpos($content, $old_string);
@@ -106,9 +106,9 @@ function novamira_edit_replace_first(string $content, string $old_string, string
  * @param array $input Input with 'path', 'old_string', 'new_string', optional 'replace_all'.
  * @return array|WP_Error
  */
-function novamira_edit_file($input)
+function qmcp_edit_file($input)
 {
-    $resolved = novamira_resolve_path(path: (string) $input['path'], must_exist: true);
+    $resolved = qmcp_resolve_path(path: (string) $input['path'], must_exist: true);
     if (is_wp_error($resolved)) {
         return $resolved;
     }
@@ -117,7 +117,7 @@ function novamira_edit_file($input)
         return new WP_Error('not_a_file', sprintf('Path is not a file: %s', $resolved));
     }
 
-    $sandbox_error = novamira_check_php_execution_sandbox($resolved);
+    $sandbox_error = qmcp_check_php_execution_sandbox($resolved);
     if (is_wp_error($sandbox_error)) {
         return $sandbox_error;
     }
@@ -157,7 +157,7 @@ function novamira_edit_file($input)
 
     $new_content = $replace_all
         ? str_replace($old_string, $new_string, $content)
-        : novamira_edit_replace_first($content, $old_string, $new_string);
+        : qmcp_edit_replace_first($content, $old_string, $new_string);
 
     $bytes_written = file_put_contents($resolved, $new_content, LOCK_EX);
     if ($bytes_written === false) {

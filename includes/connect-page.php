@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -16,24 +16,24 @@ if (!defined('ABSPATH')) {
 /**
  * Enable AI Abilities for the current site domain.
  */
-function novamira_enable_ai_abilities(): bool
+function qmcp_enable_ai_abilities(): bool
 {
-    if (function_exists('novamira_get_mcp_dependency_error') && novamira_get_mcp_dependency_error() !== null) {
+    if (function_exists('qmcp_get_mcp_dependency_error') && qmcp_get_mcp_dependency_error() !== null) {
         return false;
     }
 
-    update_option(option: 'novamira_ai_abilities_enabled', value: '1');
-    update_option(option: 'novamira_ai_abilities_domain', value: (string) wp_parse_url(home_url(), PHP_URL_HOST));
+    update_option(option: 'qmcp_ai_abilities_enabled', value: '1');
+    update_option(option: 'qmcp_ai_abilities_domain', value: (string) wp_parse_url(home_url(), PHP_URL_HOST));
     return true;
 }
 
 /**
  * Disable AI Abilities and clear the domain lock.
  */
-function novamira_disable_ai_abilities(): bool
+function qmcp_disable_ai_abilities(): bool
 {
-    update_option(option: 'novamira_ai_abilities_enabled', value: '0');
-    delete_option('novamira_ai_abilities_domain');
+    update_option(option: 'qmcp_ai_abilities_enabled', value: '0');
+    delete_option('qmcp_ai_abilities_domain');
     return true;
 }
 
@@ -41,112 +41,112 @@ function novamira_disable_ai_abilities(): bool
  * Handle the enable/disable AI Abilities toggle submission.
  * Returns true on save, null when no submission.
  */
-function novamira_handle_toggle_enabled(): ?bool
+function qmcp_handle_toggle_enabled(): ?bool
 {
-    if (($_POST['novamira_submit'] ?? null) === null) {
+    if (($_POST['qmcp_submit'] ?? null) === null) {
         return null;
     }
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return null;
     }
 
-    check_admin_referer('novamira_settings');
+    check_admin_referer('qmcp_settings');
 
-    $enabled = ($_POST['novamira_ai_abilities_enabled'] ?? null) !== null;
-    return $enabled ? novamira_enable_ai_abilities() : novamira_disable_ai_abilities();
+    $enabled = ($_POST['qmcp_ai_abilities_enabled'] ?? null) !== null;
+    return $enabled ? qmcp_enable_ai_abilities() : qmcp_disable_ai_abilities();
 }
 
 /**
  * Handle the admin-bar AI Abilities toggle.
  */
-function novamira_handle_admin_bar_toggle(): void
+function qmcp_handle_admin_bar_toggle(): void
 {
-    if (!novamira_current_user_can_manage()) {
-        wp_die(esc_html__('You are not allowed to manage Novamira settings.', domain: 'novamira'));
+    if (!qmcp_current_user_can_manage()) {
+        wp_die(esc_html__('You are not allowed to manage QMCP settings.', domain: 'qmcp'));
     }
 
-    check_admin_referer('novamira_toggle_ai_abilities');
+    check_admin_referer('qmcp_toggle_ai_abilities');
 
-    $target = $_GET['novamira_target'] ?? '';
+    $target = $_GET['qmcp_target'] ?? '';
     $result = null;
     if ($target === 'on') {
-        $result = novamira_enable_ai_abilities();
+        $result = qmcp_enable_ai_abilities();
     }
     if ($target === 'off') {
-        $result = novamira_disable_ai_abilities();
+        $result = qmcp_disable_ai_abilities();
     }
 
     $redirect = wp_get_referer();
     if (!is_string($redirect) || $redirect === '') {
-        $redirect = admin_url('admin.php?page=novamira-connect');
+        $redirect = admin_url('admin.php?page=qmcp-connect');
     }
 
     $redirect = add_query_arg([
-        'novamira_toggle_result' => $result === true ? $target : 'failed',
+        'qmcp_toggle_result' => $result === true ? $target : 'failed',
     ], $redirect);
 
     wp_safe_redirect($redirect);
     exit();
 }
 
-function novamira_render_enable_toggle(): void
+function qmcp_render_enable_toggle(): void
 {
-    $enabled = novamira_is_enabled();
-    $dependency_error = function_exists('novamira_get_mcp_dependency_error')
-        ? novamira_get_mcp_dependency_error()
+    $enabled = qmcp_is_enabled();
+    $dependency_error = function_exists('qmcp_get_mcp_dependency_error')
+        ? qmcp_get_mcp_dependency_error()
         : null;
     $toggle_disabled = $dependency_error !== null && !$enabled;
     $submit_attributes = $toggle_disabled ? ['disabled' => 'disabled'] : [];
-    $looks_production = novamira_looks_like_production();
+    $looks_production = qmcp_looks_like_production();
     ?>
-    <h2 class="novamira-step-heading">
-        <span class="novamira-step-badge">1</span>
-        <?php esc_html_e('Enable AI Abilities', domain: 'novamira'); ?>
+    <h2 class="qmcp-step-heading">
+        <span class="qmcp-step-badge">1</span>
+        <?php esc_html_e('Enable AI Abilities', domain: 'qmcp'); ?>
     </h2>
-    <form method="post" action="" id="novamira-settings-form" style="margin: 16px 0 0;">
-        <?php wp_nonce_field('novamira_settings'); ?>
+    <form method="post" action="" id="qmcp-settings-form" style="margin: 16px 0 0;">
+        <?php wp_nonce_field('qmcp_settings'); ?>
         <label style="display:flex; align-items:center; gap:10px; font-size:16px; font-weight:600; color:#1d2327; margin:0 0 12px;">
-            <input type="checkbox" name="novamira_ai_abilities_enabled" value="1" id="novamira-enable-checkbox" style="width:18px; height:18px;" <?php checked(
+            <input type="checkbox" name="qmcp_ai_abilities_enabled" value="1" id="qmcp-enable-checkbox" style="width:18px; height:18px;" <?php checked(
                 checked: $enabled,
                 current: true,
             ); ?> <?php disabled($toggle_disabled); ?> />
-            <span><?php esc_html_e('Turn on AI Abilities for this site', domain: 'novamira'); ?></span>
+            <span><?php esc_html_e('Turn on AI Abilities for this site', domain: 'qmcp'); ?></span>
         </label>
         <p class="description" style="margin:0 0 8px;">
-            <strong style="color:#d63638;"><?php esc_html_e('Security note:', domain: 'novamira'); ?></strong>
+            <strong style="color:#d63638;"><?php esc_html_e('Security note:', domain: 'qmcp'); ?></strong>
             <?php esc_html_e(
                 'When enabled, AI agents can execute PHP code and perform filesystem operations on this site. For development and staging environments only. Always keep backups.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?>
         </p>
         <p class="description" style="margin:0 0 14px;">
             <?php esc_html_e(
-                'Use Novamira with a capable AI model and set your client to ask for confirmation before every action. Read what the agent is about to do before approving.',
-                domain: 'novamira',
+                'Use QMCP with a capable AI model and set your client to ask for confirmation before every action. Read what the agent is about to do before approving.',
+                domain: 'qmcp',
             ); ?>
         </p>
         <?php submit_button(
-            text: __('Save Settings', domain: 'novamira'),
+            text: __('Save Settings', domain: 'qmcp'),
             type: 'primary',
-            name: 'novamira_submit',
+            name: 'qmcp_submit',
             wrap: false,
             other_attributes: $submit_attributes,
         ); ?>
     </form>
     <script>
-    document.getElementById('novamira-settings-form').addEventListener('submit', function (e) {
-        var cb = document.getElementById('novamira-enable-checkbox');
+    document.getElementById('qmcp-settings-form').addEventListener('submit', function (e) {
+        var cb = document.getElementById('qmcp-enable-checkbox');
         if (cb.checked && !cb.defaultChecked) {
             var msg = <?php echo
                 wp_json_encode(
                     $looks_production
                         ? __(
                             'This looks like a production site. The plugin can stay installed here, but AI Abilities are not meant for live sites: enable them only on a staging or development copy. Continue anyway?',
-                            domain: 'novamira',
+                            domain: 'qmcp',
                         )
                         : __(
                             'AI agents will be able to execute PHP code and access the filesystem. For development and staging environments only. Continue?',
-                            domain: 'novamira',
+                            domain: 'qmcp',
                         ),
                 )
             ; ?>;
@@ -165,30 +165,30 @@ function novamira_render_enable_toggle(): void
  * Shown only when: AI Abilities are currently enabled AND the site looks like production
  * AND the current user has not dismissed the warning.
  */
-function novamira_render_production_warning(): void
+function qmcp_render_production_warning(): void
 {
-    if (!novamira_is_enabled()) {
+    if (!qmcp_is_enabled()) {
         return;
     }
-    if (!novamira_looks_like_production()) {
+    if (!qmcp_looks_like_production()) {
         return;
     }
-    if (novamira_production_warning_dismissed()) {
+    if (qmcp_production_warning_dismissed()) {
         return;
     }
     ?>
-    <div class="novamira-production-warning" role="alert">
+    <div class="qmcp-production-warning" role="alert">
         <p>
-            <strong><?php esc_html_e('⚠️ This looks like a production site.', domain: 'novamira'); ?></strong>
+            <strong><?php esc_html_e('⚠️ This looks like a production site.', domain: 'qmcp'); ?></strong>
             <?php esc_html_e(
                 'Keeping the plugin installed here is fine, but AI Abilities should only be active on a staging or development copy. Make your changes there, then deploy the result the regular way. On production, keep AI Abilities off.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?>
         </p>
         <form method="post" style="margin:0;">
-            <?php wp_nonce_field('novamira_dismiss_production_warning'); ?>
-            <button type="submit" name="novamira_dismiss_production_warning" class="button button-small">
-                <?php esc_html_e('Dismiss', domain: 'novamira'); ?>
+            <?php wp_nonce_field('qmcp_dismiss_production_warning'); ?>
+            <button type="submit" name="qmcp_dismiss_production_warning" class="button button-small">
+                <?php esc_html_e('Dismiss', domain: 'qmcp'); ?>
             </button>
         </form>
     </div>
@@ -198,11 +198,11 @@ function novamira_render_production_warning(): void
 /**
  * Compute the default MCP server name from the current site host.
  *
- * Capped at 25 characters total ("novamira-" prefix + up to 16 chars of host slug)
+ * Capped at 25 characters total ("qmcp-" prefix + up to 16 chars of host slug)
  * because some MCP clients reject longer server names. Used as the placeholder default
  * when no name has been saved by the user.
  */
-function novamira_get_mcp_server_name_default(): string
+function qmcp_get_mcp_server_name_default(): string
 {
     /** @var string $site_host */
     $site_host = wp_parse_url(home_url(), PHP_URL_HOST) ?? 'wordpress';
@@ -211,7 +211,7 @@ function novamira_get_mcp_server_name_default(): string
     $site_slug = trim($site_slug, characters: '-');
     $site_slug = substr($site_slug, offset: 0, length: 16);
     $site_slug = rtrim($site_slug, characters: '-');
-    return 'novamira-' . $site_slug;
+    return 'qmcp-' . $site_slug;
 }
 
 /**
@@ -222,30 +222,30 @@ function novamira_get_mcp_server_name_default(): string
  *
  * @return string|WP_Error|null
  */
-function novamira_handle_use_existing_password()
+function qmcp_handle_use_existing_password()
 {
-    if (($_POST['novamira_use_existing_password'] ?? null) === null) {
+    if (($_POST['qmcp_use_existing_password'] ?? null) === null) {
         return null;
     }
 
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return new WP_Error('forbidden', __(
             'You do not have permission to use application passwords.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
 
-    check_admin_referer('novamira_use_existing_password');
+    check_admin_referer('qmcp_use_existing_password');
 
-    $raw = $_POST['novamira_existing_password'] ?? '';
+    $raw = $_POST['qmcp_existing_password'] ?? '';
     $value = is_string($raw) ? trim($raw) : '';
     if ($value === '') {
-        return new WP_Error('empty', __('Paste the application password value before submitting.', domain: 'novamira'));
+        return new WP_Error('empty', __('Paste the application password value before submitting.', domain: 'qmcp'));
     }
     if (strlen($value) < 16) {
         return new WP_Error('too_short', __(
             'That does not look like an application password. WordPress application passwords are at least 16 characters long.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
     return $value;
@@ -257,30 +257,30 @@ function novamira_handle_use_existing_password()
  *
  * @return string|WP_Error|null
  */
-function novamira_handle_create_password()
+function qmcp_handle_create_password()
 {
-    if (($_POST['novamira_create_password'] ?? null) === null) {
+    if (($_POST['qmcp_create_password'] ?? null) === null) {
         return null;
     }
 
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return new WP_Error('forbidden', __(
             'You do not have permission to create application passwords.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
 
-    check_admin_referer('novamira_create_password');
+    check_admin_referer('qmcp_create_password');
 
-    $status = novamira_app_passwords_status();
+    $status = qmcp_app_passwords_status();
     if (!$status['available']) {
         return new WP_Error('not_available', $status['message']);
     }
 
     $user_id = get_current_user_id();
-    $raw_name = $_POST['novamira_password_name'] ?? '';
+    $raw_name = $_POST['qmcp_password_name'] ?? '';
     $input_name = is_string($raw_name) ? trim($raw_name) : '';
-    $app_name = $input_name !== '' ? 'Novamira: ' . $input_name : 'Novamira';
+    $app_name = $input_name !== '' ? 'QMCP: ' . $input_name : 'QMCP';
 
     // Avoid duplicate names — append a counter if one already exists.
     $existing = WP_Application_Passwords::get_user_application_passwords($user_id);
@@ -307,40 +307,40 @@ function novamira_handle_create_password()
  * Handle the revoke-password form submission. Redirects on success.
  * Called from admin_init so headers have not been sent yet.
  */
-function novamira_handle_revoke_password(): void
+function qmcp_handle_revoke_password(): void
 {
-    if (($_POST['novamira_revoke_password'] ?? null) === null) {
+    if (($_POST['qmcp_revoke_password'] ?? null) === null) {
         return;
     }
 
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
-    $uuid = $_POST['novamira_revoke_uuid'] ?? '';
+    $uuid = $_POST['qmcp_revoke_uuid'] ?? '';
     if (!is_string($uuid) || $uuid === '') {
         return;
     }
 
-    check_admin_referer('novamira_revoke_password_' . $uuid);
+    check_admin_referer('qmcp_revoke_password_' . $uuid);
 
     $user_id = get_current_user_id();
     WP_Application_Passwords::delete_application_password($user_id, $uuid);
 
-    wp_safe_redirect(admin_url('admin.php?page=novamira-connect&novamira_result=revoked'));
+    wp_safe_redirect(admin_url('admin.php?page=qmcp-connect&qmcp_result=revoked'));
     exit();
 }
 
 /**
- * Return all application passwords for the current user whose name begins with "Novamira".
+ * Return all application passwords for the current user whose name begins with "QMCP".
  *
  * @return array<int, array<string, mixed>>
  */
-function novamira_get_mcp_passwords(): array
+function qmcp_get_mcp_passwords(): array
 {
     $user_id = get_current_user_id();
     $all = WP_Application_Passwords::get_user_application_passwords($user_id);
-    return array_values(array_filter($all, static fn($item) => str_starts_with($item['name'], 'Novamira')));
+    return array_values(array_filter($all, static fn($item) => str_starts_with($item['name'], 'QMCP')));
 }
 
 /**
@@ -349,15 +349,15 @@ function novamira_get_mcp_passwords(): array
  * @param array<string, mixed> $pw        Password item from WP_Application_Passwords.
  * @param string               $dt_format Date/time format string.
  */
-function novamira_render_password_row(array $pw, string $dt_format): void
+function qmcp_render_password_row(array $pw, string $dt_format): void
 {
     $uuid = (string) ($pw['uuid'] ?? '');
     $name = (string) ($pw['name'] ?? '');
     $created_date = ($pw['created'] ?? null) !== null ? wp_date($dt_format, (int) $pw['created']) : false;
-    $created = $created_date !== false ? $created_date : __('Unknown', domain: 'novamira');
+    $created = $created_date !== false ? $created_date : __('Unknown', domain: 'qmcp');
     $last_used_date = ($pw['last_used'] ?? null) !== null ? wp_date($dt_format, (int) $pw['last_used']) : false;
-    $last_used = $last_used_date !== false ? $last_used_date : __('Never', domain: 'novamira');
-    $revoke_nonce = (string) wp_create_nonce('novamira_revoke_password_' . $uuid);
+    $last_used = $last_used_date !== false ? $last_used_date : __('Never', domain: 'qmcp');
+    $revoke_nonce = (string) wp_create_nonce('qmcp_revoke_password_' . $uuid);
     ?>
     <tr>
         <td><strong><?php echo esc_html($name); ?></strong></td>
@@ -365,13 +365,13 @@ function novamira_render_password_row(array $pw, string $dt_format): void
         <td><?php echo esc_html($last_used); ?></td>
         <td>
             <form method="post" style="margin:0;" onsubmit="return confirm('<?php echo
-                esc_js(__('Revoke this password? Any clients using it will lose access.', domain: 'novamira'))
+                esc_js(__('Revoke this password? Any clients using it will lose access.', domain: 'qmcp'))
             ; ?>');">
-                <input type="hidden" name="novamira_revoke_uuid" value="<?php echo esc_attr($uuid); ?>" />
+                <input type="hidden" name="qmcp_revoke_uuid" value="<?php echo esc_attr($uuid); ?>" />
                 <input type="hidden" name="_wpnonce" value="<?php echo esc_attr($revoke_nonce); ?>" />
-                <button type="submit" name="novamira_revoke_password" class="button button-small novamira-revoke-btn"><?php esc_html_e(
+                <button type="submit" name="qmcp_revoke_password" class="button button-small qmcp-revoke-btn"><?php esc_html_e(
                     'Revoke',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></button>
             </form>
         </td>
@@ -389,34 +389,34 @@ function novamira_render_password_row(array $pw, string $dt_format): void
 // newly generated vs. pasted vs. no password, has-existing toggles, error notices) each gate a
 // distinct piece of inline markup. Splitting them into helpers would fragment one cohesive view.
 // @mago-expect lint:cyclomatic-complexity
-function novamira_render_password_step(
+function qmcp_render_password_step(
     ?string $new_password,
     ?string $existing_password = null,
     ?WP_Error $existing_error = null,
 ): void {
-    $pw_status = novamira_app_passwords_status();
-    $has_existing = novamira_get_mcp_passwords() !== [];
+    $pw_status = qmcp_app_passwords_status();
+    $has_existing = qmcp_get_mcp_passwords() !== [];
     $existing_section_open = $existing_password !== null || $existing_error !== null;
     ?>
-    <h2 class="novamira-step-heading">
-        <span class="novamira-step-badge">2</span>
-        <?php esc_html_e('Application Password', domain: 'novamira'); ?>
+    <h2 class="qmcp-step-heading">
+        <span class="qmcp-step-badge">2</span>
+        <?php esc_html_e('Application Password', domain: 'qmcp'); ?>
     </h2>
     <p class="description" style="margin:0 0 12px;">
         <?php esc_html_e(
             'Generate an application password that your AI client will use to authenticate with WordPress. The password is embedded into the connection text in step 3.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ); ?>
     </p>
 
     <?php if (!$pw_status['available']): ?>
         <div class="notice notice-error inline" style="margin:12px 0 16px;">
             <p><strong><?php echo esc_html($pw_status['message']); ?></strong></p>
-            <?php if ($pw_status['reason'] === 'unsupported' && novamira_likely_local_http()): ?>
+            <?php if ($pw_status['reason'] === 'unsupported' && qmcp_likely_local_http()): ?>
                 <p style="margin:8px 0 0;">
                     <?php esc_html_e(
                         'This site is on a local hostname over HTTP. Add this line to your wp-config.php (above the "/* That\'s all" comment), then reload:',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     ); ?>
                 </p>
                 <pre style="background:#f6f7f7; border:1px solid #c3c4c7; padding:8px 12px; margin:6px 0 0; font-size:13px; border-radius:3px;">define('WP_ENVIRONMENT_TYPE', 'local');</pre>
@@ -428,14 +428,14 @@ function novamira_render_password_step(
         <div class="notice notice-success inline" style="margin:8px 0 16px;">
             <p style="margin:0 0 8px;"><?php esc_html_e(
                 'Application password generated. It is now embedded in the connection text in step 3. Save it somewhere safe: it will not be shown in full again.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <code id="novamira-new-pw-value" style="font-size:14px; font-weight:600; padding:6px 10px; background:#fff; border:1px solid #c3c4c7; border-radius:3px;"><?php echo
+                <code id="qmcp-new-pw-value" style="font-size:14px; font-weight:600; padding:6px 10px; background:#fff; border:1px solid #c3c4c7; border-radius:3px;"><?php echo
                     esc_html($new_password)
                 ; ?></code>
-                <button type="button" class="button button-small" onclick="novamiraCopy('novamira-new-pw-value', this)">
-                    <?php esc_html_e('Copy password only', domain: 'novamira'); ?>
+                <button type="button" class="button button-small" onclick="qmcpCopy('qmcp-new-pw-value', this)">
+                    <?php esc_html_e('Copy password only', domain: 'qmcp'); ?>
                 </button>
             </div>
         </div>
@@ -444,58 +444,58 @@ function novamira_render_password_step(
         <div class="notice notice-success inline" style="margin:8px 0 16px;">
             <p style="margin:0;"><?php esc_html_e(
                 'Password accepted. It is now embedded in the connection text in step 3.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p>
         </div>
     <?php endif; ?>
 
     <form method="post" style="margin: 0;">
-        <?php wp_nonce_field('novamira_create_password'); ?>
+        <?php wp_nonce_field('qmcp_create_password'); ?>
         <?php if (!$has_existing): ?>
             <p style="margin:0 0 10px;">
                 <button
                     type="button"
                     class="button-link"
-                    id="novamira-password-name-toggle"
+                    id="qmcp-password-name-toggle"
                     aria-expanded="false"
-                    aria-controls="novamira-password-name-field"
-                    onclick="novamiraTogglePasswordName(this)"
-                ><?php esc_html_e('Customize password name (optional)', domain: 'novamira'); ?></button>
+                    aria-controls="qmcp-password-name-field"
+                    onclick="qmcpTogglePasswordName(this)"
+                ><?php esc_html_e('Customize password name (optional)', domain: 'qmcp'); ?></button>
             </p>
         <?php endif; ?>
         <div
-            id="novamira-password-name-field"
+            id="qmcp-password-name-field"
             <?php echo $has_existing ? '' : 'hidden'; ?>
             style="margin: 0 0 12px; <?php echo $has_existing ? '' : 'display:none;'; ?>"
         >
-            <label for="novamira-password-name" style="display:block; margin-bottom:4px;">
-                <strong><?php esc_html_e('Name', domain: 'novamira'); ?></strong>
+            <label for="qmcp-password-name" style="display:block; margin-bottom:4px;">
+                <strong><?php esc_html_e('Name', domain: 'qmcp'); ?></strong>
             </label>
             <input
                 type="text"
-                id="novamira-password-name"
-                name="novamira_password_name"
-                placeholder="<?php esc_attr_e('e.g. Cursor on laptop, Claude Desktop', domain: 'novamira'); ?>"
+                id="qmcp-password-name"
+                name="qmcp_password_name"
+                placeholder="<?php esc_attr_e('e.g. Cursor on laptop, Claude Desktop', domain: 'qmcp'); ?>"
                 style="width:300px;"
                 class="regular-text"
                 maxlength="70"
             />
             <p class="description" style="margin-top:4px;">
                 <?php esc_html_e(
-                    'A label to identify this credential later. Leave blank to use "Novamira".',
-                    domain: 'novamira',
+                    'A label to identify this credential later. Leave blank to use "QMCP".',
+                    domain: 'qmcp',
                 ); ?>
             </p>
         </div>
         <button
             type="submit"
-            name="novamira_create_password"
+            name="qmcp_create_password"
             class="button button-primary"
             <?php echo !$pw_status['available'] ? 'disabled' : ''; ?>>
             <?php echo
                 $has_existing
-                    ? esc_html__('Generate another application password', domain: 'novamira')
-                    : esc_html__('Generate application password', domain: 'novamira')
+                    ? esc_html__('Generate another application password', domain: 'qmcp')
+                    : esc_html__('Generate application password', domain: 'qmcp')
             ; ?>
         </button>
     </form>
@@ -504,33 +504,33 @@ function novamira_render_password_step(
         <button
             type="button"
             class="button-link"
-            id="novamira-use-existing-toggle"
+            id="qmcp-use-existing-toggle"
             aria-expanded="<?php echo $existing_section_open ? 'true' : 'false'; ?>"
-            aria-controls="novamira-use-existing-field"
-            onclick="novamiraToggleUseExisting(this)"
-        ><?php esc_html_e('I already have an application password', domain: 'novamira'); ?></button>
+            aria-controls="qmcp-use-existing-field"
+            onclick="qmcpToggleUseExisting(this)"
+        ><?php esc_html_e('I already have an application password', domain: 'qmcp'); ?></button>
     </p>
     <div
-        id="novamira-use-existing-field"
+        id="qmcp-use-existing-field"
         <?php echo $existing_section_open ? '' : 'hidden'; ?>
         style="margin:6px 0 0; <?php echo $existing_section_open ? '' : 'display:none;'; ?>"
     >
         <form method="post" style="margin:0;">
-            <?php wp_nonce_field('novamira_use_existing_password'); ?>
-            <label for="novamira-existing-password" style="display:block; margin-bottom:4px;">
-                <strong><?php esc_html_e('Paste the password value', domain: 'novamira'); ?></strong>
+            <?php wp_nonce_field('qmcp_use_existing_password'); ?>
+            <label for="qmcp-existing-password" style="display:block; margin-bottom:4px;">
+                <strong><?php esc_html_e('Paste the password value', domain: 'qmcp'); ?></strong>
             </label>
             <input
                 type="text"
-                id="novamira-existing-password"
-                name="novamira_existing_password"
+                id="qmcp-existing-password"
+                name="qmcp_existing_password"
                 placeholder="xxxx xxxx xxxx xxxx xxxx xxxx"
                 style="width:340px; font-family:monospace;"
                 class="regular-text"
                 autocomplete="off"
             />
-            <button type="submit" name="novamira_use_existing_password" class="button">
-                <?php esc_html_e('Use this password', domain: 'novamira'); ?>
+            <button type="submit" name="qmcp_use_existing_password" class="button">
+                <?php esc_html_e('Use this password', domain: 'qmcp'); ?>
             </button>
             <?php if ($existing_error !== null): ?>
                 <div class="notice notice-error inline" style="margin:8px 0 0;">
@@ -540,7 +540,7 @@ function novamira_render_password_step(
             <p class="description" style="margin-top:4px;">
                 <?php esc_html_e(
                     'For reusing an application password you already saved (e.g. from a password manager). It is used only to fill the connection text and never stored on this site.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?>
             </p>
         </form>
@@ -551,18 +551,18 @@ function novamira_render_password_step(
 /**
  * Render the "Manage existing application passwords" collapsible section at the bottom of the page.
  *
- * Only meaningful when at least one Novamira-tagged password exists. Hosts the list with revoke
+ * Only meaningful when at least one QMCP-tagged password exists. Hosts the list with revoke
  * buttons. Used both when AI Abilities are enabled (revoke + create lives elsewhere) and when
  * disabled (revoke only).
  */
-function novamira_render_manage_passwords_section(string $context = 'enabled'): void
+function qmcp_render_manage_passwords_section(string $context = 'enabled'): void
 {
-    $mcp_passwords = novamira_get_mcp_passwords();
+    $mcp_passwords = qmcp_get_mcp_passwords();
     if ($mcp_passwords === []) {
         return;
     }
 
-    $dt_format = novamira_get_datetime_format('Y-m-d H:i');
+    $dt_format = qmcp_get_datetime_format('Y-m-d H:i');
     $count = count($mcp_passwords);
     $open_by_default = $count <= 3;
     /* translators: %d: count of existing application passwords */
@@ -571,36 +571,36 @@ function novamira_render_manage_passwords_section(string $context = 'enabled'): 
             single: 'Manage existing application password (%d)',
             plural: 'Manage existing application passwords (%d)',
             number: $count,
-            domain: 'novamira',
+            domain: 'qmcp',
         ),
         $count,
     );
     ?>
-    <details class="novamira-manage-passwords"<?php echo $open_by_default ? ' open' : ''; ?>>
-        <summary class="novamira-manage-passwords-summary">
+    <details class="qmcp-manage-passwords"<?php echo $open_by_default ? ' open' : ''; ?>>
+        <summary class="qmcp-manage-passwords-summary">
             <?php echo esc_html($summary); ?>
         </summary>
-        <div class="novamira-manage-passwords-body">
+        <div class="qmcp-manage-passwords-body">
             <?php if ($context === 'disabled'): ?>
                 <p class="description" style="margin:0 0 12px;">
                     <?php esc_html_e(
-                        'AI Abilities are disabled. These credentials remain valid for WordPress authentication, but the Novamira MCP endpoint will reject requests until AI Abilities are turned back on.',
-                        domain: 'novamira',
+                        'AI Abilities are disabled. These credentials remain valid for WordPress authentication, but the QMCP MCP endpoint will reject requests until AI Abilities are turned back on.',
+                        domain: 'qmcp',
                     ); ?>
                 </p>
             <?php endif; ?>
             <table class="wp-list-table widefat fixed striped">
                 <thead>
                     <tr>
-                        <th><?php esc_html_e('Name', domain: 'novamira'); ?></th>
-                        <th style="width:180px;"><?php esc_html_e('Created', domain: 'novamira'); ?></th>
-                        <th style="width:180px;"><?php esc_html_e('Last Used', domain: 'novamira'); ?></th>
-                        <th style="width:80px;"><?php esc_html_e('Actions', domain: 'novamira'); ?></th>
+                        <th><?php esc_html_e('Name', domain: 'qmcp'); ?></th>
+                        <th style="width:180px;"><?php esc_html_e('Created', domain: 'qmcp'); ?></th>
+                        <th style="width:180px;"><?php esc_html_e('Last Used', domain: 'qmcp'); ?></th>
+                        <th style="width:80px;"><?php esc_html_e('Actions', domain: 'qmcp'); ?></th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($mcp_passwords as $pw): ?>
-                        <?php novamira_render_password_row($pw, $dt_format); ?>
+                        <?php qmcp_render_password_row($pw, $dt_format); ?>
                     <?php endforeach; ?>
                 </tbody>
             </table>
@@ -616,11 +616,11 @@ function novamira_render_manage_passwords_section(string $context = 'enabled'): 
  * The MCP server name uses the same placeholder as the JSON snippets so the live JS
  * preview can swap it in without re-rendering the page.
  */
-function novamira_build_paste_to_agent_paragraph(
+function qmcp_build_paste_to_agent_paragraph(
     string $rest_url,
     string $username,
     string $display_password,
-    string $name_placeholder = '__NOVAMIRA_MCP_NAME__',
+    string $name_placeholder = '__QMCP_MCP_NAME__',
     ?string $password_placeholder = null,
 ): string {
     $password_value = $password_placeholder ?? $display_password;
@@ -638,7 +638,7 @@ function novamira_build_paste_to_agent_paragraph(
         '- Pass credentials ONLY as env vars: WP_API_URL, WP_API_USERNAME, WP_API_PASSWORD. Do NOT use CLI flags like --url or --password (the package ignores them).',
         '- args array must be exactly ["-y", "@automattic/mcp-wordpress-remote@latest"].'
             . (
-                novamira_likely_self_signed_https()
+                qmcp_likely_self_signed_https()
                     ? "\n"
                     . '- Also set NODE_TLS_REJECT_UNAUTHORIZED="0" in env (this site uses a local self-signed TLS certificate).'
                     : ''
@@ -646,7 +646,7 @@ function novamira_build_paste_to_agent_paragraph(
         '',
         'Don\'t ask me to confirm choices already specified above. After writing the config, restart or reload the MCP session (most clients require it), then verify by listing the server\'s tools. If it fails, show me the stderr from the npx process before proposing changes.',
         '',
-        'If you cannot modify the config of this AI client from here, tell me to expand "Need the JSON config for a specific client?" on the Novamira Configuration page and copy the snippet manually.',
+        'If you cannot modify the config of this AI client from here, tell me to expand "Need the JSON config for a specific client?" on the QMCP Configuration page and copy the snippet manually.',
     ];
 
     return implode("\n", $lines);
@@ -660,14 +660,14 @@ function novamira_build_paste_to_agent_paragraph(
  * @param string $display_password Plaintext password or placeholder.
  * @return array{command: string, args: list<string>, env: array<string, string>}
  */
-function novamira_build_npx_server(string $rest_url, string $username, string $display_password): array
+function qmcp_build_npx_server(string $rest_url, string $username, string $display_password): array
 {
     $env = [
         'WP_API_URL' => $rest_url,
         'WP_API_USERNAME' => $username,
         'WP_API_PASSWORD' => $display_password,
     ];
-    if (novamira_likely_self_signed_https()) {
+    if (qmcp_likely_self_signed_https()) {
         $env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
     }
     return [
@@ -690,7 +690,7 @@ function novamira_build_npx_server(string $rest_url, string $username, string $d
  * @param string $display_password Plaintext application password.
  * @return array<string, mixed>
  */
-function novamira_build_mcpb_manifest(
+function qmcp_build_mcpb_manifest(
     string $rest_url,
     string $username,
     string $display_password,
@@ -701,23 +701,23 @@ function novamira_build_mcpb_manifest(
         'WP_API_USERNAME' => $username,
         'WP_API_PASSWORD' => $display_password,
     ];
-    if (novamira_likely_self_signed_https()) {
+    if (qmcp_likely_self_signed_https()) {
         $env['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
     }
 
     $site_name = trim(get_bloginfo('name'));
-    $display_name = $site_name !== '' ? 'Novamira — ' . $site_name : 'Novamira';
+    $display_name = $site_name !== '' ? 'QMCP — ' . $site_name : 'QMCP';
 
     return [
         'manifest_version' => '0.3',
         'name' => $mcp_name,
         'display_name' => $display_name,
-        'version' => NOVAMIRA_VERSION,
+        'version' => QMCP_VERSION,
         'description' => __(
             'Full WordPress control for your AI agent. Runs real PHP, queries the database, edits files — on your dev or staging site.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ),
-        'author' => ['name' => 'Novamira'],
+        'author' => ['name' => 'QMCP'],
         'server' => [
             // entry_point is required by the MCPB schema even though the server
             // is launched via mcp_config (npx); the bundled stub is never run.
@@ -739,39 +739,39 @@ function novamira_build_mcpb_manifest(
  * exposes right after creation — so the password is posted back from the
  * connect page (where it was just shown) rather than read from storage.
  */
-function novamira_handle_download_mcpb(): void
+function qmcp_handle_download_mcpb(): void
 {
-    if (!novamira_current_user_can_manage()) {
-        wp_die(esc_html__('You are not allowed to download this bundle.', domain: 'novamira'));
+    if (!qmcp_current_user_can_manage()) {
+        wp_die(esc_html__('You are not allowed to download this bundle.', domain: 'qmcp'));
     }
 
-    check_admin_referer('novamira_download_mcpb');
+    check_admin_referer('qmcp_download_mcpb');
 
     if (!class_exists('ZipArchive')) {
         wp_die(esc_html__(
             'Cannot build the bundle: the PHP zip extension is not available on this server. Use the JSON config instead.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
 
-    $raw_password = $_POST['novamira_mcpb_password'] ?? '';
+    $raw_password = $_POST['qmcp_mcpb_password'] ?? '';
     $password = is_string($raw_password) ? (string) preg_replace('/\s+/', replacement: '', subject: $raw_password) : '';
     if ($password === '') {
-        wp_die(esc_html__('Missing application password for the bundle.', domain: 'novamira'));
+        wp_die(esc_html__('Missing application password for the bundle.', domain: 'qmcp'));
     }
 
     $username = wp_get_current_user()->user_login;
-    $rest_url = rest_url('mcp/novamira');
+    $rest_url = rest_url('mcp/qmcp');
 
-    $raw_name = $_POST['novamira_mcpb_name'] ?? '';
+    $raw_name = $_POST['qmcp_mcpb_name'] ?? '';
     $mcp_name = is_string($raw_name)
         ? (string) preg_replace('/[^a-z0-9-]/', replacement: '', subject: strtolower($raw_name))
         : '';
     if ($mcp_name === '' || strlen($mcp_name) > 25) {
-        $mcp_name = novamira_get_mcp_server_name_default();
+        $mcp_name = qmcp_get_mcp_server_name_default();
     }
 
-    $manifest = novamira_build_mcpb_manifest($rest_url, $username, $password, $mcp_name);
+    $manifest = qmcp_build_mcpb_manifest($rest_url, $username, $password, $mcp_name);
     $manifest_json = (string) wp_json_encode(
         $manifest,
         JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE,
@@ -782,17 +782,17 @@ function novamira_handle_download_mcpb(): void
         . "// (npx @automattic/mcp-wordpress-remote), so this file is never executed.\n"
         . "// It exists only to satisfy the manifest's required entry_point field.\n";
 
-    $tmp = wp_tempnam('novamira-mcpb');
+    $tmp = wp_tempnam('qmcp-mcpb');
     $zip = new ZipArchive();
     if ($tmp === '' || $zip->open($tmp, ZipArchive::OVERWRITE) !== true) {
-        wp_die(esc_html__('Could not create the bundle archive.', domain: 'novamira'));
+        wp_die(esc_html__('Could not create the bundle archive.', domain: 'qmcp'));
     }
     $zip->addFromString('manifest.json', $manifest_json);
     $zip->addFromString('server/index.js', $stub);
     $zip->close();
 
     $host = (string) wp_parse_url(home_url(), PHP_URL_HOST);
-    $filename = 'novamira-' . sanitize_file_name($host !== '' ? $host : 'site') . '.mcpb';
+    $filename = 'qmcp-' . sanitize_file_name($host !== '' ? $host : 'site') . '.mcpb';
 
     nocache_headers();
     header('Content-Type: application/octet-stream');
@@ -804,7 +804,7 @@ function novamira_handle_download_mcpb(): void
 }
 
 /** @param array<string, mixed> $npx_server */
-function novamira_build_zed_json(string $mcp_name, array $npx_server, int $opts): string
+function qmcp_build_zed_json(string $mcp_name, array $npx_server, int $opts): string
 {
     return (string) json_encode([
         'context_servers' => [
@@ -816,7 +816,7 @@ function novamira_build_zed_json(string $mcp_name, array $npx_server, int $opts)
     ], $opts);
 }
 
-function novamira_build_opencode_json(
+function qmcp_build_opencode_json(
     string $mcp_name,
     string $rest_url,
     string $username,
@@ -828,7 +828,7 @@ function novamira_build_opencode_json(
         'WP_API_USERNAME' => $username,
         'WP_API_PASSWORD' => $display_password,
     ];
-    if (novamira_likely_self_signed_https()) {
+    if (qmcp_likely_self_signed_https()) {
         $environment['NODE_TLS_REJECT_UNAUTHORIZED'] = '0';
     }
     return (string) json_encode([
@@ -842,7 +842,7 @@ function novamira_build_opencode_json(
     ], $opts);
 }
 
-function novamira_build_codex_toml(
+function qmcp_build_codex_toml(
     string $mcp_name,
     string $rest_url,
     string $username,
@@ -860,13 +860,13 @@ function novamira_build_codex_toml(
         'WP_API_USERNAME = ' . $esc($username),
         'WP_API_PASSWORD = ' . $esc($display_password),
     ];
-    if (novamira_likely_self_signed_https()) {
+    if (qmcp_likely_self_signed_https()) {
         $lines[] = 'NODE_TLS_REJECT_UNAUTHORIZED = "0"';
     }
     return implode("\n", $lines);
 }
 
-function novamira_build_claude_code_cmd(
+function qmcp_build_claude_code_cmd(
     string $mcp_name,
     string $rest_url,
     string $username,
@@ -880,7 +880,7 @@ function novamira_build_claude_code_cmd(
         '--env WP_API_USERNAME=' . $sq($username),
         '--env WP_API_PASSWORD=' . $sq($display_password),
     ];
-    if (novamira_likely_self_signed_https()) {
+    if (qmcp_likely_self_signed_https()) {
         $parts[] = '--env NODE_TLS_REJECT_UNAUTHORIZED=' . $sq('0');
     }
     $parts[] = '-- npx -y @automattic/mcp-wordpress-remote@latest';
@@ -897,25 +897,25 @@ function novamira_build_claude_code_cmd(
  * @param string $mcp_name        MCP server name used as the config key.
  * @return array<string, array{code: string, hint: string, paths: array<string, string>, isShell: bool}>
  */
-function novamira_build_configs(string $rest_url, string $username, string $display_password, string $mcp_name): array
+function qmcp_build_configs(string $rest_url, string $username, string $display_password, string $mcp_name): array
 {
     $opts = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES;
-    $npx_server = novamira_build_npx_server($rest_url, $username, $display_password);
+    $npx_server = qmcp_build_npx_server($rest_url, $username, $display_password);
     $mcp_servers_json = (string) json_encode(['mcpServers' => [$mcp_name => $npx_server]], $opts);
     $vscode_servers_json = (string) json_encode(['servers' => [$mcp_name => $npx_server]], $opts);
 
     /* translators: %s: config file name wrapped in <code> tags */
-    $add_to = __('Add to %s.', domain: 'novamira');
+    $add_to = __('Add to %s.', domain: 'qmcp');
 
     $special = [
         'claude-code' => [
-            'code' => novamira_build_claude_code_cmd($mcp_name, $rest_url, $username, $display_password),
-            'hint' => __('Run in your terminal.', domain: 'novamira'),
+            'code' => qmcp_build_claude_code_cmd($mcp_name, $rest_url, $username, $display_password),
+            'hint' => __('Run in your terminal.', domain: 'qmcp'),
             'paths' => [],
             'isShell' => true,
         ],
         'codex' => [
-            'code' => novamira_build_codex_toml($mcp_name, $rest_url, $username, $display_password),
+            'code' => qmcp_build_codex_toml($mcp_name, $rest_url, $username, $display_password),
             'hint' => sprintf($add_to, '<code>config.toml</code>'),
             'paths' => [
                 'macOS / Linux' => '~/.codex/config.toml',
@@ -924,23 +924,23 @@ function novamira_build_configs(string $rest_url, string $username, string $disp
             'isShell' => false,
         ],
         'zed' => [
-            'code' => novamira_build_zed_json($mcp_name, $npx_server, $opts),
+            'code' => qmcp_build_zed_json($mcp_name, $npx_server, $opts),
             'hint' => sprintf($add_to, '<code>settings.json</code>'),
             'paths' => ['macOS / Linux' => '~/.config/zed/settings.json'],
             'isShell' => false,
         ],
         'opencode' => [
-            'code' => novamira_build_opencode_json($mcp_name, $rest_url, $username, $display_password, $opts),
+            'code' => qmcp_build_opencode_json($mcp_name, $rest_url, $username, $display_password, $opts),
             'hint' => sprintf($add_to, '<code>opencode.json</code>'),
             'paths' => [
-                __('Project', domain: 'novamira') => 'opencode.json',
-                __('Global', domain: 'novamira') => '~/.config/opencode/opencode.json',
+                __('Project', domain: 'qmcp') => 'opencode.json',
+                __('Global', domain: 'qmcp') => '~/.config/opencode/opencode.json',
             ],
             'isShell' => false,
         ],
     ];
 
-    return array_merge(novamira_build_standard_configs($mcp_servers_json, $vscode_servers_json), $special);
+    return array_merge(qmcp_build_standard_configs($mcp_servers_json, $vscode_servers_json), $special);
 }
 
 /**
@@ -948,10 +948,10 @@ function novamira_build_configs(string $rest_url, string $username, string $disp
  *
  * @return array<string, array{code: string, hint: string, paths: array<string, string>, isShell: bool}>
  */
-function novamira_build_standard_configs(string $mcp_servers_json, string $vscode_servers_json): array
+function qmcp_build_standard_configs(string $mcp_servers_json, string $vscode_servers_json): array
 {
     /* translators: %s: config file name wrapped in <code> tags */
-    $add_to = __('Add to %s.', domain: 'novamira');
+    $add_to = __('Add to %s.', domain: 'qmcp');
 
     return [
         'claude-desktop' => [
@@ -967,8 +967,8 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $mcp_servers_json,
             'hint' => sprintf($add_to, '<code>mcp.json</code>'),
             'paths' => [
-                __('Global', domain: 'novamira') => '~/.cursor/mcp.json',
-                __('Project', domain: 'novamira') => '.cursor/mcp.json',
+                __('Global', domain: 'qmcp') => '~/.cursor/mcp.json',
+                __('Project', domain: 'qmcp') => '.cursor/mcp.json',
             ],
             'isShell' => false,
         ],
@@ -976,10 +976,10 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $vscode_servers_json,
             'hint' => sprintf($add_to, '<code>mcp.json</code>'),
             'paths' => [
-                __('Workspace', domain: 'novamira') => '.vscode/mcp.json',
-                __('User', domain: 'novamira') => __(
+                __('Workspace', domain: 'qmcp') => '.vscode/mcp.json',
+                __('User', domain: 'qmcp') => __(
                     'Run: MCP: Open User Configuration (command palette)',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ),
             ],
             'isShell' => false,
@@ -997,9 +997,9 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $mcp_servers_json,
             'hint' => sprintf($add_to, '<code>cline_mcp_settings.json</code>'),
             'paths' => [
-                __('Via UI', domain: 'novamira') => __(
+                __('Via UI', domain: 'qmcp') => __(
                     'Cline sidebar → MCP Servers → Configure MCP Servers',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ),
             ],
             'isShell' => false,
@@ -1008,10 +1008,10 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $mcp_servers_json,
             'hint' => sprintf($add_to, '<code>mcp.json</code>'),
             'paths' => [
-                __('Project', domain: 'novamira') => '.roo/mcp.json',
-                __('Via UI', domain: 'novamira') => __(
+                __('Project', domain: 'qmcp') => '.roo/mcp.json',
+                __('Via UI', domain: 'qmcp') => __(
                     'Roo Code sidebar → MCP Servers → Configure MCP Servers',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ),
             ],
             'isShell' => false,
@@ -1020,10 +1020,10 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $mcp_servers_json,
             'hint' => sprintf($add_to, '<code>mcp.json</code>'),
             'paths' => [
-                __('Project', domain: 'novamira') => '.kilocode/mcp.json',
-                __('Via UI', domain: 'novamira') => __(
+                __('Project', domain: 'qmcp') => '.kilocode/mcp.json',
+                __('Via UI', domain: 'qmcp') => __(
                     'Kilo Code sidebar → MCP Servers → Configure MCP Servers',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ),
             ],
             'isShell' => false,
@@ -1032,7 +1032,7 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $vscode_servers_json,
             'hint' => sprintf($add_to, '<code>mcp.json</code>'),
             'paths' => [
-                __('Project', domain: 'novamira') => '.github/copilot/mcp.json',
+                __('Project', domain: 'qmcp') => '.github/copilot/mcp.json',
             ],
             'isShell' => false,
         ],
@@ -1040,8 +1040,8 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $mcp_servers_json,
             'hint' => sprintf($add_to, '<code>mcp.json</code>'),
             'paths' => [
-                __('Global', domain: 'novamira') => '~/.aws/amazonq/mcp.json',
-                __('Project', domain: 'novamira') => '.amazonq/mcp.json',
+                __('Global', domain: 'qmcp') => '~/.aws/amazonq/mcp.json',
+                __('Project', domain: 'qmcp') => '.amazonq/mcp.json',
             ],
             'isShell' => false,
         ],
@@ -1049,8 +1049,8 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
             'code' => $mcp_servers_json,
             'hint' => sprintf($add_to, '<code>settings.json</code>'),
             'paths' => [
-                __('Global', domain: 'novamira') => '~/.gemini/settings.json',
-                __('Project', domain: 'novamira') => '.gemini/settings.json',
+                __('Global', domain: 'qmcp') => '~/.gemini/settings.json',
+                __('Project', domain: 'qmcp') => '.gemini/settings.json',
             ],
             'isShell' => false,
         ],
@@ -1071,22 +1071,22 @@ function novamira_build_standard_configs(string $mcp_servers_json, string $vscod
  * application password to the AI agent. Links to the manual configuration,
  * which reaches the same result without exposing the password to the AI.
  */
-function novamira_render_prompt_password_notice(): void
+function qmcp_render_prompt_password_notice(): void
 { ?>
-    <div id="novamira-prompt-password-notice" class="notice notice-info inline" style="margin:0 0 12px;">
+    <div id="qmcp-prompt-password-notice" class="notice notice-info inline" style="margin:0 0 12px;">
         <p style="margin:0;">
             <strong><?php esc_html_e(
                 'This prompt shares your application password with your AI agent.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></strong>
             <?php printf(
                 /* translators: %s: link that opens the manual configuration section */
                 esc_html__(
                     'Prefer to keep it private? Use the %s and paste the snippet into the config file yourself.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ),
-                '<button type="button" class="button-link" onclick="novamiraOpenManualConfig()">'
-                . esc_html__('manual configuration', domain: 'novamira')
+                '<button type="button" class="button-link" onclick="qmcpOpenManualConfig()">'
+                . esc_html__('manual configuration', domain: 'qmcp')
                 . '</button>',
             ); ?>
         </p>
@@ -1098,7 +1098,7 @@ function novamira_render_prompt_password_notice(): void
  * tab via JS). Hidden when no real password is available, since the bundle must
  * embed the plaintext password. Warns the user that the file carries it.
  */
-function novamira_render_mcpb_download(string $display_password, string $mcp_name): void
+function qmcp_render_mcpb_download(string $display_password, string $mcp_name): void
 {
     // Without the zip extension the download handler can't build the bundle, so
     // omit the option entirely rather than send the user to an error page.
@@ -1107,16 +1107,16 @@ function novamira_render_mcpb_download(string $display_password, string $mcp_nam
     }
     $confirm_msg = wp_json_encode(__(
         'This bundle contains your password. The .mcpb file embeds your application password in plaintext so it installs without prompts. Anyone who gets the file can control this site — don\'t share it, and delete it after installing.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ));
     $confirm_msg = $confirm_msg !== false ? $confirm_msg : '""';
     ?>
-    <div id="novamira-mcpb-download" style="display:none; margin-top:20px; margin-bottom:4px;">
+    <div id="qmcp-mcpb-download" style="display:none; margin-top:20px; margin-bottom:4px;">
         <form method="post" action="<?php echo esc_url(admin_url('admin-post.php')); ?>" style="margin:0;">
-            <input type="hidden" name="action" value="novamira_download_mcpb">
-            <?php wp_nonce_field('novamira_download_mcpb'); ?>
-            <input type="hidden" name="novamira_mcpb_password" value="<?php echo esc_attr($display_password); ?>">
-            <input type="hidden" name="novamira_mcpb_name" id="novamira-mcpb-name" value="<?php echo
+            <input type="hidden" name="action" value="qmcp_download_mcpb">
+            <?php wp_nonce_field('qmcp_download_mcpb'); ?>
+            <input type="hidden" name="qmcp_mcpb_password" value="<?php echo esc_attr($display_password); ?>">
+            <input type="hidden" name="qmcp_mcpb_name" id="qmcp-mcpb-name" value="<?php echo
                 esc_attr($mcp_name)
             ; ?>">
             <button
@@ -1126,37 +1126,37 @@ function novamira_render_mcpb_download(string $display_password, string $mcp_nam
                 onclick="return confirm(<?php echo esc_attr($confirm_msg); ?>)"
             ><span style="font-size:15px; line-height:1.2;"><?php esc_html_e(
                 'Download .mcpb bundle',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></span><span style="font-size:12px; font-weight:400; opacity:0.88; line-height:1.2;"><?php esc_html_e(
                 'Open it with Claude Desktop to install in 1 click',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></span></button>
         </form>
         <p style="margin:8px 0 4px;">
             <button
                 type="button"
                 class="button-link"
-                onclick="novamiraShowPromptForDesktop(this)"
-            ><?php esc_html_e('Use the prompt for Claude Desktop instead', domain: 'novamira'); ?></button>
+                onclick="qmcpShowPromptForDesktop(this)"
+            ><?php esc_html_e('Use the prompt for Claude Desktop instead', domain: 'qmcp'); ?></button>
         </p>
     </div>
     <?php
 }
 
 /** Render the JSON config block. */
-function novamira_render_json_config_block(): void
+function qmcp_render_json_config_block(): void
 { ?>
-    <div class="novamira-tab-content" style="border-radius:4px;">
-        <div class="novamira-config-block">
-            <pre id="novamira-config-code"></pre>
-            <button type="button" class="button novamira-copy-btn" onclick="novamiraCopyConfig(this)"><?php esc_html_e(
+    <div class="qmcp-tab-content" style="border-radius:4px;">
+        <div class="qmcp-config-block">
+            <pre id="qmcp-config-code"></pre>
+            <button type="button" class="button qmcp-copy-btn" onclick="qmcpCopyConfig(this)"><?php esc_html_e(
                 'Copy',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></button>
         </div>
-        <div id="novamira-config-footer" style="font-size:13px; color:#666; border-top: 1px solid #c3c4c7;">
-            <div id="novamira-config-hint" style="padding: 10px 16px;"></div>
-            <div id="novamira-config-paths" style="padding: 0 16px 10px;"></div>
+        <div id="qmcp-config-footer" style="font-size:13px; color:#666; border-top: 1px solid #c3c4c7;">
+            <div id="qmcp-config-hint" style="padding: 10px 16px;"></div>
+            <div id="qmcp-config-paths" style="padding: 0 16px 10px;"></div>
         </div>
     </div>
     <?php }
@@ -1168,13 +1168,13 @@ function novamira_render_json_config_block(): void
  * @param string $username        Current WordPress username.
  * @param string $display_password Plaintext password or placeholder.
  */
-function novamira_render_config_section(string $rest_url, string $username, string $display_password): void
+function qmcp_render_config_section(string $rest_url, string $username, string $display_password): void
 {
-    $default_name = novamira_get_mcp_server_name_default();
-    $name_placeholder = '__NOVAMIRA_MCP_NAME__';
-    $pw_slot = '__NOVAMIRA_PW_SLOT__';
+    $default_name = qmcp_get_mcp_server_name_default();
+    $name_placeholder = '__QMCP_MCP_NAME__';
+    $pw_slot = '__QMCP_PW_SLOT__';
     $password_is_placeholder = hash_equals('YOUR-APP-PASSWORD', $display_password);
-    $configs = novamira_build_configs($rest_url, $username, $display_password, $name_placeholder);
+    $configs = qmcp_build_configs($rest_url, $username, $display_password, $name_placeholder);
     $configs_json = (string) wp_json_encode($configs);
 
     $clients = [
@@ -1195,14 +1195,14 @@ function novamira_render_config_section(string $rest_url, string $username, stri
         'opencode' => 'OpenCode',
     ];
 
-    $copied_label = esc_js(__('Copied!', domain: 'novamira'));
-    $paste_paragraph_initial = novamira_build_paste_to_agent_paragraph(
+    $copied_label = esc_js(__('Copied!', domain: 'qmcp'));
+    $paste_paragraph_initial = qmcp_build_paste_to_agent_paragraph(
         $rest_url,
         $username,
         $display_password,
         $default_name,
     );
-    $paste_paragraph_template = novamira_build_paste_to_agent_paragraph(
+    $paste_paragraph_template = qmcp_build_paste_to_agent_paragraph(
         $rest_url,
         $username,
         $display_password,
@@ -1210,66 +1210,66 @@ function novamira_render_config_section(string $rest_url, string $username, stri
         $pw_slot,
     );
     ?>
-    <h2 class="novamira-step-heading">
-        <span class="novamira-step-badge">3</span>
-        <?php esc_html_e('Connect Your AI Client', domain: 'novamira'); ?>
+    <h2 class="qmcp-step-heading">
+        <span class="qmcp-step-badge">3</span>
+        <?php esc_html_e('Connect Your AI Client', domain: 'qmcp'); ?>
     </h2>
 
-    <div class="novamira-client-tabs" style="gap:8px; margin-top:16px; margin-bottom:0;">
+    <div class="qmcp-client-tabs" style="gap:8px; margin-top:16px; margin-bottom:0;">
     <?php foreach ($clients as $key => $label): ?>
         <button
             type="button"
-            class="novamira-client-tab novamira-top-client-tab"
-            onclick="novamiraSetClient('<?php echo esc_js($key); ?>', this)"
+            class="qmcp-client-tab qmcp-top-client-tab"
+            onclick="qmcpSetClient('<?php echo esc_js($key); ?>', this)"
         ><?php echo esc_html($label); ?></button>
     <?php endforeach; ?>
     </div>
 
-    <div id="novamira-connect-content" style="display:none; margin-top:16px;">
+    <div id="qmcp-connect-content" style="display:none; margin-top:16px;">
 
-    <?php if (novamira_likely_self_signed_https()): ?>
+    <?php if (qmcp_likely_self_signed_https()): ?>
         <div class="notice notice-warning inline" style="margin:0 0 12px;">
             <p style="margin:0;">
-                <strong><?php esc_html_e('Local HTTPS detected.', domain: 'novamira'); ?></strong>
+                <strong><?php esc_html_e('Local HTTPS detected.', domain: 'qmcp'); ?></strong>
                 <?php esc_html_e(
                     'Your site uses HTTPS with a certificate that is not publicly trusted (normal for local development). The snippets below include a small flag so your AI client can connect anyway.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?>
             </p>
         </div>
     <?php endif; ?>
 
     <?php if (!$password_is_placeholder) {
-        novamira_render_mcpb_download($display_password, $default_name);
+        qmcp_render_mcpb_download($display_password, $default_name);
     } ?>
 
-    <?php novamira_render_prompt_password_notice(); ?>
+    <?php qmcp_render_prompt_password_notice(); ?>
 
-    <div class="novamira-paste-block" id="novamira-paste-block" style="display:none;">
-        <div class="novamira-paste-content" id="novamira-paste-content">
-            <pre id="novamira-paste-text"><?php echo esc_html($paste_paragraph_initial); ?></pre>
+    <div class="qmcp-paste-block" id="qmcp-paste-block" style="display:none;">
+        <div class="qmcp-paste-content" id="qmcp-paste-content">
+            <pre id="qmcp-paste-text"><?php echo esc_html($paste_paragraph_initial); ?></pre>
         </div>
-        <div class="novamira-paste-actions">
+        <div class="qmcp-paste-actions">
             <button
                 type="button"
                 class="button-link"
-                id="novamira-paste-expand"
-                onclick="novamiraToggleExpandPaste(this)"
+                id="qmcp-paste-expand"
+                onclick="qmcpToggleExpandPaste(this)"
                 aria-expanded="false"
-                aria-controls="novamira-paste-content"
-            ><?php esc_html_e('Show full text', domain: 'novamira'); ?></button>
+                aria-controls="qmcp-paste-content"
+            ><?php esc_html_e('Show full text', domain: 'qmcp'); ?></button>
             <button
                 type="button"
                 class="button button-primary"
-                onclick="novamiraCopyPaste(this)"
-            ><?php esc_html_e('Copy prompt', domain: 'novamira'); ?></button>
+                onclick="qmcpCopyPaste(this)"
+            ><?php esc_html_e('Copy prompt', domain: 'qmcp'); ?></button>
             <p
-                id="novamira-paste-copied-warning"
+                id="qmcp-paste-copied-warning"
                 style="display:none; margin:0; color:#d63638; font-size:13px; font-weight:600;"
             >
                 <?php esc_html_e(
                     "Don't share with anyone: it contains an application password that grants access to this WordPress site.",
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?>
             </p>
         </div>
@@ -1279,114 +1279,114 @@ function novamira_render_config_section(string $rest_url, string $username, stri
         <button
             type="button"
             class="button-link"
-            id="novamira-server-name-toggle"
+            id="qmcp-server-name-toggle"
             aria-expanded="false"
-            aria-controls="novamira-server-name-field"
-            onclick="novamiraToggleServerName(this)"
-        ><?php esc_html_e('Change server name (optional)', domain: 'novamira'); ?></button>
+            aria-controls="qmcp-server-name-field"
+            onclick="qmcpToggleServerName(this)"
+        ><?php esc_html_e('Change server name (optional)', domain: 'qmcp'); ?></button>
     </p>
-    <div id="novamira-server-name-field" hidden style="display:none; margin: 6px 0 14px;">
+    <div id="qmcp-server-name-field" hidden style="display:none; margin: 6px 0 14px;">
         <input
             type="text"
-            id="novamira-mcp-name"
+            id="qmcp-mcp-name"
             value="<?php echo esc_attr($default_name); ?>"
             placeholder="<?php echo esc_attr($default_name); ?>"
             maxlength="25"
             style="width:220px;"
-            oninput="novamiraUpdateName(this.value)"
+            oninput="qmcpUpdateName(this.value)"
         >
         <p class="description" style="margin:6px 0 0;">
             <?php esc_html_e(
                 'Editing here updates the connection text and JSON snippets below in real time. Each AI client config keeps its own name once saved on its side.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?>
         </p>
-        <div id="novamira-name-warning" class="notice notice-warning inline" style="display:none; margin:8px 0 0;">
+        <div id="qmcp-name-warning" class="notice notice-warning inline" style="display:none; margin:8px 0 0;">
             <p style="margin:0;">
                 <?php esc_html_e(
                     'Maximum 25 characters reached. Required for client compatibility.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?>
             </p>
         </div>
-        <div id="novamira-name-suggestion" class="notice notice-warning inline" style="display:none; margin:8px 0 0;">
+        <div id="qmcp-name-suggestion" class="notice notice-warning inline" style="display:none; margin:8px 0 0;">
             <p style="margin:0;">
                 <?php esc_html_e(
-                    'Tip: keep "novamira" in the name so you (and your AI agent) can tell this MCP server apart from others.',
-                    domain: 'novamira',
+                    'Tip: keep "qmcp" in the name so you (and your AI agent) can tell this MCP server apart from others.',
+                    domain: 'qmcp',
                 ); ?>
             </p>
         </div>
     </div>
 
-    <div id="novamira-manual-btn-wrap" style="display:none;">
+    <div id="qmcp-manual-btn-wrap" style="display:none;">
         <hr style="border:none; border-top:1px solid #dcdcde; margin:12px 0 8px;">
         <button
             type="button"
             class="button button-secondary"
-            id="novamira-manual-toggle"
+            id="qmcp-manual-toggle"
             aria-expanded="false"
-            aria-controls="novamira-manual-config"
-            onclick="novamiraToggleManualConfig(this)"
-        ><?php esc_html_e('Manual setup for your AI client', domain: 'novamira'); ?></button>
+            aria-controls="qmcp-manual-config"
+            onclick="qmcpToggleManualConfig(this)"
+        ><?php esc_html_e('Manual setup for your AI client', domain: 'qmcp'); ?></button>
     </div>
 
-    <div id="novamira-manual-config" hidden style="display:none; margin-top:14px;">
-        <?php novamira_render_json_config_block(); ?>
+    <div id="qmcp-manual-config" hidden style="display:none; margin-top:14px;">
+        <?php qmcp_render_json_config_block(); ?>
         <p style="margin:10px 0 4px;">
             <button
                 type="button"
                 class="button-link"
-                id="novamira-npxless-toggle"
+                id="qmcp-npxless-toggle"
                 aria-expanded="false"
-                aria-controls="novamira-npxless-config"
-                onclick="novamiraToggleNpxlessConfig(this)"
+                aria-controls="qmcp-npxless-config"
+                onclick="qmcpToggleNpxlessConfig(this)"
             ><?php esc_html_e(
                 'Configs above not working? Try this npx-free alternative.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></button>
         </p>
     </div>
 
-    <div id="novamira-npxless-config" hidden style="display:none;">
+    <div id="qmcp-npxless-config" hidden style="display:none;">
         <p class="description" style="margin:0 0 12px;">
             <?php esc_html_e(
                 'Copy this configuration snippet to connect using direct HTTP (no Node/npx required).',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?>
         </p>
 
-        <div class="novamira-client-tabs">
+        <div class="qmcp-client-tabs">
             <button
                 type="button"
-                class="novamira-client-tab novamira-npxless-client-tab active"
-                onclick="novamiraSetNpxlessClient('claude', this)"
-            ><?php esc_html_e('Claude Code', domain: 'novamira'); ?></button>
+                class="qmcp-client-tab qmcp-npxless-client-tab active"
+                onclick="qmcpSetNpxlessClient('claude', this)"
+            ><?php esc_html_e('Claude Code', domain: 'qmcp'); ?></button>
             <button
                 type="button"
-                class="novamira-client-tab novamira-npxless-client-tab"
-                onclick="novamiraSetNpxlessClient('codex', this)"
-            ><?php esc_html_e('Codex', domain: 'novamira'); ?></button>
+                class="qmcp-client-tab qmcp-npxless-client-tab"
+                onclick="qmcpSetNpxlessClient('codex', this)"
+            ><?php esc_html_e('Codex', domain: 'qmcp'); ?></button>
         </div>
 
-        <div class="novamira-tab-content" style="border-radius:4px;">
-            <div class="novamira-config-block">
-                <pre id="novamira-npxless-code"></pre>
-                <button type="button" class="button novamira-copy-btn" onclick="novamiraCopyNpxlessConfig(this)"><?php esc_html_e(
+        <div class="qmcp-tab-content" style="border-radius:4px;">
+            <div class="qmcp-config-block">
+                <pre id="qmcp-npxless-code"></pre>
+                <button type="button" class="button qmcp-copy-btn" onclick="qmcpCopyNpxlessConfig(this)"><?php esc_html_e(
                     'Copy',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></button>
             </div>
-            <div id="novamira-npxless-footer" style="font-size:13px; color:#666; border-top: 1px solid #c3c4c7;">
-                <div id="novamira-npxless-hint" style="padding: 10px 16px;">
-                    <?php esc_html_e('Add to your project’s .mcp.json file.', domain: 'novamira'); ?>
+            <div id="qmcp-npxless-footer" style="font-size:13px; color:#666; border-top: 1px solid #c3c4c7;">
+                <div id="qmcp-npxless-hint" style="padding: 10px 16px;">
+                    <?php esc_html_e('Add to your project’s .mcp.json file.', domain: 'qmcp'); ?>
                 </div>
-                <div id="novamira-npxless-paths" style="padding: 0 16px 10px;"></div>
+                <div id="qmcp-npxless-paths" style="padding: 0 16px 10px;"></div>
             </div>
         </div>
     </div>
 
-    </div><!-- #novamira-connect-content -->
+    </div><!-- #qmcp-connect-content -->
 
     <script>
     (function () {
@@ -1405,7 +1405,7 @@ function novamira_render_config_section(string $rest_url, string $username, stri
 
         function renderPaste() {
             var text = pasteTemplate.split(namePlaceholder).join(mcpName);
-            var container = document.getElementById('novamira-paste-text');
+            var container = document.getElementById('qmcp-paste-text');
             container.textContent = '';
             var idx = text.indexOf(passwordSentinel);
             if (idx === -1) {
@@ -1415,7 +1415,7 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             container.appendChild(document.createTextNode(text.substring(0, idx)));
             if (passwordIsPlaceholder) {
                 var span = document.createElement('span');
-                span.className = 'novamira-placeholder';
+                span.className = 'qmcp-placeholder';
                 span.textContent = 'YOUR-APP-PASSWORD';
                 container.appendChild(span);
             } else {
@@ -1436,37 +1436,37 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             if (!cfg) { return; }
 
             var code = cfg.code.split(namePlaceholder).join(mcpName);
-            var codeEl = document.getElementById('novamira-config-code');
+            var codeEl = document.getElementById('qmcp-config-code');
             codeEl.textContent = code;
             if (code.indexOf('YOUR-APP-PASSWORD') !== -1) {
                 codeEl.innerHTML = codeEl.innerHTML.replace(
                     /YOUR-APP-PASSWORD/g,
-                    '<span class="novamira-placeholder">YOUR-APP-PASSWORD</span>'
+                    '<span class="qmcp-placeholder">YOUR-APP-PASSWORD</span>'
                 );
             }
-            document.getElementById('novamira-config-hint').innerHTML = cfg.hint;
+            document.getElementById('qmcp-config-hint').innerHTML = cfg.hint;
 
             var isDesktop = client === 'claude-desktop';
-            var mcpbEl = document.getElementById('novamira-mcpb-download');
+            var mcpbEl = document.getElementById('qmcp-mcpb-download');
             if (mcpbEl) { mcpbEl.style.display = isDesktop ? '' : 'none'; }
-            var pasteBlock = document.getElementById('novamira-paste-block');
+            var pasteBlock = document.getElementById('qmcp-paste-block');
             if (pasteBlock) { pasteBlock.style.display = isDesktop ? 'none' : ''; }
-            var pwNotice = document.getElementById('novamira-prompt-password-notice');
+            var pwNotice = document.getElementById('qmcp-prompt-password-notice');
             if (pwNotice) { pwNotice.style.display = isDesktop ? 'none' : ''; }
-            var manualBtnWrap = document.getElementById('novamira-manual-btn-wrap');
+            var manualBtnWrap = document.getElementById('qmcp-manual-btn-wrap');
             if (manualBtnWrap) { manualBtnWrap.style.display = ''; }
-            var npxlessToggle = document.getElementById('novamira-npxless-toggle');
+            var npxlessToggle = document.getElementById('qmcp-npxless-toggle');
             if (npxlessToggle) {
                 var showNpxless = client === 'claude-code' || client === 'codex';
                 npxlessToggle.parentElement.style.display = showNpxless ? '' : 'none';
                 if (!showNpxless) {
-                    var npxlessConfig = document.getElementById('novamira-npxless-config');
+                    var npxlessConfig = document.getElementById('qmcp-npxless-config');
                     if (npxlessConfig) { npxlessConfig.style.display = 'none'; npxlessConfig.hidden = true; }
                     npxlessToggle.setAttribute('aria-expanded', 'false');
                 }
             }
 
-            var pathsEl = document.getElementById('novamira-config-paths');
+            var pathsEl = document.getElementById('qmcp-config-paths');
             var keys = Object.keys(cfg.paths);
             if (keys.length > 0) {
                 var html = '<ul style="margin:4px 0 0; padding-left:20px;">';
@@ -1482,57 +1482,57 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             }
         }
 
-        window.novamiraSetClient = function (key, btn) {
+        window.qmcpSetClient = function (key, btn) {
             client = key;
-            document.querySelectorAll('.novamira-top-client-tab').forEach(function (t) { t.classList.remove('active'); });
+            document.querySelectorAll('.qmcp-top-client-tab').forEach(function (t) { t.classList.remove('active'); });
             btn.classList.add('active');
-            var content = document.getElementById('novamira-connect-content');
+            var content = document.getElementById('qmcp-connect-content');
             if (content) { content.style.display = ''; }
-            var manualToggle = document.getElementById('novamira-manual-toggle');
+            var manualToggle = document.getElementById('qmcp-manual-toggle');
             if (manualToggle && clientLabels[key]) {
                 manualToggle.textContent = <?php echo
-                    wp_json_encode(__('Manual setup for', domain: 'novamira'))
+                    wp_json_encode(__('Manual setup for', domain: 'qmcp'))
                 ; ?> + ' ' + clientLabels[key];
             }
             renderConfig();
         };
 
-        window.novamiraShowPromptForDesktop = function (btn) {
-            var mcpbEl = document.getElementById('novamira-mcpb-download');
+        window.qmcpShowPromptForDesktop = function (btn) {
+            var mcpbEl = document.getElementById('qmcp-mcpb-download');
             if (mcpbEl) { mcpbEl.style.display = 'none'; }
-            var pasteBlock = document.getElementById('novamira-paste-block');
+            var pasteBlock = document.getElementById('qmcp-paste-block');
             if (pasteBlock) { pasteBlock.style.display = ''; }
-            var pwNotice = document.getElementById('novamira-prompt-password-notice');
+            var pwNotice = document.getElementById('qmcp-prompt-password-notice');
             if (pwNotice) { pwNotice.style.display = ''; }
         };
 
-        window.novamiraSetNpxlessClient = function (key, btn) {
+        window.qmcpSetNpxlessClient = function (key, btn) {
             npxlessClient = key;
-            document.querySelectorAll('.novamira-npxless-client-tab').forEach(function (t) { t.classList.remove('active'); });
+            document.querySelectorAll('.qmcp-npxless-client-tab').forEach(function (t) { t.classList.remove('active'); });
             btn.classList.add('active');
             renderNpxlessConfig();
         };
 
         function updateNameWarning(value) {
-            var warning = document.getElementById('novamira-name-warning');
+            var warning = document.getElementById('qmcp-name-warning');
             warning.style.display = value.length >= 25 ? 'block' : 'none';
 
-            var suggestion = document.getElementById('novamira-name-suggestion');
+            var suggestion = document.getElementById('qmcp-name-suggestion');
             var trimmed = value.trim();
-            var missingNovamira = trimmed.length > 0 && trimmed.toLowerCase().indexOf('novamira') === -1;
-            suggestion.style.display = missingNovamira ? 'block' : 'none';
+            var missingQMCP = trimmed.length > 0 && trimmed.toLowerCase().indexOf('qmcp') === -1;
+            suggestion.style.display = missingQMCP ? 'block' : 'none';
         }
 
-        window.novamiraUpdateName = function (value) {
+        window.qmcpUpdateName = function (value) {
             mcpName = value.trim() || defaultName;
-            var nameField = document.getElementById('novamira-mcpb-name');
+            var nameField = document.getElementById('qmcp-mcpb-name');
             if (nameField) { nameField.value = mcpName; }
             updateNameWarning(value);
             render();
         };
 
-        window.novamiraToggleServerName = function (btn) {
-            var field = document.getElementById('novamira-server-name-field');
+        window.qmcpToggleServerName = function (btn) {
+            var field = document.getElementById('qmcp-server-name-field');
             var expanded = btn.getAttribute('aria-expanded') === 'true';
             if (expanded) {
                 field.style.display = 'none';
@@ -1542,13 +1542,13 @@ function novamira_render_config_section(string $rest_url, string $username, stri
                 field.style.display = 'block';
                 field.hidden = false;
                 btn.setAttribute('aria-expanded', 'true');
-                var input = document.getElementById('novamira-mcp-name');
+                var input = document.getElementById('qmcp-mcp-name');
                 if (input) { input.focus(); }
             }
         };
 
-        window.novamiraToggleManualConfig = function (btn) {
-            var panel = document.getElementById('novamira-manual-config');
+        window.qmcpToggleManualConfig = function (btn) {
+            var panel = document.getElementById('qmcp-manual-config');
             var expanded = btn.getAttribute('aria-expanded') === 'true';
             if (expanded) {
                 panel.style.display = 'none';
@@ -1564,39 +1564,39 @@ function novamira_render_config_section(string $rest_url, string $username, stri
 
         // Open the manual-config section (never closes it) and scroll to it.
         // Used by the "manual configuration" link in the password notice.
-        window.novamiraOpenManualConfig = function () {
-            var panel = document.getElementById('novamira-manual-config');
+        window.qmcpOpenManualConfig = function () {
+            var panel = document.getElementById('qmcp-manual-config');
             if (panel === null) {
                 return;
             }
             panel.style.display = '';
             panel.hidden = false;
-            var toggle = document.getElementById('novamira-manual-toggle');
+            var toggle = document.getElementById('qmcp-manual-toggle');
             if (toggle !== null) {
                 toggle.setAttribute('aria-expanded', 'true');
             }
             panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
         };
 
-        window.novamiraToggleExpandPaste = function (btn) {
-            var content = document.getElementById('novamira-paste-content');
+        window.qmcpToggleExpandPaste = function (btn) {
+            var content = document.getElementById('qmcp-paste-content');
             var expanded = btn.getAttribute('aria-expanded') === 'true';
             if (expanded) {
                 content.classList.remove('is-expanded');
                 btn.setAttribute('aria-expanded', 'false');
-                btn.textContent = <?php echo wp_json_encode(__('Show full text', domain: 'novamira')); ?>;
+                btn.textContent = <?php echo wp_json_encode(__('Show full text', domain: 'qmcp')); ?>;
             } else {
                 content.classList.add('is-expanded');
                 btn.setAttribute('aria-expanded', 'true');
-                btn.textContent = <?php echo wp_json_encode(__('Show less', domain: 'novamira')); ?>;
+                btn.textContent = <?php echo wp_json_encode(__('Show less', domain: 'qmcp')); ?>;
             }
         };
 
-        window.novamiraCopyPaste = function (btn) {
-            navigator.clipboard.writeText(document.getElementById('novamira-paste-text').textContent).then(function () {
+        window.qmcpCopyPaste = function (btn) {
+            navigator.clipboard.writeText(document.getElementById('qmcp-paste-text').textContent).then(function () {
                 var orig = btn.textContent;
                 btn.textContent = '<?php echo $copied_label; ?>';
-                var warning = document.getElementById('novamira-paste-copied-warning');
+                var warning = document.getElementById('qmcp-paste-copied-warning');
                 if (warning) { warning.style.display = 'block'; }
                 setTimeout(function () {
                     btn.textContent = orig;
@@ -1605,16 +1605,16 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             });
         };
 
-        window.novamiraCopyConfig = function (btn) {
-            navigator.clipboard.writeText(document.getElementById('novamira-config-code').textContent).then(function () {
+        window.qmcpCopyConfig = function (btn) {
+            navigator.clipboard.writeText(document.getElementById('qmcp-config-code').textContent).then(function () {
                 var orig = btn.textContent;
                 btn.textContent = '<?php echo $copied_label; ?>';
                 setTimeout(function () { btn.textContent = orig; }, 1500);
             });
         };
 
-        window.novamiraToggleNpxlessConfig = function (btn) {
-            var panel = document.getElementById('novamira-npxless-config');
+        window.qmcpToggleNpxlessConfig = function (btn) {
+            var panel = document.getElementById('qmcp-npxless-config');
             var expanded = btn.getAttribute('aria-expanded') === 'true';
             if (expanded) {
                 panel.style.display = 'none';
@@ -1627,8 +1627,8 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             }
         };
 
-        window.novamiraCopyNpxlessConfig = function (btn) {
-            navigator.clipboard.writeText(document.getElementById('novamira-npxless-code').textContent).then(function () {
+        window.qmcpCopyNpxlessConfig = function (btn) {
+            navigator.clipboard.writeText(document.getElementById('qmcp-npxless-code').textContent).then(function () {
                 var orig = btn.textContent;
                 btn.textContent = '<?php echo $copied_label; ?>';
                 setTimeout(function () { btn.textContent = orig; }, 1500);
@@ -1636,7 +1636,7 @@ function novamira_render_config_section(string $rest_url, string $username, stri
         };
 
         function renderNpxlessConfig() {
-            var npxlessCodeEl = document.getElementById('novamira-npxless-code');
+            var npxlessCodeEl = document.getElementById('qmcp-npxless-code');
             if (!npxlessCodeEl) { return; }
 
             var serverName = mcpName;
@@ -1645,7 +1645,7 @@ function novamira_render_config_section(string $rest_url, string $username, stri
 
             var authHeaderValue;
             if (passwordIsPlaceholder) {
-                authHeaderValue = 'Basic <span class="novamira-placeholder">BASE64_ENCODED_CREDENTIALS</span>';
+                authHeaderValue = 'Basic <span class="qmcp-placeholder">BASE64_ENCODED_CREDENTIALS</span>';
             } else {
                 var pwClean = passwordValue.replace(/\s+/g, '');
                 var encoded = window.btoa(username + ':' + pwClean);
@@ -1653,8 +1653,8 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             }
 
             var indent = '  ';
-            var hintEl = document.getElementById('novamira-npxless-hint');
-            var pathsEl = document.getElementById('novamira-npxless-paths');
+            var hintEl = document.getElementById('qmcp-npxless-hint');
+            var pathsEl = document.getElementById('qmcp-npxless-paths');
             var placeholder = 'BASE64_ENCODED_CREDENTIALS';
             var jsonQuote = function (value) {
                 return JSON.stringify(value);
@@ -1669,14 +1669,14 @@ function novamira_render_config_section(string $rest_url, string $username, stri
                     'url = ' + tomlQuote(url) + '\n' +
                     'http_headers = { Authorization = ' + tomlQuote(authHeaderValue.replace(/<[^>]+>/g, '')) + ' }';
                 hintEl.textContent = <?php echo
-                    wp_json_encode(__('Add to your project’s .codex/config.toml file.', domain: 'novamira'))
+                    wp_json_encode(__('Add to your project’s .codex/config.toml file.', domain: 'qmcp'))
                 ; ?>;
                 pathsEl.innerHTML = '<ul style="margin:4px 0 0; padding-left:20px;">' +
                     '<li><strong><?php echo
-                        esc_js(__('Project', domain: 'novamira'))
+                        esc_js(__('Project', domain: 'qmcp'))
                     ; ?></strong>: <code>.codex/config.toml</code></li>' +
                     '<li><strong><?php echo
-                        esc_js(__('Global', domain: 'novamira'))
+                        esc_js(__('Global', domain: 'qmcp'))
                     ; ?></strong>: <code>~/.codex/config.toml</code></li>' +
                     '</ul>';
             } else {
@@ -1692,11 +1692,11 @@ function novamira_render_config_section(string $rest_url, string $username, stri
                     indent + '}\n' +
                     '}';
                 hintEl.textContent = <?php echo
-                    wp_json_encode(__('Add to your project’s .mcp.json file.', domain: 'novamira'))
+                    wp_json_encode(__('Add to your project’s .mcp.json file.', domain: 'qmcp'))
                 ; ?>;
                 pathsEl.innerHTML = '<ul style="margin:4px 0 0; padding-left:20px;">' +
                     '<li><strong><?php echo
-                        esc_js(__('Project', domain: 'novamira'))
+                        esc_js(__('Project', domain: 'qmcp'))
                     ; ?></strong>: <code>.mcp.json</code></li>' +
                     '</ul>';
             }
@@ -1705,7 +1705,7 @@ function novamira_render_config_section(string $rest_url, string $username, stri
             if (passwordIsPlaceholder) {
                 npxlessCodeEl.innerHTML = npxlessCodeEl.innerHTML.replace(
                     placeholder,
-                    '<span class="novamira-placeholder">' + placeholder + '</span>'
+                    '<span class="qmcp-placeholder">' + placeholder + '</span>'
                 );
             }
         }
@@ -1716,23 +1716,23 @@ function novamira_render_config_section(string $rest_url, string $username, stri
     <?php
 }
 
-function novamira_render_mcp_dependency_inline_notice(?WP_Error $dependency_error): void
+function qmcp_render_mcp_dependency_inline_notice(?WP_Error $dependency_error): void
 {
     if ($dependency_error === null) {
         return;
     }
 
     ?>
-    <div class="novamira-mcp-error-panel" role="alert">
-        <h2><?php esc_html_e('Novamira cannot expose MCP', domain: 'novamira'); ?></h2>
+    <div class="qmcp-mcp-error-panel" role="alert">
+        <h2><?php esc_html_e('QMCP cannot expose MCP', domain: 'qmcp'); ?></h2>
         <p><?php echo esc_html($dependency_error->get_error_message()); ?></p>
     </div>
     <?php
 }
 
-function novamira_render_enable_prompt(?WP_Error $dependency_error): void
+function qmcp_render_enable_prompt(?WP_Error $dependency_error): void
 {
-    if (novamira_is_enabled() || $dependency_error !== null) {
+    if (qmcp_is_enabled() || $dependency_error !== null) {
         return;
     }
 
@@ -1740,7 +1740,7 @@ function novamira_render_enable_prompt(?WP_Error $dependency_error): void
     <p style="color:#666; font-size:14px;">
         <?php esc_html_e(
             'Enable AI Abilities above to create application passwords and connect an MCP client.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ); ?>
     </p>
     <?php
@@ -1755,40 +1755,40 @@ function novamira_render_enable_prompt(?WP_Error $dependency_error): void
 // branches map one-to-one onto template regions, so extracting them would not reduce real
 // complexity, only scatter the page layout across helpers.
 // @mago-expect lint:cyclomatic-complexity
-function novamira_render_connect_page(): void
+function qmcp_render_connect_page(): void
 {
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
-    $mcp_dependency_error = novamira_get_mcp_dependency_error();
-    $toggle_saved = novamira_handle_toggle_enabled();
-    $enabled = novamira_is_enabled();
+    $mcp_dependency_error = qmcp_get_mcp_dependency_error();
+    $toggle_saved = qmcp_handle_toggle_enabled();
+    $enabled = qmcp_is_enabled();
     $mcp_ready = $enabled && $mcp_dependency_error === null;
 
-    $password_result = $mcp_ready ? novamira_handle_create_password() : null;
+    $password_result = $mcp_ready ? qmcp_handle_create_password() : null;
     $create_error = is_wp_error($password_result) ? $password_result : null;
     $new_password = is_string($password_result) ? $password_result : null;
 
-    $existing_result = $mcp_ready ? novamira_handle_use_existing_password() : null;
+    $existing_result = $mcp_ready ? qmcp_handle_use_existing_password() : null;
     $existing_error = is_wp_error($existing_result) ? $existing_result : null;
     $existing_password = is_string($existing_result) ? $existing_result : null;
 
-    $result_message = match ($_GET['novamira_result'] ?? null) {
-        'revoked' => __('Application password revoked.', domain: 'novamira'),
+    $result_message = match ($_GET['qmcp_result'] ?? null) {
+        'revoked' => __('Application password revoked.', domain: 'qmcp'),
         default => null,
     };
 
     $current_user = wp_get_current_user();
     $username = $current_user->user_login;
-    $rest_url = rest_url('mcp/novamira');
+    $rest_url = rest_url('mcp/qmcp');
     $display_password = $new_password ?? $existing_password ?? 'YOUR-APP-PASSWORD';
 
-    $copied_label = esc_js(__('Copied!', domain: 'novamira'));
+    $copied_label = esc_js(__('Copied!', domain: 'qmcp'));
 
     ?>
     <style>
-        .novamira-connect-section {
+        .qmcp-connect-section {
             background: #fff;
             border: 1px solid #c3c4c7;
             border-radius: 6px;
@@ -1796,7 +1796,7 @@ function novamira_render_connect_page(): void
             margin: 0 0 20px;
             box-shadow: 0 1px 1px rgba(0, 0, 0, 0.03);
         }
-        .novamira-step-heading {
+        .qmcp-step-heading {
             display: flex;
             align-items: center;
             gap: 12px;
@@ -1805,7 +1805,7 @@ function novamira_render_connect_page(): void
             font-weight: 600;
             color: #1d2327;
         }
-        .novamira-step-badge {
+        .qmcp-step-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -1818,8 +1818,8 @@ function novamira_render_connect_page(): void
             font-weight: 700;
             flex: 0 0 auto;
         }
-        .novamira-config-block { position: relative; }
-        .novamira-config-block pre {
+        .qmcp-config-block { position: relative; }
+        .qmcp-config-block pre {
             background: #1e1e1e;
             color: #d4d4d4;
             padding: 16px;
@@ -1829,7 +1829,7 @@ function novamira_render_connect_page(): void
             line-height: 1.5;
             margin: 0;
         }
-        .novamira-copy-btn {
+        .qmcp-copy-btn {
             position: absolute;
             top: 8px;
             right: 8px;
@@ -1840,7 +1840,7 @@ function novamira_render_connect_page(): void
             border-color: #8c8f94 !important;
             color: #1d2327 !important;
         }
-        .novamira-password-box {
+        .qmcp-password-box {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -1850,14 +1850,14 @@ function novamira_render_connect_page(): void
             padding: 12px 16px;
             margin: 12px 0;
         }
-        .novamira-password-value {
+        .qmcp-password-value {
             font-family: monospace;
             font-size: 18px;
             letter-spacing: 1px;
             font-weight: bold;
         }
-        .novamira-client-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
-        .novamira-client-tab {
+        .qmcp-client-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+        .qmcp-client-tab {
             padding: 5px 14px;
             border: 1px solid #c3c4c7;
             background: #f6f7f7;
@@ -1866,37 +1866,37 @@ function novamira_render_connect_page(): void
             font-size: 13px;
             color: #1d2327;
         }
-        .novamira-client-tab.active {
+        .qmcp-client-tab.active {
             background: var(--wp-admin-theme-color, #2271b1);
             color: #fff;
             border-color: var(--wp-admin-theme-color, #2271b1);
             font-weight: 600;
         }
-        .novamira-top-client-tab {
+        .qmcp-top-client-tab {
             padding: 9px 20px;
             font-size: 14px;
         }
-        .novamira-tab-content { border: 1px solid #c3c4c7; border-radius: 4px; }
-        .novamira-revoke-btn { color: #d63638 !important; border-color: #d63638 !important; }
-        .novamira-placeholder { background: #d63638; color: #fff; padding: 1px 4px; border-radius: 3px; }
-        .novamira-mcp-error-panel {
+        .qmcp-tab-content { border: 1px solid #c3c4c7; border-radius: 4px; }
+        .qmcp-revoke-btn { color: #d63638 !important; border-color: #d63638 !important; }
+        .qmcp-placeholder { background: #d63638; color: #fff; padding: 1px 4px; border-radius: 3px; }
+        .qmcp-mcp-error-panel {
             background: #fff;
             border-left: 4px solid #d63638;
             box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
             margin: 16px 0 24px;
             padding: 12px 16px;
         }
-        .novamira-mcp-error-panel h2 {
+        .qmcp-mcp-error-panel h2 {
             color: #1d2327;
             font-size: 16px;
             line-height: 1.4;
             margin: 0 0 8px;
         }
-        .novamira-mcp-error-panel p {
+        .qmcp-mcp-error-panel p {
             font-size: 14px;
             margin: 0;
         }
-        .novamira-production-warning {
+        .qmcp-production-warning {
             background: #fff8e1;
             border-left: 4px solid #f0c040;
             padding: 12px 16px;
@@ -1907,19 +1907,19 @@ function novamira_render_connect_page(): void
             gap: 16px;
             flex-wrap: wrap;
         }
-        .novamira-production-warning p {
+        .qmcp-production-warning p {
             margin: 0;
             font-size: 14px;
             line-height: 1.5;
             flex: 1 1 auto;
         }
-        .novamira-paste-block {
+        .qmcp-paste-block {
             margin: 12px 0;
             border: 1px solid #c3c4c7;
             border-radius: 4px;
             overflow: hidden;
         }
-        .novamira-paste-header {
+        .qmcp-paste-header {
             background: #1d2327;
             color: #fff;
             padding: 10px 16px;
@@ -1928,11 +1928,11 @@ function novamira_render_connect_page(): void
             letter-spacing: 0.4px;
             text-transform: uppercase;
         }
-        .novamira-paste-content {
+        .qmcp-paste-content {
             position: relative;
             background: #f6f7f7;
         }
-        .novamira-paste-content pre {
+        .qmcp-paste-content pre {
             background: transparent;
             color: #1d2327;
             padding: 16px;
@@ -1945,11 +1945,11 @@ function novamira_render_connect_page(): void
             max-height: 6.5em;
             overflow: hidden;
         }
-        .novamira-paste-content.is-expanded pre {
+        .qmcp-paste-content.is-expanded pre {
             max-height: none;
             overflow: visible;
         }
-        .novamira-paste-content:not(.is-expanded)::after {
+        .qmcp-paste-content:not(.is-expanded)::after {
             content: '';
             position: absolute;
             left: 0;
@@ -1959,7 +1959,7 @@ function novamira_render_connect_page(): void
             background: linear-gradient(to bottom, rgba(246, 247, 247, 0), rgba(246, 247, 247, 1));
             pointer-events: none;
         }
-        .novamira-paste-actions {
+        .qmcp-paste-actions {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
@@ -1968,12 +1968,12 @@ function novamira_render_connect_page(): void
             background: #fff;
             border-top: 1px solid #c3c4c7;
         }
-        .novamira-manage-passwords {
+        .qmcp-manage-passwords {
             margin: 20px 0 0;
             border-top: 1px solid #e0e0e0;
             padding-top: 16px;
         }
-        .novamira-manage-passwords-summary {
+        .qmcp-manage-passwords-summary {
             font-weight: 600;
             cursor: pointer;
             list-style: none;
@@ -1983,40 +1983,40 @@ function novamira_render_connect_page(): void
             gap: 8px;
             padding: 4px 0;
         }
-        .novamira-manage-passwords-summary::-webkit-details-marker { display: none; }
-        .novamira-manage-passwords-summary::before {
+        .qmcp-manage-passwords-summary::-webkit-details-marker { display: none; }
+        .qmcp-manage-passwords-summary::before {
             content: '▸';
             color: #646970;
             transition: transform 0.15s;
         }
-        .novamira-manage-passwords[open] .novamira-manage-passwords-summary::before {
+        .qmcp-manage-passwords[open] .qmcp-manage-passwords-summary::before {
             transform: rotate(90deg);
         }
-        .novamira-manage-passwords-body {
+        .qmcp-manage-passwords-body {
             padding-top: 12px;
         }
     </style>
 
-    <?php novamira_render_admin_header(); ?>
+    <?php qmcp_render_admin_header(); ?>
     <div class="wrap">
-        <h1><?php esc_html_e('Configuration', domain: 'novamira'); ?></h1>
+        <h1><?php esc_html_e('Configuration', domain: 'qmcp'); ?></h1>
 
-        <?php novamira_render_mcp_dependency_inline_notice($mcp_dependency_error); ?>
+        <?php qmcp_render_mcp_dependency_inline_notice($mcp_dependency_error); ?>
 
         <?php if ($toggle_saved === true): ?>
             <div class="notice notice-success is-dismissible"><p><?php
 
-            esc_html_e('Settings saved.', domain: 'novamira');
+            esc_html_e('Settings saved.', domain: 'qmcp');
             ?></p></div>
         <?php endif; ?>
 
-        <?php novamira_render_production_warning(); ?>
+        <?php qmcp_render_production_warning(); ?>
 
-        <div class="novamira-connect-section">
-            <?php novamira_render_enable_toggle(); ?>
+        <div class="qmcp-connect-section">
+            <?php qmcp_render_enable_toggle(); ?>
         </div>
 
-        <?php novamira_render_enable_prompt($mcp_dependency_error); ?>
+        <?php qmcp_render_enable_prompt($mcp_dependency_error); ?>
         <?php if ($mcp_ready): ?>
             <?php if ($create_error !== null): ?>
                 <div class="notice notice-error"><p><?php
@@ -2032,25 +2032,25 @@ function novamira_render_connect_page(): void
                 ?></p></div>
             <?php endif; ?>
 
-            <div class="novamira-connect-section">
-                <?php novamira_render_password_step($new_password, $existing_password, $existing_error); ?>
-                <?php novamira_render_manage_passwords_section(); ?>
+            <div class="qmcp-connect-section">
+                <?php qmcp_render_password_step($new_password, $existing_password, $existing_error); ?>
+                <?php qmcp_render_manage_passwords_section(); ?>
             </div>
 
             <?php if ($new_password !== null || $existing_password !== null): ?>
-                <div class="novamira-connect-section">
-                    <?php novamira_render_config_section($rest_url, $username, $display_password); ?>
+                <div class="qmcp-connect-section">
+                    <?php qmcp_render_config_section($rest_url, $username, $display_password); ?>
                 </div>
             <?php endif; ?>
         <?php endif; ?>
-        <?php if (!$mcp_ready && novamira_get_mcp_passwords() !== []): ?>
-            <?php novamira_render_manage_passwords_section(context: 'disabled'); ?>
+        <?php if (!$mcp_ready && qmcp_get_mcp_passwords() !== []): ?>
+            <?php qmcp_render_manage_passwords_section(context: 'disabled'); ?>
         <?php endif; ?>
 
     </div>
 
     <script>
-    function novamiraCopy(id, btn) {
+    function qmcpCopy(id, btn) {
         var text = document.getElementById(id).textContent;
         navigator.clipboard.writeText(text).then(function() {
             var orig = btn.textContent;
@@ -2058,8 +2058,8 @@ function novamira_render_connect_page(): void
             setTimeout(function() { btn.textContent = orig; }, 1500);
         });
     }
-    function novamiraTogglePasswordName(btn) {
-        var field = document.getElementById('novamira-password-name-field');
+    function qmcpTogglePasswordName(btn) {
+        var field = document.getElementById('qmcp-password-name-field');
         var expanded = btn.getAttribute('aria-expanded') === 'true';
         if (expanded) {
             field.style.display = 'none';
@@ -2069,12 +2069,12 @@ function novamira_render_connect_page(): void
             field.style.display = 'block';
             field.hidden = false;
             btn.setAttribute('aria-expanded', 'true');
-            var input = document.getElementById('novamira-password-name');
+            var input = document.getElementById('qmcp-password-name');
             if (input) { input.focus(); }
         }
     }
-    function novamiraToggleUseExisting(btn) {
-        var field = document.getElementById('novamira-use-existing-field');
+    function qmcpToggleUseExisting(btn) {
+        var field = document.getElementById('qmcp-use-existing-field');
         var expanded = btn.getAttribute('aria-expanded') === 'true';
         if (expanded) {
             field.style.display = 'none';
@@ -2084,7 +2084,7 @@ function novamira_render_connect_page(): void
             field.style.display = 'block';
             field.hidden = false;
             btn.setAttribute('aria-expanded', 'true');
-            var input = document.getElementById('novamira-existing-password');
+            var input = document.getElementById('qmcp-existing-password');
             if (input) { input.focus(); }
         }
     }

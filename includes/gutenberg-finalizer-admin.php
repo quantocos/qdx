@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\GutenbergFinalizer;
+namespace QMCP\GutenbergFinalizer;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -19,19 +19,19 @@ function boot_gutenberg_finalizer_admin(): void
 
 function gutenberg_finalizer_page_slug(): string
 {
-    return 'novamira-gutenberg-finalize';
+    return 'qmcp-gutenberg-finalize';
 }
 
 function register_gutenberg_finalizer_menu(): void
 {
-    if (!defined('NOVAMIRA_VERSION')) {
+    if (!defined('QMCP_VERSION')) {
         return;
     }
 
     add_submenu_page(
-        parent_slug: 'novamira-connect',
-        page_title: __('Block Editor Queue', domain: 'novamira'),
-        menu_title: __('Block Editor Queue', domain: 'novamira'),
+        parent_slug: 'qmcp-connect',
+        page_title: __('Block Editor Queue', domain: 'qmcp'),
+        menu_title: __('Block Editor Queue', domain: 'qmcp'),
         capability: 'edit_posts',
         menu_slug: gutenberg_finalizer_page_slug(),
         callback: __NAMESPACE__ . '\\render_gutenberg_finalizer_page',
@@ -45,10 +45,10 @@ function enqueue_gutenberg_finalizer_assets(string $hook_suffix): void
     }
 
     wp_register_script(
-        handle: 'novamira-gutenberg-finalizer',
+        handle: 'qmcp-gutenberg-finalizer',
         src: false,
         deps: ['wp-api-fetch', 'wp-blocks', 'wp-block-library', 'wp-format-library'],
-        ver: NOVAMIRA_VERSION,
+        ver: QMCP_VERSION,
         args: true,
     );
 
@@ -58,13 +58,13 @@ function enqueue_gutenberg_finalizer_assets(string $hook_suffix): void
     $encoded_config = wp_json_encode($config);
     if (is_string($encoded_config)) {
         wp_add_inline_script(
-            handle: 'novamira-gutenberg-finalizer',
-            data: 'window.novamiraGutenbergFinalizer = ' . $encoded_config . ';',
+            handle: 'qmcp-gutenberg-finalizer',
+            data: 'window.qmcpGutenbergFinalizer = ' . $encoded_config . ';',
             position: 'before',
         );
     }
-    wp_add_inline_script(handle: 'novamira-gutenberg-finalizer', data: gutenberg_finalizer_script());
-    wp_enqueue_script(handle: 'novamira-gutenberg-finalizer');
+    wp_add_inline_script(handle: 'qmcp-gutenberg-finalizer', data: gutenberg_finalizer_script());
+    wp_enqueue_script(handle: 'qmcp-gutenberg-finalizer');
 
     unset($hook_suffix);
 }
@@ -80,13 +80,13 @@ function render_gutenberg_finalizer_page(): void
         return;
     }
 
-    if (function_exists('novamira_render_admin_header')) {
-        novamira_render_admin_header();
+    if (function_exists('qmcp_render_admin_header')) {
+        qmcp_render_admin_header();
     }
 
     ?>
-    <div class="wrap novamira-gb-finalizer" id="novamira-gb-finalizer">
-        <h1 class="wp-heading-inline"><?php esc_html_e('Block Editor Queue', domain: 'novamira'); ?></h1>
+    <div class="wrap qmcp-gb-finalizer" id="qmcp-gb-finalizer">
+        <h1 class="wp-heading-inline"><?php esc_html_e('Block Editor Queue', domain: 'qmcp'); ?></h1>
         <hr class="wp-header-end">
         <?php render_gutenberg_finalizer_styles(); ?>
 
@@ -102,27 +102,27 @@ function render_gutenberg_finalizer_page_content(): void
 
 function render_gutenberg_finalizer_dashboard(): void
 { ?>
-    <div id="novamira-gb-notice" class="notice" hidden><p></p></div>
+    <div id="qmcp-gb-notice" class="notice" hidden><p></p></div>
 
     <section class="summary-panel" aria-live="polite">
         <p><?php esc_html_e(
-            'This background utility page is used by Novamira to safely validate and serialize Gutenberg blocks. During Gutenberg editing sessions, this page serves as a technical bridge, utilizing the native WordPress editor engine to serialize block structures securely.',
-            domain: 'novamira',
+            'This background utility page is used by QMCP to safely validate and serialize Gutenberg blocks. During Gutenberg editing sessions, this page serves as a technical bridge, utilizing the native WordPress editor engine to serialize block structures securely.',
+            domain: 'qmcp',
         ); ?></p>
         <p><strong><?php esc_html_e(
             'Please keep this tab open in the background while an active session is running. You can safely ignore this page, but closing it before the session completes will pause the updates.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ); ?></strong></p>
-        <p id="novamira-gb-progress" class="progress-line"><?php esc_html_e(
+        <p id="qmcp-gb-progress" class="progress-line"><?php esc_html_e(
             'Checking for queued Gutenberg changes...',
-            domain: 'novamira',
+            domain: 'qmcp',
         ); ?></p>
     </section>
-    <div class="novamira-gb-editor-frame-wrap" aria-hidden="true">
+    <div class="qmcp-gb-editor-frame-wrap" aria-hidden="true">
         <iframe
-            id="novamira-gb-editor-frame"
-            class="novamira-gb-editor-frame"
-            title="<?php esc_attr_e('Novamira hidden block editor', domain: 'novamira'); ?>"
+            id="qmcp-gb-editor-frame"
+            class="qmcp-gb-editor-frame"
+            title="<?php esc_attr_e('QMCP hidden block editor', domain: 'qmcp'); ?>"
             tabindex="-1"
             src="about:blank"
         ></iframe>
@@ -132,7 +132,7 @@ function render_gutenberg_finalizer_dashboard(): void
 function render_gutenberg_finalizer_styles(): void
 { ?>
     <style>
-        .novamira-gb-finalizer .summary-panel {
+        .qmcp-gb-finalizer .summary-panel {
             background: linear-gradient(135deg, #ffffff 0%, #f9f9fb 100%);
             border: 1px solid #e2e8f0;
             border-radius: 12px;
@@ -142,16 +142,16 @@ function render_gutenberg_finalizer_styles(): void
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
         }
-        .novamira-gb-finalizer .summary-panel p {
+        .qmcp-gb-finalizer .summary-panel p {
             font-size: 14px;
             line-height: 1.6;
             color: #4a5568;
             margin: 0 0 12px 0;
         }
-        .novamira-gb-finalizer .summary-panel p strong {
+        .qmcp-gb-finalizer .summary-panel p strong {
             color: #2d3748;
         }
-        .novamira-gb-finalizer .progress-line {
+        .qmcp-gb-finalizer .progress-line {
             display: flex;
             align-items: center;
             gap: 10px;
@@ -161,7 +161,7 @@ function render_gutenberg_finalizer_styles(): void
             font-weight: 600;
             color: #4f46e5;
         }
-        .novamira-gb-finalizer .progress-line::before {
+        .qmcp-gb-finalizer .progress-line::before {
             content: "";
             display: inline-block;
             width: 8px;
@@ -176,7 +176,7 @@ function render_gutenberg_finalizer_styles(): void
                 box-shadow: 0 0 0 8px rgba(79, 70, 229, 0);
             }
         }
-        .novamira-gb-finalizer .novamira-gb-editor-frame-wrap {
+        .qmcp-gb-finalizer .qmcp-gb-editor-frame-wrap {
             position: absolute;
             top: 0;
             left: -10000px;
@@ -186,7 +186,7 @@ function render_gutenberg_finalizer_styles(): void
             opacity: 0;
             pointer-events: none;
         }
-        .novamira-gb-finalizer .novamira-gb-editor-frame {
+        .qmcp-gb-finalizer .qmcp-gb-editor-frame {
             display: block;
             width: 1280px;
             height: 900px;
@@ -199,8 +199,8 @@ function gutenberg_finalizer_script(): string
 {
     return <<<'JS'
         ( function () {
-            const config = window.novamiraGutenbergFinalizer || {};
-            const root = document.getElementById( 'novamira-gb-finalizer' );
+            const config = window.qmcpGutenbergFinalizer || {};
+            const root = document.getElementById( 'qmcp-gb-finalizer' );
             if ( ! root || ! window.wp || ! wp.apiFetch ) {
                 return;
             }
@@ -208,9 +208,9 @@ function gutenberg_finalizer_script(): string
             const apiFetch = wp.apiFetch;
             apiFetch.use( apiFetch.createNonceMiddleware( config.nonce ) );
 
-            const progress = document.getElementById( 'novamira-gb-progress' );
-            const notice = document.getElementById( 'novamira-gb-notice' );
-            const editorFrame = document.getElementById( 'novamira-gb-editor-frame' );
+            const progress = document.getElementById( 'qmcp-gb-progress' );
+            const notice = document.getElementById( 'qmcp-gb-notice' );
+            const editorFrame = document.getElementById( 'qmcp-gb-editor-frame' );
             const editorLoadTimeoutMs = Number( config.editorLoadTimeoutMs || 30000 );
             const blockRegistrationTimeoutMs = Number( config.blockRegistrationTimeoutMs || 30000 );
             let leaseOwner = '';
@@ -219,7 +219,7 @@ function gutenberg_finalizer_script(): string
             let editorFrameUrl = '';
             let editorFrameLoadPromise = Promise.resolve();
 
-            const path = ( suffix ) => `/novamira/v1${ suffix }`;
+            const path = ( suffix ) => `/qmcp/v1${ suffix }`;
 
             const setNotice = ( type, message ) => {
                 if ( ! notice ) {

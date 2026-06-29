@@ -1,12 +1,12 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
 /**
- * Shared helper functions for Novamira.
+ * Shared helper functions for QMCP.
  */
 
 if (!defined('ABSPATH')) {
@@ -20,7 +20,7 @@ if (!defined('ABSPATH')) {
  * @param bool   $must_exist Whether the path must already exist.
  * @return string|WP_Error   The resolved absolute path, or WP_Error on failure.
  */
-function novamira_resolve_path($path, $must_exist = false)
+function qmcp_resolve_path($path, $must_exist = false)
 {
     // Prepend ABSPATH to relative paths.
     if (!str_starts_with($path, '/') && !str_starts_with($path, '\\')) {
@@ -34,16 +34,16 @@ function novamira_resolve_path($path, $must_exist = false)
      * @param string $base_dir The base directory. Defaults to ABSPATH.
      */
     /** @var string|false $base_dir */
-    $base_dir = apply_filters('novamira_filesystem_base_dir', ABSPATH);
+    $base_dir = apply_filters('qmcp_filesystem_base_dir', ABSPATH);
 
     // Resolve path that may not exist yet via parent directory.
-    $resolved = novamira_resolve_candidate_path($path);
+    $resolved = qmcp_resolve_candidate_path($path);
 
     // For paths that must exist, override with realpath.
     if ($must_exist) {
         $resolved = realpath($path);
         if ($resolved === false) {
-            return new WP_Error('path_not_found', sprintf(__('Path does not exist: %s', domain: 'novamira'), $path));
+            return new WP_Error('path_not_found', sprintf(__('Path does not exist: %s', domain: 'qmcp'), $path));
         }
     }
 
@@ -54,9 +54,9 @@ function novamira_resolve_path($path, $must_exist = false)
             $real_base = rtrim($base_dir, characters: '/\\');
         }
 
-        if (!novamira_path_is_within_directory($resolved, $real_base)) {
+        if (!qmcp_path_is_within_directory($resolved, $real_base)) {
             return new WP_Error('path_outside_base', sprintf(
-                __('Path "%s" is outside the allowed base directory "%s".', domain: 'novamira'),
+                __('Path "%s" is outside the allowed base directory "%s".', domain: 'qmcp'),
                 $resolved,
                 $real_base,
             ));
@@ -69,20 +69,20 @@ function novamira_resolve_path($path, $must_exist = false)
 /**
  * Resolve an absolute candidate path while preserving a non-existing final path.
  */
-function novamira_resolve_candidate_path(string $path): string
+function qmcp_resolve_candidate_path(string $path): string
 {
     $resolved_parent = realpath(dirname($path));
     if ($resolved_parent !== false) {
-        return novamira_normalize_absolute_path($resolved_parent . DIRECTORY_SEPARATOR . basename($path));
+        return qmcp_normalize_absolute_path($resolved_parent . DIRECTORY_SEPARATOR . basename($path));
     }
 
-    return novamira_normalize_missing_path($path);
+    return qmcp_normalize_missing_path($path);
 }
 
 /**
  * Normalize a path with missing parents from the nearest existing ancestor.
  */
-function novamira_normalize_missing_path(string $path): string
+function qmcp_normalize_missing_path(string $path): string
 {
     /** @var list<string> $tail */
     $tail = [basename($path)];
@@ -111,13 +111,13 @@ function novamira_normalize_missing_path(string $path): string
         }
     }
 
-    return novamira_normalize_absolute_path(implode(DIRECTORY_SEPARATOR, array_reverse($tail)));
+    return qmcp_normalize_absolute_path(implode(DIRECTORY_SEPARATOR, array_reverse($tail)));
 }
 
 /**
  * Collapse "." and ".." path segments without requiring the path to exist.
  */
-function novamira_normalize_absolute_path(string $path): string
+function qmcp_normalize_absolute_path(string $path): string
 {
     $path = str_replace(search: '\\', replace: DIRECTORY_SEPARATOR, subject: $path);
     $is_absolute = str_starts_with($path, DIRECTORY_SEPARATOR);
@@ -148,23 +148,23 @@ function novamira_normalize_absolute_path(string $path): string
 /**
  * Get the sandbox directory path for AI-written PHP plugins.
  *
- * The sandbox is an operational boundary for generated PHP: it gives Novamira
+ * The sandbox is an operational boundary for generated PHP: it gives QMCP
  * one place to load AI-written PHP files from, disable them, and recover from
  * crashes. It is not a security isolation boundary for all filesystem writes.
- * Authenticated Novamira administrators may intentionally read, write, edit,
+ * Authenticated QMCP administrators may intentionally read, write, edit,
  * upload, and delete non-PHP files elsewhere under the configured filesystem
  * base directory.
  *
  * @param bool $ensure_exists Whether to create the directory if it doesn't exist.
  * @return string Absolute path to the sandbox directory (with trailing slash).
  */
-function novamira_get_sandbox_dir($ensure_exists = false)
+function qmcp_get_sandbox_dir($ensure_exists = false)
 {
-    if ($ensure_exists && !is_dir(NOVAMIRA_SANDBOX_DIR)) {
-        wp_mkdir_p(NOVAMIRA_SANDBOX_DIR);
+    if ($ensure_exists && !is_dir(QMCP_SANDBOX_DIR)) {
+        wp_mkdir_p(QMCP_SANDBOX_DIR);
     }
 
-    return NOVAMIRA_SANDBOX_DIR;
+    return QMCP_SANDBOX_DIR;
 }
 
 /**
@@ -173,12 +173,12 @@ function novamira_get_sandbox_dir($ensure_exists = false)
  * @param string $resolved The resolved absolute path to check.
  * @return true|WP_Error True if inside the sandbox, WP_Error otherwise.
  */
-function novamira_validate_sandbox_path($resolved)
+function qmcp_validate_sandbox_path($resolved)
 {
-    $sandbox_dir = novamira_get_sandbox_dir();
+    $sandbox_dir = qmcp_get_sandbox_dir();
     $real_sandbox = realpath($sandbox_dir);
     if ($real_sandbox === false) {
-        return new WP_Error('sandbox_not_found', __('The sandbox directory does not exist.', domain: 'novamira'));
+        return new WP_Error('sandbox_not_found', __('The sandbox directory does not exist.', domain: 'qmcp'));
     }
 
     $real_resolved = realpath($resolved);
@@ -186,10 +186,10 @@ function novamira_validate_sandbox_path($resolved)
         $real_resolved = $resolved;
     }
 
-    if (!novamira_path_is_child_of_directory($real_resolved, $real_sandbox)) {
+    if (!qmcp_path_is_child_of_directory($real_resolved, $real_sandbox)) {
         return new WP_Error('outside_sandbox', sprintf(
             /* translators: %s: sandbox directory path */
-            __('Only files inside the sandbox (%s) can be modified.', domain: 'novamira'),
+            __('Only files inside the sandbox (%s) can be modified.', domain: 'qmcp'),
             $sandbox_dir,
         ));
     }
@@ -200,16 +200,16 @@ function novamira_validate_sandbox_path($resolved)
 /**
  * Check that a resolved PHP-execution path is inside the sandbox directory.
  *
- * This is deliberately scoped to files that Novamira may execute as PHP or
+ * This is deliberately scoped to files that QMCP may execute as PHP or
  * files that can alter PHP execution. Non-PHP filesystem access outside the
  * sandbox is expected behavior, not a sandbox bypass.
  *
  * @param string $resolved Absolute resolved path to the PHP file.
  * @return bool|WP_Error True if valid, WP_Error if outside sandbox.
  */
-function novamira_check_php_sandbox(string $resolved): bool|WP_Error
+function qmcp_check_php_sandbox(string $resolved): bool|WP_Error
 {
-    $sandbox_dir = novamira_get_sandbox_dir(ensure_exists: false);
+    $sandbox_dir = qmcp_get_sandbox_dir(ensure_exists: false);
     $real_sandbox = realpath($sandbox_dir);
     $parent_dir = realpath(dirname($resolved));
 
@@ -221,9 +221,9 @@ function novamira_check_php_sandbox(string $resolved): bool|WP_Error
         $parent_dir = dirname($resolved);
     }
 
-    if (!novamira_path_is_within_directory($parent_dir, $real_sandbox)) {
+    if (!qmcp_path_is_within_directory($parent_dir, $real_sandbox)) {
         return new WP_Error('php_sandbox_required', sprintf(
-            'PHP files and PHP execution control files can only be written to the sandbox directory: %s. Use a path like "wp-content/novamira-sandbox/my-feature.php".',
+            'PHP files and PHP execution control files can only be written to the sandbox directory: %s. Use a path like "wp-content/qmcp-sandbox/my-feature.php".',
             $sandbox_dir,
         ));
     }
@@ -237,7 +237,7 @@ function novamira_check_php_sandbox(string $resolved): bool|WP_Error
  * Do not broaden this to every writable file path unless the product model
  * changes. The sandbox is not intended to isolate all filesystem operations.
  */
-function novamira_path_requires_php_sandbox(string $resolved): bool
+function qmcp_path_requires_php_sandbox(string $resolved): bool
 {
     $filename = strtolower(basename($resolved));
     $extension = strtolower(pathinfo($resolved, PATHINFO_EXTENSION));
@@ -264,19 +264,19 @@ function novamira_path_requires_php_sandbox(string $resolved): bool
  *
  * Returning true for ordinary non-PHP files is intentional.
  */
-function novamira_check_php_execution_sandbox(string $resolved): bool|WP_Error
+function qmcp_check_php_execution_sandbox(string $resolved): bool|WP_Error
 {
-    if (!novamira_path_requires_php_sandbox($resolved)) {
+    if (!qmcp_path_requires_php_sandbox($resolved)) {
         return true;
     }
 
-    return novamira_check_php_sandbox($resolved);
+    return qmcp_check_php_sandbox($resolved);
 }
 
 /**
  * Reject writes through a final path symlink.
  */
-function novamira_reject_final_path_symlink(string $resolved): bool|WP_Error
+function qmcp_reject_final_path_symlink(string $resolved): bool|WP_Error
 {
     if (!is_link($resolved)) {
         return true;
@@ -288,33 +288,33 @@ function novamira_reject_final_path_symlink(string $resolved): bool|WP_Error
 /**
  * Check whether a path is equal to or contained by a directory boundary.
  */
-function novamira_path_is_within_directory(string $path, string $directory): bool
+function qmcp_path_is_within_directory(string $path, string $directory): bool
 {
-    $normalized_path = novamira_normalize_boundary_path($path);
-    $normalized_directory = novamira_normalize_boundary_path($directory);
+    $normalized_path = qmcp_normalize_boundary_path($path);
+    $normalized_directory = qmcp_normalize_boundary_path($directory);
 
     if ($normalized_path === $normalized_directory) {
         return true;
     }
 
-    return novamira_path_is_child_of_normalized_directory($normalized_path, $normalized_directory);
+    return qmcp_path_is_child_of_normalized_directory($normalized_path, $normalized_directory);
 }
 
 /**
  * Check whether a path is contained by a directory boundary, excluding the directory itself.
  */
-function novamira_path_is_child_of_directory(string $path, string $directory): bool
+function qmcp_path_is_child_of_directory(string $path, string $directory): bool
 {
-    return novamira_path_is_child_of_normalized_directory(
-        novamira_normalize_boundary_path($path),
-        novamira_normalize_boundary_path($directory),
+    return qmcp_path_is_child_of_normalized_directory(
+        qmcp_normalize_boundary_path($path),
+        qmcp_normalize_boundary_path($directory),
     );
 }
 
 /**
  * Normalize path separators for directory-boundary comparisons.
  */
-function novamira_normalize_boundary_path(string $path): string
+function qmcp_normalize_boundary_path(string $path): string
 {
     $normalized = rtrim(string: str_replace(search: '\\', replace: '/', subject: $path), characters: '/');
 
@@ -324,7 +324,7 @@ function novamira_normalize_boundary_path(string $path): string
 /**
  * Check whether a normalized path is contained by a normalized directory.
  */
-function novamira_path_is_child_of_normalized_directory(string $normalized_path, string $normalized_directory): bool
+function qmcp_path_is_child_of_normalized_directory(string $normalized_path, string $normalized_directory): bool
 {
     if ($normalized_directory === '/') {
         return str_starts_with($normalized_path, '/');
@@ -339,7 +339,7 @@ function novamira_path_is_child_of_normalized_directory(string $normalized_path,
  * @param string $parent_dir Absolute path to the parent directory.
  * @return array|WP_Error List of directories created, or WP_Error on failure.
  */
-function novamira_ensure_parent_dir(string $parent_dir): array|WP_Error
+function qmcp_ensure_parent_dir(string $parent_dir): array|WP_Error
 {
     if (is_dir($parent_dir)) {
         return [];
@@ -367,7 +367,7 @@ function novamira_ensure_parent_dir(string $parent_dir): array|WP_Error
  * @param string $path File path to check.
  * @return bool
  */
-function novamira_is_disabled_file($path)
+function qmcp_is_disabled_file($path)
 {
     return str_ends_with($path, '.disabled');
 }
@@ -377,17 +377,17 @@ function novamira_is_disabled_file($path)
  *
  * @return bool
  */
-function novamira_is_enabled()
+function qmcp_is_enabled()
 {
     /** @var mixed $value */
-    $value = get_option('novamira_ai_abilities_enabled', default_value: false);
+    $value = get_option('qmcp_ai_abilities_enabled', default_value: false);
     if ($value !== '1' && $value !== true) {
         return false;
     }
 
     // Abilities are locked to the domain they were enabled on.
     /** @var string $locked_domain */
-    $locked_domain = get_option('novamira_ai_abilities_domain', default_value: '');
+    $locked_domain = get_option('qmcp_ai_abilities_domain', default_value: '');
     $current_domain = (string) wp_parse_url(home_url(), PHP_URL_HOST);
 
     return $locked_domain === $current_domain;
@@ -402,9 +402,9 @@ function novamira_is_enabled()
  *
  * @return bool
  */
-function novamira_looks_like_production(): bool
+function qmcp_looks_like_production(): bool
 {
-    $host = novamira_normalized_home_host();
+    $host = qmcp_normalized_home_host();
     if ($host === '') {
         return true;
     }
@@ -414,15 +414,15 @@ function novamira_looks_like_production(): bool
     }
 
     return (
-        !novamira_host_has_non_production_tld($host)
-        && !novamira_host_has_non_production_subdomain_segment($host)
-        && !novamira_host_has_non_production_keyword($host)
-        && !novamira_host_has_non_production_suffix($host)
-        && !novamira_wp_environment_is_non_production()
+        !qmcp_host_has_non_production_tld($host)
+        && !qmcp_host_has_non_production_subdomain_segment($host)
+        && !qmcp_host_has_non_production_keyword($host)
+        && !qmcp_host_has_non_production_suffix($host)
+        && !qmcp_wp_environment_is_non_production()
     );
 }
 
-function novamira_normalized_home_host(): string
+function qmcp_normalized_home_host(): string
 {
     $host = strtolower((string) wp_parse_url(home_url(), PHP_URL_HOST));
 
@@ -435,13 +435,13 @@ function novamira_normalized_home_host(): string
     return substr($host, offset: 0, length: $colon_pos);
 }
 
-function novamira_host_has_non_production_tld(string $host): bool
+function qmcp_host_has_non_production_tld(string $host): bool
 {
     $segments = explode('.', $host);
     $tld = end($segments);
 
     /** @var array<int, string> $non_prod_tlds */
-    $non_prod_tlds = apply_filters('novamira_non_production_tlds', [
+    $non_prod_tlds = apply_filters('qmcp_non_production_tlds', [
         'dev',
         'local',
         'staging',
@@ -454,10 +454,10 @@ function novamira_host_has_non_production_tld(string $host): bool
     return in_array($tld, $non_prod_tlds, strict: true);
 }
 
-function novamira_host_has_non_production_subdomain_segment(string $host): bool
+function qmcp_host_has_non_production_subdomain_segment(string $host): bool
 {
     /** @var array<int, string> $non_prod_subdomain_segments */
-    $non_prod_subdomain_segments = apply_filters('novamira_non_production_subdomain_segments', [
+    $non_prod_subdomain_segments = apply_filters('qmcp_non_production_subdomain_segments', [
         'dev',
         'local',
         'test',
@@ -488,10 +488,10 @@ function novamira_host_has_non_production_subdomain_segment(string $host): bool
     return false;
 }
 
-function novamira_host_has_non_production_keyword(string $host): bool
+function qmcp_host_has_non_production_keyword(string $host): bool
 {
     /** @var array<int, string> $non_prod_keyword_regex_words */
-    $non_prod_keyword_regex_words = apply_filters('novamira_non_production_keyword_words', [
+    $non_prod_keyword_regex_words = apply_filters('qmcp_non_production_keyword_words', [
         'test',
         'dev',
         'staging',
@@ -517,10 +517,10 @@ function novamira_host_has_non_production_keyword(string $host): bool
     return $alternation !== '' && preg_match('/\b(?:' . $alternation . ')[0-9]*\b/i', $host) === 1;
 }
 
-function novamira_host_has_non_production_suffix(string $host): bool
+function qmcp_host_has_non_production_suffix(string $host): bool
 {
     /** @var array<int, string> $non_prod_host_suffixes */
-    $non_prod_host_suffixes = apply_filters('novamira_production_host_patterns', [
+    $non_prod_host_suffixes = apply_filters('qmcp_production_host_patterns', [
         'wpengine.com',
         'wpenginepowered.com',
         'sg-host.com',
@@ -560,7 +560,7 @@ function novamira_host_has_non_production_suffix(string $host): bool
     return false;
 }
 
-function novamira_wp_environment_is_non_production(): bool
+function qmcp_wp_environment_is_non_production(): bool
 {
     if (!function_exists('wp_get_environment_type')) {
         return false;
@@ -575,7 +575,7 @@ function novamira_wp_environment_is_non_production(): bool
  * WordPress core blocks Application Passwords on HTTP unless `WP_ENVIRONMENT_TYPE` is set to
  * 'local'. Detecting this lets us surface the exact wp-config snippet the user needs.
  */
-function novamira_likely_local_http(): bool
+function qmcp_likely_local_http(): bool
 {
     $home = home_url();
     if (!str_starts_with(strtolower($home), 'http://')) {
@@ -588,7 +588,7 @@ function novamira_likely_local_http(): bool
     }
 
     /** @var array<int, string> $local_substrings */
-    $local_substrings = apply_filters('novamira_self_signed_host_patterns', [
+    $local_substrings = apply_filters('qmcp_self_signed_host_patterns', [
         '.local',
         '.test',
         'localhost',
@@ -613,7 +613,7 @@ function novamira_likely_local_http(): bool
  * certs by default, so the MCP client cannot connect unless `NODE_TLS_REJECT_UNAUTHORIZED=0` is
  * passed in the env. Detecting this lets us inject that env var and warn the user about the trade.
  */
-function novamira_likely_self_signed_https(): bool
+function qmcp_likely_self_signed_https(): bool
 {
     $home = home_url();
     if (!str_starts_with(strtolower($home), 'https://')) {
@@ -626,7 +626,7 @@ function novamira_likely_self_signed_https(): bool
     }
 
     /** @var array<int, string> $self_signed_substrings */
-    $self_signed_substrings = apply_filters('novamira_self_signed_host_patterns', [
+    $self_signed_substrings = apply_filters('qmcp_self_signed_host_patterns', [
         '.local',
         '.test',
         'localhost',
@@ -646,17 +646,17 @@ function novamira_likely_self_signed_https(): bool
 /**
  * Has the current user dismissed the production warning?
  */
-function novamira_production_warning_dismissed(): bool
+function qmcp_production_warning_dismissed(): bool
 {
     /** @var mixed $value */
-    $value = get_user_meta(get_current_user_id(), key: 'novamira_production_warning_dismissed', single: true);
+    $value = get_user_meta(get_current_user_id(), key: 'qmcp_production_warning_dismissed', single: true);
     return $value === '1' || $value === 1 || $value === true;
 }
 
 /**
- * Runtime permission check for privileged Novamira administration.
+ * Runtime permission check for privileged QMCP administration.
  */
-function novamira_current_user_can_manage(): bool
+function qmcp_current_user_can_manage(): bool
 {
     return is_multisite() ? is_super_admin() : current_user_can('manage_options');
 }
@@ -664,7 +664,7 @@ function novamira_current_user_can_manage(): bool
 /**
  * Runtime permission check for a specific user.
  */
-function novamira_user_can_manage(int|WP_User $user): bool
+function qmcp_user_can_manage(int|WP_User $user): bool
 {
     $user_id = $user instanceof WP_User ? $user->ID : $user;
     if ($user_id <= 0) {
@@ -679,7 +679,7 @@ function novamira_user_can_manage(int|WP_User $user): bool
 /**
  * Capability string for WordPress APIs that cannot accept a boolean callback.
  */
-function novamira_manage_capability(): string
+function qmcp_manage_capability(): string
 {
     return is_multisite() ? 'manage_network_options' : 'manage_options';
 }
@@ -689,10 +689,10 @@ function novamira_manage_capability(): string
  *
  * @return array<string, array{disabled: bool}>
  */
-function novamira_get_ability_rules(): array
+function qmcp_get_ability_rules(): array
 {
     /** @var mixed $stored */
-    $stored = get_option('novamira_ability_rules', default_value: []);
+    $stored = get_option('qmcp_ability_rules', default_value: []);
     if (!is_array($stored)) {
         return [];
     }
@@ -700,7 +700,7 @@ function novamira_get_ability_rules(): array
     $rules = [];
     /** @var mixed $rule */
     foreach ($stored as $ability_name => $rule) {
-        if (!is_string($ability_name) || !is_array($rule) || !novamira_is_valid_ability_name($ability_name)) {
+        if (!is_string($ability_name) || !is_array($rule) || !qmcp_is_valid_ability_name($ability_name)) {
             continue;
         }
         $rules[$ability_name] = [
@@ -716,11 +716,11 @@ function novamira_get_ability_rules(): array
  *
  * @param array<string, array{disabled?: bool}> $rules
  */
-function novamira_update_ability_rules(array $rules): void
+function qmcp_update_ability_rules(array $rules): void
 {
     $clean = [];
     foreach ($rules as $ability_name => $rule) {
-        if (!novamira_is_valid_ability_name($ability_name)) {
+        if (!qmcp_is_valid_ability_name($ability_name)) {
             continue;
         }
         if (!($rule['disabled'] ?? false)) {
@@ -729,15 +729,15 @@ function novamira_update_ability_rules(array $rules): void
         $clean[$ability_name] = ['disabled' => true];
     }
 
-    update_option('novamira_ability_rules', $clean, autoload: false);
+    update_option('qmcp_ability_rules', $clean, autoload: false);
 }
 
-function novamira_is_valid_ability_name(string $ability_name): bool
+function qmcp_is_valid_ability_name(string $ability_name): bool
 {
     return preg_match('/^[a-z0-9-]+\/[a-z0-9-\/]+$/', $ability_name) === 1;
 }
 
-function novamira_ability_is_hub_protected(string $ability_name): bool
+function qmcp_ability_is_hub_protected(string $ability_name): bool
 {
     return str_starts_with($ability_name, 'mcp-adapter/');
 }
@@ -748,7 +748,7 @@ function novamira_ability_is_hub_protected(string $ability_name): bool
  * The Hub manages every ability, disabled ones included, so it must see the
  * full registry; the disable policy is therefore not enforced while it renders.
  */
-function novamira_is_ability_hub_screen(): bool
+function qmcp_is_ability_hub_screen(): bool
 {
     if (!is_admin()) {
         return false;
@@ -756,13 +756,13 @@ function novamira_is_ability_hub_screen(): bool
 
     $page = is_string($_GET['page'] ?? null) ? sanitize_key(wp_unslash($_GET['page'])) : '';
 
-    return $page === 'novamira-abilities';
+    return $page === 'qmcp-abilities';
 }
 
 /**
  * Apply persisted Abilities Hub rules after all providers have registered.
  */
-function novamira_apply_ability_policy(): void
+function qmcp_apply_ability_policy(): void
 {
     if (!function_exists('wp_get_abilities') || !function_exists('wp_unregister_ability')) {
         return;
@@ -771,24 +771,24 @@ function novamira_apply_ability_policy(): void
     // The Hub screen lists disabled abilities with their full metadata, so do not
     // unregister them there. Enforcement still runs on REST/MCP and front-end
     // requests, which is where ability exposure actually matters.
-    if (novamira_is_ability_hub_screen()) {
+    if (qmcp_is_ability_hub_screen()) {
         return;
     }
 
-    $rules = novamira_get_ability_rules();
+    $rules = qmcp_get_ability_rules();
     if ($rules === []) {
         return;
     }
 
     foreach (wp_get_abilities() as $ability) {
-        novamira_apply_ability_policy_rule($ability, $rules);
+        qmcp_apply_ability_policy_rule($ability, $rules);
     }
 }
 
 /**
  * @param array<string, array{disabled: bool}> $rules
  */
-function novamira_apply_ability_policy_rule(WP_Ability $ability, array $rules): void
+function qmcp_apply_ability_policy_rule(WP_Ability $ability, array $rules): void
 {
     $ability_name = $ability->get_name();
     $rule = $rules[$ability_name] ?? null;
@@ -796,7 +796,7 @@ function novamira_apply_ability_policy_rule(WP_Ability $ability, array $rules): 
         return;
     }
 
-    if ($rule['disabled'] && !novamira_ability_is_hub_protected($ability_name)) {
+    if ($rule['disabled'] && !qmcp_ability_is_hub_protected($ability_name)) {
         wp_unregister_ability($ability_name);
     }
 }
@@ -804,21 +804,21 @@ function novamira_apply_ability_policy_rule(WP_Ability $ability, array $rules): 
 /**
  * Handle the dismiss-production-warning form submission. Called from admin_init.
  */
-function novamira_handle_dismiss_production_warning(): void
+function qmcp_handle_dismiss_production_warning(): void
 {
-    if (($_POST['novamira_dismiss_production_warning'] ?? null) === null) {
+    if (($_POST['qmcp_dismiss_production_warning'] ?? null) === null) {
         return;
     }
 
-    if (!novamira_current_user_can_manage()) {
+    if (!qmcp_current_user_can_manage()) {
         return;
     }
 
-    check_admin_referer('novamira_dismiss_production_warning');
+    check_admin_referer('qmcp_dismiss_production_warning');
 
-    update_user_meta(get_current_user_id(), meta_key: 'novamira_production_warning_dismissed', meta_value: '1');
+    update_user_meta(get_current_user_id(), meta_key: 'qmcp_production_warning_dismissed', meta_value: '1');
 
-    wp_safe_redirect(admin_url('admin.php?page=novamira-connect'));
+    wp_safe_redirect(admin_url('admin.php?page=qmcp-connect'));
     exit();
 }
 
@@ -827,16 +827,16 @@ function novamira_handle_dismiss_production_warning(): void
  *
  * @return bool
  */
-function novamira_is_domain_mismatch()
+function qmcp_is_domain_mismatch()
 {
     /** @var mixed $value */
-    $value = get_option('novamira_ai_abilities_enabled', default_value: false);
+    $value = get_option('qmcp_ai_abilities_enabled', default_value: false);
     if ($value !== '1' && $value !== true) {
         return false;
     }
 
     /** @var string $locked_domain */
-    $locked_domain = get_option('novamira_ai_abilities_domain', default_value: '');
+    $locked_domain = get_option('qmcp_ai_abilities_domain', default_value: '');
     $current_domain = (string) wp_parse_url(home_url(), PHP_URL_HOST);
 
     return $locked_domain !== $current_domain;
@@ -850,7 +850,7 @@ function novamira_is_domain_mismatch()
  *
  * @return array{available: bool, reason: 'available'|'unsupported'|'filtered', message: string}
  */
-function novamira_app_passwords_status(): array
+function qmcp_app_passwords_status(): array
 {
     if (wp_is_application_passwords_available()) {
         return ['available' => true, 'reason' => 'available', 'message' => ''];
@@ -862,7 +862,7 @@ function novamira_app_passwords_status(): array
             'reason' => 'unsupported',
             'message' => __(
                 'Application Passwords require HTTPS or WP_ENVIRONMENT_TYPE set to "local".',
-                domain: 'novamira',
+                domain: 'qmcp',
             ),
         ];
     }
@@ -872,7 +872,7 @@ function novamira_app_passwords_status(): array
         'reason' => 'filtered',
         'message' => __(
             'Application Passwords have been disabled on this site, likely by a security plugin. Check your security plugin settings (e.g. Solid Security, Wordfence, All In One WP Security) and re-enable Application Passwords to continue.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ),
     ];
 }
@@ -885,7 +885,7 @@ function novamira_app_passwords_status(): array
  * @param string $fallback Optional fallback format.
  * @return string
  */
-function novamira_get_datetime_format($fallback = 'Y-m-d H:i:s')
+function qmcp_get_datetime_format($fallback = 'Y-m-d H:i:s')
 {
     $date_format = (string) get_option('date_format');
     $time_format = (string) get_option('time_format');
@@ -898,23 +898,23 @@ function novamira_get_datetime_format($fallback = 'Y-m-d H:i:s')
 }
 
 /**
- * Permission callback for privileged Novamira administration.
+ * Permission callback for privileged QMCP administration.
  *
  * @return bool
  */
-function novamira_permission_callback()
+function qmcp_permission_callback()
 {
-    if (!novamira_is_enabled()) {
+    if (!qmcp_is_enabled()) {
         return false;
     }
 
-    return novamira_current_user_can_manage();
+    return qmcp_current_user_can_manage();
 }
 
 /**
  * Return a bearer token from a REST request header.
  */
-function novamira_rest_header_token(WP_REST_Request $request, string $header_name): string
+function qmcp_rest_header_token(WP_REST_Request $request, string $header_name): string
 {
     $header_token = $request->get_header($header_name);
     if (is_string($header_token) && trim($header_token) !== '') {
@@ -939,7 +939,7 @@ function novamira_rest_header_token(WP_REST_Request $request, string $header_nam
  *
  * @return array{plugin: string, languages: string[]}|null Plugin name and language codes, or null if no multilingual plugin is active.
  */
-function novamira_get_active_languages()
+function qmcp_get_active_languages()
 {
     // WPML.
     if (function_exists('icl_get_languages')) {
@@ -977,7 +977,7 @@ function novamira_get_active_languages()
  *
  * @return list<string>
  */
-function novamira_build_building_context_lines(): array
+function qmcp_build_building_context_lines(): array
 {
     $theme = wp_get_theme();
     $theme_desc = $theme->get('Name');
@@ -1004,10 +1004,10 @@ function novamira_build_building_context_lines(): array
  *
  * @return string
  */
-function novamira_build_server_instructions()
+function qmcp_build_server_instructions()
 {
     $lines = [
-        'Novamira gives you unrestricted control over this WordPress installation.',
+        'QMCP gives you unrestricted control over this WordPress installation.',
         '',
         '## Environment',
         '',
@@ -1015,7 +1015,7 @@ function novamira_build_server_instructions()
     ];
 
     // Detect active languages from multilingual plugins.
-    $multilingual = novamira_get_active_languages();
+    $multilingual = qmcp_get_active_languages();
     if ($multilingual !== null && $multilingual['languages'] !== []) {
         $lines[] = 'Multilingual (' . $multilingual['plugin'] . '): ' . implode(', ', $multilingual['languages']);
     }
@@ -1063,7 +1063,7 @@ function novamira_build_server_instructions()
         'conventions. Write code that integrates with WordPress, not code that ignores it.',
     ]);
 
-    $lines = array_merge($lines, novamira_build_building_context_lines());
+    $lines = array_merge($lines, qmcp_build_building_context_lines());
 
     return implode("\n", $lines);
 }
@@ -1071,38 +1071,38 @@ function novamira_build_server_instructions()
 /**
  * Render the branded admin header with logo and background color.
  */
-function novamira_render_admin_header(): void
+function qmcp_render_admin_header(): void
 { ?>
     <style>
-        .novamira-admin-header-wrap {
+        .qmcp-admin-header-wrap {
             background: #000;
             margin: -1px 0 0 -20px;
             padding: 20px 20px 20px 22px;
         }
-        .novamira-admin-header {
+        .qmcp-admin-header {
             margin: 0 auto;
             display: flex;
             align-items: center;
         }
-        .novamira-admin-header img {
+        .qmcp-admin-header img {
             max-height: 40px;
         }
         @media screen and (max-width: 782px) {
-            .novamira-admin-header-wrap {
+            .qmcp-admin-header-wrap {
                 margin: -1px 0 0 -10px;
                 padding: 15px;
             }
-            .novamira-admin-header {
+            .qmcp-admin-header {
                 flex-direction: column;
                 text-align: center;
             }
         }
     </style>
-    <div class="novamira-admin-header-wrap">
-        <div class="novamira-admin-header">
+    <div class="qmcp-admin-header-wrap">
+        <div class="qmcp-admin-header">
             <img src="<?php echo
-                esc_url((string) NOVAMIRA_PLUGIN_URL . 'assets/novamira_logo.svg')
-            ; ?>" alt="Novamira" width="200" height="40">
+                esc_url((string) QMCP_PLUGIN_URL . 'assets/qmcp_logo.svg')
+            ; ?>" alt="QMCP" width="200" height="40">
         </div>
     </div>
     <?php }

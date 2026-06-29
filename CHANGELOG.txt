@@ -6,7 +6,7 @@ v1.7.1 - 2026/06/18
 * Minor Fixes
 
 v1.7.0 - 2026/06/12
-* New: A Context page for giving AI agents stable, site-wide guidance they apply automatically on this site. If you also run Novamira Pro, this page appears once Pro is updated to 1.3.0 or later; until then Pro keeps providing custom instructions as before.
+* New: A Context page for giving AI agents stable, site-wide guidance they apply automatically on this site. If you also run QMCP Pro, this page appears once Pro is updated to 1.3.0 or later; until then Pro keeps providing custom instructions as before.
 * Minor Fixes
 
 v1.6.0 - 2026/06/01
@@ -17,7 +17,7 @@ v1.6.0 - 2026/06/01
 * Minor Fixes
 
 v1.5.1 - 2026/05/28
-* Tweak: The Novamira admin bar item now includes a dropdown toggle for turning AI Abilities on and off.
+* Tweak: The QMCP admin bar item now includes a dropdown toggle for turning AI Abilities on and off.
 * Minor Fixes
 
 v1.5.0 - 2026/05/27
@@ -36,7 +36,7 @@ v1.3.0 - 2026/05/21
 * Minor Fixes
 
 v1.2.1 - 2026/05/20
-* New: AI agents can now run WP-CLI commands through Novamira, with support for background jobs.
+* New: AI agents can now run WP-CLI commands through QMCP, with support for background jobs.
 * Minor Fixes
 
 v1.2.0 - 2026/05/13
@@ -47,7 +47,7 @@ v1.2.0 - 2026/05/13
 * New: Local HTTPS development sites with self-signed certificates are detected automatically, and the generated client configs include the small flag Node.js needs to accept the certificate.
 * New: When the site is on a local hostname over HTTP, the Application Passwords notice now explains the exact line to add to wp-config.php to enable them.
 * Tweak: Redesigned the Configuration page into three numbered cards (Enable AI Abilities, Application Password, Connect Your AI Client) so the setup reads top to bottom.
-* Tweak: The MCP endpoint is now /wp-json/mcp/novamira. The previous /wp-json/mcp/mcp-adapter-default-server keeps working for AI clients that are already connected, no action needed.
+* Tweak: The MCP endpoint is now /wp-json/mcp/ai. The previous /wp-json/mcp/mcp-adapter-default-server keeps working for AI clients that are already connected, no action needed.
 * Tweak: Per-client JSON snippets are collapsed by default behind a "Need the JSON config for a specific client?" link, since most setups now use the paste-to-agent block.
 * Tweak: AI agents working with data-modeling plugins (ACF, JetEngine, Pods, ACPT, Meta Box, Toolset, CPT UI, WooCommerce, etc.) are now told to use the plugin's own UI or API instead of registering post types, taxonomies, or fields directly in PHP, avoiding broken slugs and labels later.
 * Fix: PHP notices about duplicate ability registration on every wp-cron tick no longer appear in the error log.
@@ -55,7 +55,7 @@ v1.2.0 - 2026/05/13
 
 v1.1.2 - 2026/04/23
 * New: Configuration instructions for the OpenAI Codex CLI MCP client.
-* Fix: The Novamira ON admin bar indicator now only appears for administrators who can manage Novamira settings.
+* Fix: The QMCP ON admin bar indicator now only appears for administrators who can manage QMCP settings.
 * Minor Fixes
 
 v1.1.1 - 2026/04/22

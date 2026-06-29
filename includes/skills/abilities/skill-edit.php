@@ -1,16 +1,16 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Abilities\SkillEdit;
+namespace QMCP\Skills\Abilities\SkillEdit;
 
-use Novamira\Skills\Abilities\SkillWrite;
-use Novamira\Skills\Cpt;
-use Novamira\Skills\Parser;
-use Novamira\Skills\Sources;
+use QMCP\Skills\Abilities\SkillWrite;
+use QMCP\Skills\Cpt;
+use QMCP\Skills\Parser;
+use QMCP\Skills\Sources;
 use WP_Error;
 
 if (!defined('ABSPATH')) {
@@ -23,11 +23,11 @@ function register(): void
         return;
     }
 
-    wp_register_ability('novamira/skill-edit', [
-        'label' => __('Edit Skill', domain: 'novamira'),
+    wp_register_ability('qmcp/skill-edit', [
+        'label' => __('Edit Skill', domain: 'qmcp'),
         'description' => __(
             'Update one or more fields on an existing user skill. Only the fields you pass are touched; everything else is preserved.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ),
         'category' => 'skill',
         'input_schema' => [
@@ -53,7 +53,7 @@ function register(): void
             'required' => ['success'],
         ],
         'execute_callback' => __NAMESPACE__ . '\\execute',
-        'permission_callback' => 'novamira_permission_callback',
+        'permission_callback' => 'qmcp_permission_callback',
         'meta' => [
             'annotations' => [
                 'readonly' => false,
@@ -78,14 +78,14 @@ function execute(array $input): array|WP_Error
 {
     $slug = (string) ($input['slug'] ?? '');
     if ($slug === '') {
-        return new WP_Error('missing_slug', __('A slug is required.', domain: 'novamira'));
+        return new WP_Error('missing_slug', __('A slug is required.', domain: 'qmcp'));
     }
 
     $post = SkillWrite\find_user_post_by_slug($slug);
     if ($post === null) {
         return new WP_Error('not_found', __(
             'Skill not found. Only user-authored skills can be edited.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ));
     }
 
@@ -97,7 +97,7 @@ function execute(array $input): array|WP_Error
         if ($new_title === '') {
             return new WP_Error('invalid_title', __(
                 'Title must contain at least one letter or digit (lowercase, dash-separated).',
-                domain: 'novamira',
+                domain: 'qmcp',
             ));
         }
         if ($new_title !== $post->post_name) {
@@ -106,14 +106,14 @@ function execute(array $input): array|WP_Error
             if ($external !== null) {
                 return new WP_Error('slug_in_external_source', sprintf(
                     /* translators: 1: slug, 2: source label */
-                    __('Title "%1$s" is already used by source "%2$s". Choose a different title.', domain: 'novamira'),
+                    __('Title "%1$s" is already used by source "%2$s". Choose a different title.', domain: 'qmcp'),
                     $new_title,
                     $external,
                 ));
             }
             $clash = SkillWrite\find_user_post_by_slug($new_title);
             if ($clash !== null && (int) $clash->ID !== (int) $post->ID) {
-                return new WP_Error('slug_exists', __('A skill with this title already exists.', domain: 'novamira'));
+                return new WP_Error('slug_exists', __('A skill with this title already exists.', domain: 'qmcp'));
             }
             wp_update_post([
                 'ID' => $post->ID,
@@ -128,7 +128,7 @@ function execute(array $input): array|WP_Error
     if (array_key_exists('description', $input)) {
         $new_description = trim((string) $input['description']);
         if ($new_description === '') {
-            return new WP_Error('missing_description', __('Description cannot be empty.', domain: 'novamira'));
+            return new WP_Error('missing_description', __('Description cannot be empty.', domain: 'qmcp'));
         }
         if ($new_description !== $post->post_excerpt) {
             wp_update_post(['ID' => $post->ID, 'post_excerpt' => $new_description]);
@@ -139,7 +139,7 @@ function execute(array $input): array|WP_Error
     if (array_key_exists('content', $input)) {
         $new_content = Parser\unescape_content((string) $input['content']);
         if (strlen($new_content) > Parser\MAX_BODY_BYTES) {
-            return new WP_Error('body_too_large', __('Body exceeds 1 MB.', domain: 'novamira'));
+            return new WP_Error('body_too_large', __('Body exceeds 1 MB.', domain: 'qmcp'));
         }
         if ($new_content !== $post->post_content) {
             wp_update_post(['ID' => $post->ID, 'post_content' => $new_content]);

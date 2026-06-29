@@ -1,13 +1,13 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Sources;
+namespace QMCP\Skills\Sources;
 
-use Novamira\Skills\Cpt;
+use QMCP\Skills\Cpt;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -41,7 +41,7 @@ function registry(): array
     ];
 
     /** @var array<string, array{id: string, priority: int, label: string, loader: callable(): list<array<string,mixed>>}> $sources */
-    $sources = apply_filters('novamira_skill_lookup_sources', $default);
+    $sources = apply_filters('qmcp_skill_lookup_sources', $default);
 
     $list = array_values($sources);
     usort($list, static fn(array $a, array $b): int => $a['priority'] <=> $b['priority']);

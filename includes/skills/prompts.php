@@ -1,14 +1,14 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Prompts;
+namespace QMCP\Skills\Prompts;
 
-use Novamira\Skills\Parser;
-use Novamira\Skills\Sources;
+use QMCP\Skills\Parser;
+use QMCP\Skills\Sources;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -45,7 +45,7 @@ function register_dynamic_abilities(): void
             'enable_agentic' => boolval($skill['enable_agentic'] ?? true),
         ]);
 
-        wp_register_ability("novamira/skill-prompt-{$slug}", [
+        wp_register_ability("qmcp/skill-prompt-{$slug}", [
             'label' => $name,
             'description' => $description,
             'category' => 'skill',
@@ -67,7 +67,7 @@ function register_dynamic_abilities(): void
                     ],
                 ],
             ],
-            'permission_callback' => 'novamira_permission_callback',
+            'permission_callback' => 'qmcp_permission_callback',
             'meta' => [
                 'mcp' => ['public' => true, 'type' => 'prompt'],
             ],

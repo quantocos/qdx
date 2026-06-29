@@ -11,23 +11,23 @@
 (function () {
     'use strict';
 
-    var hub = document.querySelector('.novamira-hub');
+    var hub = document.querySelector('.qmcp-hub');
     if (!hub || typeof window.ajaxurl !== 'string') {
         return;
     }
 
     hub.addEventListener('submit', function (event) {
         var form = event.target;
-        if (!(form instanceof HTMLFormElement) || !form.matches('.novamira-hub-actions form')) {
+        if (!(form instanceof HTMLFormElement) || !form.matches('.qmcp-hub-actions form')) {
             return;
         }
 
-        var actionInput = form.querySelector('input[name="novamira_ability_hub_action"]');
+        var actionInput = form.querySelector('input[name="qmcp_ability_hub_action"]');
         if (!actionInput || actionInput.value !== 'toggle_disabled') {
             return;
         }
 
-        var row = form.closest('.novamira-hub-row');
+        var row = form.closest('.qmcp-hub-row');
         var button = form.querySelector('button');
         var nonce = form.querySelector('input[name="_wpnonce"]');
         var abilityName = form.querySelector('input[name="ability_name"]');
@@ -38,7 +38,7 @@
         event.preventDefault();
 
         var body = new URLSearchParams();
-        body.set('action', 'novamira_toggle_ability');
+        body.set('action', 'qmcp_toggle_ability');
         body.set('_wpnonce', nonce.value);
         body.set('ability_name', abilityName.value);
 
@@ -74,7 +74,7 @@
     // within that section. Kept separate from the <details> open/close: clicking
     // the checkbox must not expand or collapse the section.
     hub.addEventListener('click', function (event) {
-        if (event.target instanceof HTMLElement && event.target.closest('.novamira-hub-select-all')) {
+        if (event.target instanceof HTMLElement && event.target.closest('.qmcp-hub-select-all')) {
             event.stopPropagation();
         }
     });
@@ -86,10 +86,10 @@
         }
 
         // A header "select all" sets every row checkbox in its section...
-        if (input.classList.contains('novamira-hub-select-all-input')) {
-            var section = input.closest('.novamira-hub-section, .novamira-hub-subsection');
+        if (input.classList.contains('qmcp-hub-select-all-input')) {
+            var section = input.closest('.qmcp-hub-section, .qmcp-hub-subsection');
             if (section) {
-                section.querySelectorAll('.novamira-hub-row input[type="checkbox"]').forEach(function (box) {
+                section.querySelectorAll('.qmcp-hub-row input[type="checkbox"]').forEach(function (box) {
                     box.checked = input.checked;
                 });
             }
@@ -98,7 +98,7 @@
         }
 
         // ...and a single row checkbox feeds back into its headers.
-        if (input.closest('.novamira-hub-row')) {
+        if (input.closest('.qmcp-hub-row')) {
             syncSelectAllStates();
         }
     });
@@ -106,12 +106,12 @@
     // Reflect each section's selection in its header checkbox: checked when all
     // rows are selected, indeterminate when only some, unchecked when none.
     function syncSelectAllStates() {
-        hub.querySelectorAll('.novamira-hub-select-all-input').forEach(function (selectAll) {
-            var section = selectAll.closest('.novamira-hub-section, .novamira-hub-subsection');
+        hub.querySelectorAll('.qmcp-hub-select-all-input').forEach(function (selectAll) {
+            var section = selectAll.closest('.qmcp-hub-section, .qmcp-hub-subsection');
             if (!section) {
                 return;
             }
-            var boxes = section.querySelectorAll('.novamira-hub-row input[type="checkbox"]');
+            var boxes = section.querySelectorAll('.qmcp-hub-row input[type="checkbox"]');
             var checked = 0;
             boxes.forEach(function (box) {
                 if (box.checked) {
@@ -126,13 +126,13 @@
     // One confirmation before a bulk *disable*, however many rows are selected
     // (one group or all of them) — the bulk form submits once, so this is a
     // single prompt, never one per row. Enabling needs no confirmation.
-    var bulkForm = document.getElementById('novamira-abilities-bulk');
+    var bulkForm = document.getElementById('qmcp-abilities-bulk');
     if (bulkForm) {
         bulkForm.addEventListener('submit', function (event) {
             if (selectedBulkAction() !== 'disable') {
                 return;
             }
-            var count = hub.querySelectorAll('.novamira-hub-row input[type="checkbox"]:checked').length;
+            var count = hub.querySelectorAll('.qmcp-hub-row input[type="checkbox"]:checked').length;
             if (count === 0) {
                 return;
             }
@@ -145,8 +145,8 @@
 
     // Mirror the server's choice between the top and bottom bulk selectors.
     function selectedBulkAction() {
-        var top = document.getElementById('novamira-bulk-action-selector-top');
-        var bottom = document.getElementById('novamira-bulk-action-selector-bottom');
+        var top = document.getElementById('qmcp-bulk-action-selector-top');
+        var bottom = document.getElementById('qmcp-bulk-action-selector-bottom');
         var topValue = top ? top.value : '-1';
         if (topValue !== '-1' && topValue !== '') {
             return topValue;
@@ -170,24 +170,24 @@
         }
 
         // Keep the enclosing category and provider headers in sync.
-        var subsection = row.closest('.novamira-hub-subsection');
+        var subsection = row.closest('.qmcp-hub-subsection');
         if (subsection) {
             refreshSectionMeta(subsection);
         }
-        var section = row.closest('.novamira-hub-section');
+        var section = row.closest('.qmcp-hub-section');
         if (section) {
             refreshSectionMeta(section);
         }
     }
 
     // Recompute a section header's `enabled / total` count and toggle its
-    // "All disabled" pill, mirroring novamira_render_ability_header_meta() in PHP.
+    // "All disabled" pill, mirroring qmcp_render_ability_header_meta() in PHP.
     function refreshSectionMeta(section) {
         var summary = section.querySelector(':scope > summary');
         if (!summary) {
             return;
         }
-        var rows = section.querySelectorAll('.novamira-hub-row');
+        var rows = section.querySelectorAll('.qmcp-hub-row');
         var total = rows.length;
         var enabled = 0;
         rows.forEach(function (r) {
@@ -202,11 +202,11 @@
         }
 
         var heading = summary.querySelector('h2, h3');
-        var pill = summary.querySelector('.novamira-hub-alloff');
+        var pill = summary.querySelector('.qmcp-hub-alloff');
         if (enabled === 0 && total > 0) {
             if (!pill && heading) {
                 pill = document.createElement('span');
-                pill.className = 'pill status is-disabled novamira-hub-alloff';
+                pill.className = 'pill status is-disabled qmcp-hub-alloff';
                 pill.textContent = hub.getAttribute('data-alloff-label') || 'All disabled';
                 heading.appendChild(pill);
             }

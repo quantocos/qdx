@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Abilities;
+namespace QMCP\Skills\Abilities;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -22,15 +22,15 @@ function register_categories(): void
     }
 
     wp_register_ability_category('skill', [
-        'label' => __('Skills', domain: 'novamira'),
-        'description' => __('Manage and load Novamira skills.', domain: 'novamira'),
+        'label' => __('Skills', domain: 'qmcp'),
+        'description' => __('Manage and load QMCP skills.', domain: 'qmcp'),
     ]);
 }
 
-namespace Novamira\Skills\Abilities\SkillGet;
+namespace QMCP\Skills\Abilities\SkillGet;
 
-use Novamira\Skills\Parser;
-use Novamira\Skills\Sources;
+use QMCP\Skills\Parser;
+use QMCP\Skills\Sources;
 use WP_Error;
 
 if (!defined('ABSPATH')) {
@@ -38,14 +38,14 @@ if (!defined('ABSPATH')) {
 }
 
 /**
- * Take canonical ownership of `novamira/skill-get`. Registered at
+ * Take canonical ownership of `qmcp/skill-get`. Registered at
  * `wp_abilities_api_init` priority 999 so any other plugin (e.g., a
  * pre-update Pro plugin) has already had a chance to register first.
  * The previous owner — whatever plugin it was — is captured here and
  * used as a fallback for slugs our sources do not know about.
  *
  * After enough downstream plugins migrate to the source-filter
- * (`novamira_skill_lookup_sources`), the fallback path stops firing
+ * (`qmcp_skill_lookup_sources`), the fallback path stops firing
  * naturally. Keeping the wrapper costs nothing.
  *
  * This intentionally keeps the full input/output JSON schema next to the
@@ -57,16 +57,16 @@ function register(): void
         return;
     }
 
-    $previous = wp_has_ability('novamira/skill-get') ? wp_get_ability('novamira/skill-get') : null;
+    $previous = wp_has_ability('qmcp/skill-get') ? wp_get_ability('qmcp/skill-get') : null;
     if ($previous instanceof \WP_Ability) {
-        wp_unregister_ability('novamira/skill-get');
+        wp_unregister_ability('qmcp/skill-get');
     }
 
-    wp_register_ability('novamira/skill-get', [
-        'label' => __('Get Skill', domain: 'novamira'),
+    wp_register_ability('qmcp/skill-get', [
+        'label' => __('Get Skill', domain: 'qmcp'),
         'description' => __(
-            'Load a Novamira skill by slug. Returns the full SKILL.md content plus metadata.',
-            domain: 'novamira',
+            'Load a QMCP skill by slug. Returns the full SKILL.md content plus metadata.',
+            domain: 'qmcp',
         ),
         'category' => 'skill',
         'input_schema' => [
@@ -94,7 +94,7 @@ function register(): void
             'required' => ['found'],
         ],
         'execute_callback' => static fn(array $input): array|WP_Error => execute_skill_get($input, $previous),
-        'permission_callback' => 'novamira_permission_callback',
+        'permission_callback' => 'qmcp_permission_callback',
         'meta' => [
             'annotations' => [
                 'readonly' => true,
@@ -110,7 +110,7 @@ function execute_skill_get(array $input, ?\WP_Ability $previous): array|WP_Error
 {
     $agent_slug = normalize_requested_slug((string) ($input['slug'] ?? ''));
     if ($agent_slug === '') {
-        return new WP_Error('missing_slug', __('A slug is required.', domain: 'novamira'));
+        return new WP_Error('missing_slug', __('A slug is required.', domain: 'qmcp'));
     }
 
     $skill = Sources\find($agent_slug);
@@ -169,8 +169,8 @@ function forward_to_previous_skill_get(string $agent_slug, ?\WP_Ability $previou
 function normalize_requested_slug(string $slug): string
 {
     $normalized = trim($slug);
-    if (str_starts_with($normalized, 'novamira/')) {
-        return substr($normalized, strlen('novamira/'));
+    if (str_starts_with($normalized, 'qmcp/')) {
+        return substr($normalized, strlen('qmcp/'));
     }
 
     return $normalized;

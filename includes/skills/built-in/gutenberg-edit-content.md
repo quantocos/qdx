@@ -1,17 +1,17 @@
 ---
 name: gutenberg-edit-content
-description: Create or edit WordPress content in the native Gutenberg/block editor using Novamira Gutenberg abilities. Activate when the user asks to build, rebuild, migrate, or update a post, page, template, template part, or navigation using Gutenberg/native blocks.
+description: Create or edit WordPress content in the native Gutenberg/block editor using QMCP Gutenberg abilities. Activate when the user asks to build, rebuild, migrate, or update a post, page, template, template part, or navigation using Gutenberg/native blocks.
 ---
 
 # Editing Gutenberg Content
 
 Use this playbook for native WordPress block editor work. Gutenberg static
 blocks need the browser JavaScript serializer before queued content becomes
-live, so the Novamira Block Editor Queue admin page is part of the workflow.
+live, so the QMCP Block Editor Queue admin page is part of the workflow.
 
 ## Start Here
 
-1. Call `novamira/gutenberg-get-finalizer-runtime`.
+1. Call `qmcp/gutenberg-get-finalizer-runtime`.
 2. If `finalizer_runtime.online` is false, ask the user to open
    `finalizer_runtime.dashboard_url` in `wp-admin` and keep that page open
    while you work. Continue planning and reading content, but do not assume a
@@ -28,10 +28,10 @@ live, so the Novamira Block Editor Queue admin page is part of the workflow.
 
 ## Read Before Writing
 
-- Use `novamira/gutenberg-get-content` for the target. It reads live
+- Use `qmcp/gutenberg-get-content` for the target. It reads live
   `post_content`, not queued pending specs.
 - If `pending_gutenberg_change` is present, inspect the named batch with
-  `novamira/gutenberg-get-pending-batch` before editing. Do not stack another
+  `qmcp/gutenberg-get-pending-batch` before editing. Do not stack another
   pending change on the same target unless the user confirms the old batch
   should be canceled.
 
@@ -57,13 +57,13 @@ own editor JavaScript, so never hand-write a block's HTML.
 
 ## Choose the Write Path
 
-- Use `novamira/gutenberg-write-content` only when every block is a registered
-  `novamira/*` dynamic-only block. This writes live content directly.
+- Use `qmcp/gutenberg-write-content` only when every block is a registered
+  `qmcp/*` dynamic-only block. This writes live content directly.
 - For static/native blocks, use the pending queue:
-  1. Call `novamira/gutenberg-add-pending-change`. Omit `batch_id` for the
+  1. Call `qmcp/gutenberg-add-pending-change`. Omit `batch_id` for the
      first target, then reuse the returned `batch_id` for the rest of the
      same user-visible change.
-  2. Call `novamira/gutenberg-enable-batch-finalization` after all changes
+  2. Call `qmcp/gutenberg-enable-batch-finalization` after all changes
      are queued.
   3. If `finalizer_runtime.online` and `can_finalize_batch` are true, stream
      `finalizer_runtime.sse_url` with `curl -N` until the batch reaches
@@ -78,5 +78,5 @@ Queued Gutenberg changes are not live until the batch reports `finalized`.
 Item status `prepared` only means the browser serializer has staged canonical
 content for that item; it is not live content.
 After finalization, re-read the edited target with
-`novamira/gutenberg-get-content` and verify the saved block tree matches the
+`qmcp/gutenberg-get-content` and verify the saved block tree matches the
 intended structure.

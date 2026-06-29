@@ -1,21 +1,21 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-get-finalizer-runtime', [
-    'label' => __('Get Block Editor Queue Runtime', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-get-finalizer-runtime', [
+    'label' => __('Get Block Editor Queue Runtime', domain: 'qmcp'),
     'description' => __(
-        'Reports whether the Novamira Block Editor Queue admin page is open and heartbeating, including token-gated SSE and poll URLs that agents can watch with curl. Call this at the start of Gutenberg work: if the runtime is offline, ask the user to open the returned generic Block Editor Queue page URL and keep it open while static/native Gutenberg changes are queued and finalized.',
-        domain: 'novamira',
+        'Reports whether the QMCP Block Editor Queue admin page is open and heartbeating, including token-gated SSE and poll URLs that agents can watch with curl. Call this at the start of Gutenberg work: if the runtime is offline, ask the user to open the returned generic Block Editor Queue page URL and keep it open while static/native Gutenberg changes are queued and finalized.',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -31,7 +31,7 @@ wp_register_ability('novamira/gutenberg-get-finalizer-runtime', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_get_finalizer_runtime',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],

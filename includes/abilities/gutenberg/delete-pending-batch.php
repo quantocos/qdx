@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-delete-pending-batch', [
-    'label' => __('Delete Gutenberg Pending Batch', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-delete-pending-batch', [
+    'label' => __('Delete Gutenberg Pending Batch', domain: 'qmcp'),
     'description' => __(
         'Cancels a draft, ready, running, prepared, failed, or conflicted Gutenberg pending batch and its non-finalized items without touching target content.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -30,7 +30,7 @@ wp_register_ability('novamira/gutenberg-delete-pending-batch', [
     ],
     'output_schema' => ['type' => 'object'],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_delete_pending_batch',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],

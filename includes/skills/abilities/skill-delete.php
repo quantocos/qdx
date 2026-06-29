@@ -1,13 +1,13 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Skills\Abilities\SkillDelete;
+namespace QMCP\Skills\Abilities\SkillDelete;
 
-use Novamira\Skills\Abilities\SkillWrite;
+use QMCP\Skills\Abilities\SkillWrite;
 use WP_Error;
 
 if (!defined('ABSPATH')) {
@@ -20,11 +20,11 @@ function register(): void
         return;
     }
 
-    wp_register_ability('novamira/skill-delete', [
-        'label' => __('Delete Skill', domain: 'novamira'),
+    wp_register_ability('qmcp/skill-delete', [
+        'label' => __('Delete Skill', domain: 'qmcp'),
         'description' => __(
-            'Move a Novamira user skill to trash. Pass `permanent=true` to skip trash and delete immediately.',
-            domain: 'novamira',
+            'Move a QMCP user skill to trash. Pass `permanent=true` to skip trash and delete immediately.',
+            domain: 'qmcp',
         ),
         'category' => 'skill',
         'input_schema' => [
@@ -48,7 +48,7 @@ function register(): void
         'execute_callback' => static function (array $input): array|WP_Error {
             $slug = (string) ($input['slug'] ?? '');
             if ($slug === '') {
-                return new WP_Error('missing_slug', __('A slug is required.', domain: 'novamira'));
+                return new WP_Error('missing_slug', __('A slug is required.', domain: 'qmcp'));
             }
             // Only user-cpt skills can be deleted. If the slug exists in
             // an external source, refuse cleanly without raising an error.
@@ -77,7 +77,7 @@ function register(): void
                 'trashed' => $result !== false && $result !== null,
             ];
         },
-        'permission_callback' => 'novamira_permission_callback',
+        'permission_callback' => 'qmcp_permission_callback',
         'meta' => [
             'annotations' => [
                 'readonly' => false,

@@ -4,7 +4,7 @@
  * the left) so the two pages feel like one product.
  */
 
-.novamira-sandbox-section {
+.qmcp-sandbox-section {
     background: #fff;
     border: 1px solid #c3c4c7;
     border-radius: 6px;
@@ -12,7 +12,7 @@
     box-shadow: 0 1px 1px rgba(0, 0, 0, 0.03);
 }
 
-.novamira-sandbox-header {
+.qmcp-sandbox-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -20,7 +20,7 @@
     border-bottom: 1px solid #e4e4e7;
 }
 
-.novamira-sandbox-header h2 {
+.qmcp-sandbox-header h2 {
     margin: 0;
     font-size: 15px;
     font-weight: 600;
@@ -28,18 +28,18 @@
     letter-spacing: -0.01em;
 }
 
-.novamira-sandbox-header h2 .count {
+.qmcp-sandbox-header h2 .count {
     color: #71717a;
     font-weight: 400;
     font-size: 13px;
     margin-left: 8px;
 }
 
-.novamira-sandbox-rows {
+.qmcp-sandbox-rows {
     display: block;
 }
 
-.novamira-sandbox-row {
+.qmcp-sandbox-row {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr) minmax(160px, auto) auto;
     align-items: center;
@@ -50,28 +50,28 @@
     transition: background 0.1s;
 }
 
-.novamira-sandbox-row:last-child {
+.qmcp-sandbox-row:last-child {
     border-bottom: none;
 }
 
-.novamira-sandbox-row:hover {
+.qmcp-sandbox-row:hover {
     background: #fafafa;
 }
 
-.novamira-sandbox-row.is-disabled .slug,
-.novamira-sandbox-row.is-disabled .meta {
+.qmcp-sandbox-row.is-disabled .slug,
+.qmcp-sandbox-row.is-disabled .meta {
     color: #a1a1aa;
 }
 
-.novamira-sandbox-row.is-suspended {
+.qmcp-sandbox-row.is-suspended {
     background: #fef2f2;
 }
 
-.novamira-sandbox-toggle {
+.qmcp-sandbox-toggle {
     margin: 0;
 }
 
-.novamira-sandbox-check {
+.qmcp-sandbox-check {
     width: 18px;
     height: 18px;
     padding: 0;
@@ -85,16 +85,16 @@
     justify-content: center;
 }
 
-.novamira-sandbox-check:hover {
+.qmcp-sandbox-check:hover {
     border-color: #71717a;
 }
 
-.novamira-sandbox-row.is-on .novamira-sandbox-check {
+.qmcp-sandbox-row.is-on .qmcp-sandbox-check {
     background: #1d2327;
     border-color: #1d2327;
 }
 
-.novamira-sandbox-row.is-on .novamira-sandbox-check::after {
+.qmcp-sandbox-row.is-on .qmcp-sandbox-check::after {
     content: "";
     display: block;
     width: 6px;
@@ -105,13 +105,13 @@
     transform: rotate(45deg);
 }
 
-.novamira-sandbox-row.is-suspended .novamira-sandbox-check {
+.qmcp-sandbox-row.is-suspended .qmcp-sandbox-check {
     border-color: #d4d4d8;
     cursor: not-allowed;
     opacity: 0.5;
 }
 
-.novamira-sandbox-main {
+.qmcp-sandbox-main {
     display: flex;
     align-items: baseline;
     gap: 10px;
@@ -119,7 +119,7 @@
     min-width: 0;
 }
 
-.novamira-sandbox-main .slug {
+.qmcp-sandbox-main .slug {
     font-family: ui-monospace, "DM Mono", "JetBrains Mono", Consolas, monospace;
     font-size: 13px;
     color: #1d2327;
@@ -130,7 +130,7 @@
     min-width: 0;
 }
 
-.novamira-sandbox-main .meta {
+.qmcp-sandbox-main .meta {
     color: #71717a;
     font-size: 12px;
     white-space: nowrap;
@@ -138,19 +138,19 @@
     text-overflow: ellipsis;
 }
 
-.novamira-sandbox-main .meta::before {
+.qmcp-sandbox-main .meta::before {
     content: "—";
     margin-right: 6px;
     color: #d4d4d8;
 }
 
-.novamira-sandbox-pills {
+.qmcp-sandbox-pills {
     display: flex;
     justify-content: flex-end;
     gap: 4px;
 }
 
-.novamira-sandbox-pills .pill {
+.qmcp-sandbox-pills .pill {
     font-size: 11px;
     padding: 2px 8px;
     border-radius: 3px;
@@ -161,32 +161,32 @@
     letter-spacing: 0.04em;
 }
 
-.novamira-sandbox-pills .pill.ext-php {
+.qmcp-sandbox-pills .pill.ext-php {
     background: #ede9fe;
     color: #6d28d9;
 }
 
-.novamira-sandbox-pills .pill.ext-js {
+.qmcp-sandbox-pills .pill.ext-js {
     background: #fef9c3;
     color: #854d0e;
 }
 
-.novamira-sandbox-pills .pill.ext-css {
+.qmcp-sandbox-pills .pill.ext-css {
     background: #dbeafe;
     color: #1d4ed8;
 }
 
-.novamira-sandbox-pills .pill.ext-twig {
+.qmcp-sandbox-pills .pill.ext-twig {
     background: #dcfce7;
     color: #166534;
 }
 
-.novamira-sandbox-pills .pill.warn {
+.qmcp-sandbox-pills .pill.warn {
     background: #fee2e2;
     color: #b32d2e;
 }
 
-.novamira-sandbox-actions {
+.qmcp-sandbox-actions {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -194,12 +194,12 @@
     transition: opacity 0.12s;
 }
 
-.novamira-sandbox-row:hover .novamira-sandbox-actions,
-.novamira-sandbox-row:focus-within .novamira-sandbox-actions {
+.qmcp-sandbox-row:hover .qmcp-sandbox-actions,
+.qmcp-sandbox-row:focus-within .qmcp-sandbox-actions {
     opacity: 1;
 }
 
-.novamira-sandbox-actions .action-btn {
+.qmcp-sandbox-actions .action-btn {
     background: transparent;
     border: 0;
     padding: 4px 10px;
@@ -211,19 +211,19 @@
     transition: background 0.12s;
 }
 
-.novamira-sandbox-actions .action-btn:hover {
+.qmcp-sandbox-actions .action-btn:hover {
     background: #f0f6fc;
 }
 
-.novamira-sandbox-actions .action-btn--danger {
+.qmcp-sandbox-actions .action-btn--danger {
     color: #b32d2e;
 }
 
-.novamira-sandbox-actions .action-btn--danger:hover {
+.qmcp-sandbox-actions .action-btn--danger:hover {
     background: #fef2f2;
 }
 
-.novamira-sandbox-empty {
+.qmcp-sandbox-empty {
     padding: 32px 24px;
     text-align: center;
     color: #71717a;

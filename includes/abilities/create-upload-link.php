@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/create-upload-link', [
-    'label' => __('Create Upload Link', domain: 'novamira'),
+wp_register_ability('qmcp/create-upload-link', [
+    'label' => __('Create Upload Link', domain: 'qmcp'),
     'description' => __(
         'Creates a temporary upload endpoint and header-only bearer token that external tools can use to upload one file into the WordPress filesystem. Useful when the agent has a local ZIP, plugin, theme, or media file and wants to upload it with curl or another external tool. The endpoint accepts raw PUT/POST bodies and multipart/form-data with a field named "file".',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'filesystem',
     'input_schema' => [
@@ -79,8 +79,8 @@ wp_register_ability('novamira/create-upload-link', [
             ],
         ],
     ],
-    'execute_callback' => 'novamira_create_upload_link',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_create_upload_link',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
@@ -89,7 +89,7 @@ wp_register_ability('novamira/create-upload-link', [
                 'Use this when a file is too large or inconvenient to send through the MCP JSON transport.',
                 'Recommended curl form: curl -X PUT -H "$token_header: $upload_token" --data-binary @/path/to/local-file "$upload_url"',
                 'Multipart form is also accepted: curl -H "$token_header: $upload_token" -F file=@/path/to/local-file "$upload_url"',
-                'PHP files (*.php) and PHP execution control files can ONLY be uploaded to wp-content/novamira-sandbox/.',
+                'PHP files (*.php) and PHP execution control files can ONLY be uploaded to wp-content/qmcp-sandbox/.',
                 'Other non-PHP uploads outside the sandbox are intentional; the sandbox is not security isolation for all filesystem writes.',
             ]),
             'readonly' => false,
@@ -105,14 +105,14 @@ wp_register_ability('novamira/create-upload-link', [
  * @param array $input Input with destination path and optional limits.
  * @return array|WP_Error
  */
-function novamira_create_upload_link($input)
+function qmcp_create_upload_link($input)
 {
-    $resolved = novamira_resolve_path(path: (string) $input['path'], must_exist: false);
+    $resolved = qmcp_resolve_path(path: (string) $input['path'], must_exist: false);
     if (is_wp_error($resolved)) {
         return $resolved;
     }
 
-    $sandbox_error = novamira_check_php_execution_sandbox($resolved);
+    $sandbox_error = qmcp_check_php_execution_sandbox($resolved);
     if (is_wp_error($sandbox_error)) {
         return $sandbox_error;
     }
@@ -130,13 +130,13 @@ function novamira_create_upload_link($input)
         'overwrite' => $overwrite,
         'create_directories' => $create_directories,
     ];
-    $token = novamira_sign_upload_payload($payload);
+    $token = qmcp_sign_upload_payload($payload);
     if (is_wp_error($token)) {
         return $token;
     }
 
-    $upload_url = rest_url('novamira/v1/upload');
-    $token_header = 'X-Novamira-Upload-Token';
+    $upload_url = rest_url('qmcp/v1/upload');
+    $token_header = 'X-QMCP-Upload-Token';
 
     return [
         'upload_url' => $upload_url,

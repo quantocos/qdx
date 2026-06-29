@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/banner.png" alt="Novamira" />
+  <img src="assets/banner.png" alt="QMCP" />
 </p>
 
 MCP server that gives AI agents full access to WordPress through PHP execution and filesystem operations.
 
-For documentation, visit [novamira.ai](https://novamira.ai).
+For documentation, visit [internal.quantocos.com](https://internal.quantocos.com).
 
 ## Contributing
 

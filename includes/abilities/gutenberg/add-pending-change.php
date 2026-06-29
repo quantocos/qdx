@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Abilities\Gutenberg;
+namespace QMCP\Abilities\Gutenberg;
 
 use WP_Error;
 use WP_Post;
@@ -14,11 +14,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/gutenberg-add-pending-change', [
-    'label' => __('Add Gutenberg Pending Change', domain: 'novamira'),
+wp_register_ability('qmcp/gutenberg-add-pending-change', [
+    'label' => __('Add Gutenberg Pending Change', domain: 'qmcp'),
     'description' => __(
         'Adds one replace-content target change to a draft Gutenberg pending batch, or auto-creates a draft batch when batch_id is omitted. Static/native blocks are finalized in a hidden editor iframe so registered third-party blocks can be serialized by their editor JavaScript. Queued changes are not live until gutenberg-enable-batch-finalization marks the batch ready and an open Block Editor Queue page completes it.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'gutenberg',
     'input_schema' => [
@@ -85,7 +85,7 @@ wp_register_ability('novamira/gutenberg-add-pending-change', [
         ],
     ],
     'execute_callback' => __NAMESPACE__ . '\\gutenberg_add_pending_change',
-    'permission_callback' => 'novamira_permission_callback',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
@@ -279,14 +279,14 @@ function gutenberg_pending_change_instruction(
 ): string {
     $dashboard_state =
         ($runtime['online'] ?? false) === true && ($runtime['can_finalize_batch'] ?? false) === true
-            ? 'The Block Editor Queue page is online; after you call novamira/gutenberg-enable-batch-finalization, it should pick up this batch automatically.'
+            ? 'The Block Editor Queue page is online; after you call qmcp/gutenberg-enable-batch-finalization, it should pick up this batch automatically.'
             : sprintf(
-                'The Block Editor Queue page is not ready for this batch yet. Ask the user to open %s and keep it open while you finish queueing; after you call novamira/gutenberg-enable-batch-finalization, use the returned instructions.',
+                'The Block Editor Queue page is not ready for this batch yet. Ask the user to open %s and keep it open while you finish queueing; after you call qmcp/gutenberg-enable-batch-finalization, use the returned instructions.',
                 finalizer_dashboard_url(),
             );
 
     return sprintf(
-        'Gutenberg batch #%d: %s now has a queued change for %s #%d. Continue adding changes, then call novamira/gutenberg-enable-batch-finalization. %s These queued changes are not live until finalization completes.',
+        'Gutenberg batch #%d: %s now has a queued change for %s #%d. Continue adding changes, then call qmcp/gutenberg-enable-batch-finalization. %s These queued changes are not live until finalization completes.',
         $batch->ID,
         batch_label($batch),
         $target_type,

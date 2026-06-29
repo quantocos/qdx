@@ -1,19 +1,19 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-use Novamira\Skills\Admin;
-use Novamira\Skills\Cpt;
+use QMCP\Skills\Admin;
+use QMCP\Skills\Cpt;
 
 if (!defined('ABSPATH')) {
     exit();
 }
 
 if (!Admin\current_user_can_manage()) {
-    wp_die(__('You do not have permission to edit skills.', domain: 'novamira'));
+    wp_die(__('You do not have permission to edit skills.', domain: 'qmcp'));
 }
 
 $skill_param = $_GET['skill'] ?? 'new';
@@ -32,7 +32,7 @@ if (!$is_new) {
     /** @var mixed $maybe_post */
     $maybe_post = get_post((int) $id_or_new);
     if (!$maybe_post instanceof \WP_Post || $maybe_post->post_type !== Cpt\POST_TYPE) {
-        wp_die(__('Skill not found.', domain: 'novamira'));
+        wp_die(__('Skill not found.', domain: 'qmcp'));
     }
 
     /** @var \WP_Post $post */
@@ -48,19 +48,19 @@ if (!$is_new) {
 
 $list_url = admin_url('admin.php?page=' . Admin\PAGE_SLUG);
 $action_url = admin_url('admin-post.php');
-$nonce_action = $is_new ? 'novamira_skill_create' : 'novamira_skill_update_' . $post_id;
-$form_action = $is_new ? 'novamira_skill_create' : 'novamira_skill_update';
+$nonce_action = $is_new ? 'qmcp_skill_create' : 'qmcp_skill_update_' . $post_id;
+$form_action = $is_new ? 'qmcp_skill_create' : 'qmcp_skill_update';
 
 $heading_title = match (true) {
-    $is_new => __('New skill', domain: 'novamira'),
+    $is_new => __('New skill', domain: 'qmcp'),
     $title !== '' => $title,
-    default => __('Untitled', domain: 'novamira'),
+    default => __('Untitled', domain: 'qmcp'),
 };
 ?>
-<?php novamira_render_admin_header(); ?>
-<div class="wrap novamira-skills-edit">
+<?php qmcp_render_admin_header(); ?>
+<div class="wrap qmcp-skills-edit">
     <h1>
-        <a href="<?php echo esc_url($list_url); ?>">← <?php esc_html_e('Skills', domain: 'novamira'); ?></a>
+        <a href="<?php echo esc_url($list_url); ?>">← <?php esc_html_e('Skills', domain: 'qmcp'); ?></a>
         / <?php echo esc_html($heading_title); ?>
     </h1>
 
@@ -71,131 +71,131 @@ $heading_title = match (true) {
             <input type="hidden" name="post_id" value="<?php echo (int) $post_id; ?>" />
         <?php endif; ?>
 
-        <div class="novamira-skills-edit-grid">
-            <div class="novamira-skills-edit-main">
-                <div class="novamira-skills-title-field">
+        <div class="qmcp-skills-edit-grid">
+            <div class="qmcp-skills-edit-main">
+                <div class="qmcp-skills-title-field">
                     <input
                         type="text"
                         name="title"
                         value="<?php echo esc_attr($title); ?>"
                         required
-                        placeholder="<?php esc_attr_e('untitled-skill', domain: 'novamira'); ?>"
-                        class="novamira-skills-title-input"
-                        aria-label="<?php esc_attr_e('Title', domain: 'novamira'); ?>"
+                        placeholder="<?php esc_attr_e('untitled-skill', domain: 'qmcp'); ?>"
+                        class="qmcp-skills-title-input"
+                        aria-label="<?php esc_attr_e('Title', domain: 'qmcp'); ?>"
                     />
                 </div>
-                <div class="novamira-skills-field">
+                <div class="qmcp-skills-field">
                     <label
-                        for="novamira-skills-description"
-                        class="novamira-skills-field-label"
-                    ><?php esc_html_e('Description', domain: 'novamira'); ?></label>
+                        for="qmcp-skills-description"
+                        class="qmcp-skills-field-label"
+                    ><?php esc_html_e('Description', domain: 'qmcp'); ?></label>
                     <textarea
                         name="description"
-                        id="novamira-skills-description"
+                        id="qmcp-skills-description"
                         rows="2"
                         required
                         class="large-text"
                         placeholder="<?php esc_attr_e(
                             'e.g. Builds a landing page from a brief, following the site\'s design system.',
-                            domain: 'novamira',
+                            domain: 'qmcp',
                         ); ?>"
                     ><?php echo esc_textarea($description); ?></textarea>
-                    <div class="novamira-skills-field-help">
+                    <div class="qmcp-skills-field-help">
                         <p><?php
 
                         printf(
                             /* translators: %s: emphasised word "when" */
-                            esc_html__('Describe %s to use this skill, not what it does or how.', domain: 'novamira'),
-                            '<strong>' . esc_html__('when', domain: 'novamira') . '</strong>',
+                            esc_html__('Describe %s to use this skill, not what it does or how.', domain: 'qmcp'),
+                            '<strong>' . esc_html__('when', domain: 'qmcp') . '</strong>',
                         );
                         ?></p>
-                        <ul class="novamira-skills-field-examples">
+                        <ul class="qmcp-skills-field-examples">
                             <li>
-                                <span class="novamira-skills-example-label"><?php
+                                <span class="qmcp-skills-example-label"><?php
 
-                                esc_html_e('Too vague', domain: 'novamira');
+                                esc_html_e('Too vague', domain: 'qmcp');
                                 ?></span>
-                                <span class="novamira-skills-example-text"><?php esc_html_e(
+                                <span class="qmcp-skills-example-text"><?php esc_html_e(
                                     'Helps with content.',
-                                    domain: 'novamira',
+                                    domain: 'qmcp',
                                 ); ?></span>
                             </li>
                             <li>
-                                <span class="novamira-skills-example-label is-better"><?php
+                                <span class="qmcp-skills-example-label is-better"><?php
 
-                                esc_html_e('Better', domain: 'novamira');
+                                esc_html_e('Better', domain: 'qmcp');
                                 ?></span>
-                                <span class="novamira-skills-example-text"><?php esc_html_e(
+                                <span class="qmcp-skills-example-text"><?php esc_html_e(
                                     'Builds a landing page from a brief, following the site\'s design system.',
-                                    domain: 'novamira',
+                                    domain: 'qmcp',
                                 ); ?></span>
                             </li>
                         </ul>
                     </div>
                 </div>
-                <div class="novamira-skills-field">
+                <div class="qmcp-skills-field">
                     <label
-                        for="novamira-skills-content"
-                        class="novamira-skills-field-label"
-                    ><?php esc_html_e('Body', domain: 'novamira'); ?></label>
-                    <div class="novamira-skills-md-toolbar" role="toolbar" aria-label="<?php
+                        for="qmcp-skills-content"
+                        class="qmcp-skills-field-label"
+                    ><?php esc_html_e('Body', domain: 'qmcp'); ?></label>
+                    <div class="qmcp-skills-md-toolbar" role="toolbar" aria-label="<?php
 
-                    esc_attr_e('Markdown formatting', domain: 'novamira');
+                    esc_attr_e('Markdown formatting', domain: 'qmcp');
                     ?>">
                         <button type="button" data-md="bold" title="<?php
 
-                        esc_attr_e('Bold', domain: 'novamira');
+                        esc_attr_e('Bold', domain: 'qmcp');
                         ?>"><strong>B</strong></button>
                         <button type="button" data-md="italic" title="<?php
 
-                        esc_attr_e('Italic', domain: 'novamira');
+                        esc_attr_e('Italic', domain: 'qmcp');
                         ?>"><em>I</em></button>
                         <button type="button" data-md="heading" title="<?php
 
-                        esc_attr_e('Heading', domain: 'novamira');
+                        esc_attr_e('Heading', domain: 'qmcp');
                         ?>">H</button>
                         <button type="button" data-md="list" title="<?php
 
-                        esc_attr_e('Bulleted list', domain: 'novamira');
+                        esc_attr_e('Bulleted list', domain: 'qmcp');
                         ?>">•</button>
                         <button type="button" data-md="code" title="<?php
 
-                        esc_attr_e('Inline code', domain: 'novamira');
+                        esc_attr_e('Inline code', domain: 'qmcp');
                         ?>"><code>&lt;/&gt;</code></button>
                         <button type="button" data-md="link" title="<?php
 
-                        esc_attr_e('Link', domain: 'novamira');
+                        esc_attr_e('Link', domain: 'qmcp');
                         ?>">🔗</button>
                     </div>
-                    <div class="novamira-skills-body-wrap">
+                    <div class="qmcp-skills-body-wrap">
                         <textarea
                             name="content"
-                            id="novamira-skills-content"
+                            id="qmcp-skills-content"
                             rows="20"
                             class="large-text code"
                         ><?php echo esc_textarea($content); ?></textarea>
                         <?php if ($is_new): ?>
                             <div
-                                class="novamira-skills-body-hint"
-                                data-novamira-skills-body-hint
+                                class="qmcp-skills-body-hint"
+                                data-qmcp-skills-body-hint
                                 aria-hidden="true"
                             >
                                 <p>
-                                    <span class="novamira-skills-body-hint-emoji">🤖</span>
+                                    <span class="qmcp-skills-body-hint-emoji">🤖</span>
                                     <strong><?php esc_html_e(
                                         'Pssst, you don\'t have to write this by hand.',
-                                        domain: 'novamira',
+                                        domain: 'qmcp',
                                     ); ?></strong>
                                 </p>
                                 <p><?php
 
                                 printf(
                                     /* translators: %s: example natural-language prompt */
-                                    esc_html__('Just say to your AI: %s', domain: 'novamira'),
+                                    esc_html__('Just say to your AI: %s', domain: 'qmcp'),
                                     '<em>“'
                                     . esc_html__(
-                                        'Create a Novamira skill that builds landing pages from a brief.',
-                                        domain: 'novamira',
+                                        'Create a QMCP skill that builds landing pages from a brief.',
+                                        domain: 'qmcp',
                                     )
                                     . '”</em>',
                                 );
@@ -206,46 +206,46 @@ $heading_title = match (true) {
                 </div>
             </div>
 
-            <div class="novamira-skills-edit-sidebar">
-                <h2><?php esc_html_e('Settings', domain: 'novamira'); ?></h2>
-                <p class="novamira-skills-checkbox-row">
+            <div class="qmcp-skills-edit-sidebar">
+                <h2><?php esc_html_e('Settings', domain: 'qmcp'); ?></h2>
+                <p class="qmcp-skills-checkbox-row">
                     <label>
                         <input type="checkbox" name="enable_agentic" value="1" <?php checked($enable_agentic); ?> />
-                        <strong><?php esc_html_e('AI uses it automatically', domain: 'novamira'); ?></strong>
+                        <strong><?php esc_html_e('AI uses it automatically', domain: 'qmcp'); ?></strong>
                     </label>
                     <small class="description"><?php esc_html_e(
                         'The AI discovers this skill from its description and runs it when the task matches.',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     ); ?></small>
                 </p>
-                <p class="novamira-skills-checkbox-row">
+                <p class="qmcp-skills-checkbox-row">
                     <label>
                         <input type="checkbox" name="enable_prompt" value="1" <?php checked($enable_prompt); ?> />
-                        <strong><?php esc_html_e('You can invoke it manually', domain: 'novamira'); ?></strong>
+                        <strong><?php esc_html_e('You can invoke it manually', domain: 'qmcp'); ?></strong>
                     </label>
                     <small class="description"><?php esc_html_e(
                         'Lets you call this skill directly from your AI client, instead of waiting for the AI to pick it.',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     ); ?></small>
                 </p>
-                <div class="novamira-skills-save-row">
-                    <label for="novamira-skills-status" class="screen-reader-text"><?php
+                <div class="qmcp-skills-save-row">
+                    <label for="qmcp-skills-status" class="screen-reader-text"><?php
 
-                    esc_html_e('Status', domain: 'novamira');
+                    esc_html_e('Status', domain: 'qmcp');
                     ?></label>
-                    <select id="novamira-skills-status" name="status">
+                    <select id="qmcp-skills-status" name="status">
                         <option value="publish" <?php selected($enabled, current: true); ?>><?php
 
-                        esc_html_e('Enabled', domain: 'novamira');
+                        esc_html_e('Enabled', domain: 'qmcp');
                         ?></option>
                         <option value="draft" <?php selected($enabled, current: false); ?>><?php
 
-                        esc_html_e('Disabled', domain: 'novamira');
+                        esc_html_e('Disabled', domain: 'qmcp');
                         ?></option>
                     </select>
                     <button type="submit" class="button button-primary"><?php esc_html_e(
                         'Save',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     ); ?></button>
                 </div>
             </div>
@@ -256,7 +256,7 @@ $heading_title = match (true) {
 (function () {
     // Body placeholder — visible only when content is empty.
     function wireBodyHint(cm) {
-        var hint = document.querySelector('[data-novamira-skills-body-hint]');
+        var hint = document.querySelector('[data-qmcp-skills-body-hint]');
         if (!hint || !cm) {
             return;
         }
@@ -298,9 +298,9 @@ $heading_title = match (true) {
 
     // Markdown toolbar — wraps the current selection (or inserts a
     // template) into the CodeMirror instance exposed as
-    // window.novamiraSkillsEditor.
+    // window.qmcpSkillsEditor.
     function wireToolbar(cm) {
-        var toolbar = document.querySelector('.novamira-skills-md-toolbar');
+        var toolbar = document.querySelector('.qmcp-skills-md-toolbar');
         if (!toolbar || !cm) {
             return;
         }
@@ -360,11 +360,11 @@ $heading_title = match (true) {
         wireBodyHint(cm);
     }
 
-    if (window.novamiraSkillsEditor) {
-        wireBodyExtras(window.novamiraSkillsEditor);
+    if (window.qmcpSkillsEditor) {
+        wireBodyExtras(window.qmcpSkillsEditor);
     } else {
-        window.addEventListener('novamira-skills-editor-ready', function () {
-            wireBodyExtras(window.novamiraSkillsEditor);
+        window.addEventListener('qmcp-skills-editor-ready', function () {
+            wireBodyExtras(window.qmcpSkillsEditor);
         });
     }
 })();

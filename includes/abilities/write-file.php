@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/write-file', [
-    'label' => __('Write File', domain: 'novamira'),
+wp_register_ability('qmcp/write-file', [
+    'label' => __('Write File', domain: 'qmcp'),
     'description' => __(
-        'Writes content to a file on the server filesystem. PHP files (*.php) and PHP execution control files can ONLY be written to the sandbox directory (wp-content/novamira-sandbox/). Other non-PHP files can intentionally go anywhere under ABSPATH. The sandbox is for loading and crash recovery of generated PHP, not security isolation for all filesystem writes. Supports both UTF-8 text and base64-encoded binary content. Automatically creates parent directories when needed.',
-        domain: 'novamira',
+        'Writes content to a file on the server filesystem. PHP files (*.php) and PHP execution control files can ONLY be written to the sandbox directory (wp-content/qmcp-sandbox/). Other non-PHP files can intentionally go anywhere under ABSPATH. The sandbox is for loading and crash recovery of generated PHP, not security isolation for all filesystem writes. Supports both UTF-8 text and base64-encoded binary content. Automatically creates parent directories when needed.',
+        domain: 'qmcp',
     ),
     'category' => 'filesystem',
     'input_schema' => [
@@ -70,16 +70,16 @@ wp_register_ability('novamira/write-file', [
             'size' => ['type' => 'integer', 'description' => 'Final file size in bytes.'],
         ],
     ],
-    'execute_callback' => 'novamira_write_file',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_write_file',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
         'annotations' => [
             'instructions' => implode("\n", [
                 'PHP FILE SANDBOX:',
-                '- PHP files (*.php) and PHP execution control files can ONLY be written to: wp-content/novamira-sandbox/',
-                '- Use a path like "wp-content/novamira-sandbox/my-feature.php"',
+                '- PHP files (*.php) and PHP execution control files can ONLY be written to: wp-content/qmcp-sandbox/',
+                '- Use a path like "wp-content/qmcp-sandbox/my-feature.php"',
                 '- Other non-PHP files can intentionally be written anywhere under ABSPATH.',
                 '- The sandbox is not security isolation for all filesystem writes; it is for generated PHP loading and crash recovery.',
                 '- Sandbox plugins are loaded by a mu-plugin loader on every request.',
@@ -88,7 +88,7 @@ wp_register_ability('novamira/write-file', [
                 '- If a sandbox plugin causes a fatal error, the loader auto-detects the crash',
                 '  and enters safe mode on the next request. All sandbox plugins are skipped.',
                 '- In safe mode, MCP still works. You can read, fix, or delete the broken file.',
-                '- After fixing, delete the file "wp-content/novamira-sandbox/.crashed"',
+                '- After fixing, delete the file "wp-content/qmcp-sandbox/.crashed"',
                 '  to exit safe mode and resume loading sandbox plugins.',
                 '- If MCP suddenly stops responding after you wrote a PHP file, wait — the next',
                 '  request will auto-recover into safe mode and MCP will be available again.',
@@ -107,7 +107,7 @@ wp_register_ability('novamira/write-file', [
  * @param string $encoding Encoding type ('utf-8' or 'base64').
  * @return string|WP_Error Decoded content or WP_Error on failure.
  */
-function novamira_decode_write_content(string $content, string $encoding): string|WP_Error
+function qmcp_decode_write_content(string $content, string $encoding): string|WP_Error
 {
     if ($encoding === 'base64') {
         $decoded = base64_decode(string: $content, strict: true);
@@ -127,9 +127,9 @@ function novamira_decode_write_content(string $content, string $encoding): strin
  * @param array $input Input with 'path', 'content', optional 'encoding', 'mode', 'create_directories'.
  * @return array|WP_Error
  */
-function novamira_write_file($input)
+function qmcp_write_file($input)
 {
-    $resolved = novamira_resolve_path(path: (string) $input['path'], must_exist: false);
+    $resolved = qmcp_resolve_path(path: (string) $input['path'], must_exist: false);
     if (is_wp_error($resolved)) {
         return $resolved;
     }
@@ -138,17 +138,17 @@ function novamira_write_file($input)
     $mode = (string) ($input['mode'] ?? 'overwrite');
     $create_directories = ($input['create_directories'] ?? true) !== false;
 
-    $symlink_error = novamira_reject_final_path_symlink($resolved);
+    $symlink_error = qmcp_reject_final_path_symlink($resolved);
     if (is_wp_error($symlink_error)) {
         return $symlink_error;
     }
 
-    $sandbox_error = novamira_check_php_execution_sandbox($resolved);
+    $sandbox_error = qmcp_check_php_execution_sandbox($resolved);
     if (is_wp_error($sandbox_error)) {
         return $sandbox_error;
     }
 
-    $content = novamira_decode_write_content((string) $input['content'], $encoding);
+    $content = qmcp_decode_write_content((string) $input['content'], $encoding);
     if (is_wp_error($content)) {
         return $content;
     }
@@ -160,7 +160,7 @@ function novamira_write_file($input)
         return new WP_Error('directory_not_found', sprintf('Parent directory does not exist: %s', $parent_dir));
     }
 
-    $directories_created = novamira_ensure_parent_dir($parent_dir);
+    $directories_created = qmcp_ensure_parent_dir($parent_dir);
     if (is_wp_error($directories_created)) {
         return $directories_created;
     }

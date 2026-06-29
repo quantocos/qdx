@@ -1,11 +1,11 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
-namespace Novamira\Context;
+namespace QMCP\Context;
 
 if (!defined('ABSPATH')) {
     exit();
@@ -13,23 +13,23 @@ if (!defined('ABSPATH')) {
 
 /**
  * Admin page for site-level context shown to connected agents. The saved
- * content is prepended to the Novamira discover-abilities instructions, while
+ * content is prepended to the QMCP discover-abilities instructions, while
  * the read-only preview shows the system instructions without that user layer.
  */
 
-const INSTRUCTIONS_ENABLED_OPTION = 'novamira_instructions_enabled';
+const INSTRUCTIONS_ENABLED_OPTION = 'qmcp_instructions_enabled';
 
-const INSTRUCTIONS_CONTENT_OPTION = 'novamira_instructions_content';
+const INSTRUCTIONS_CONTENT_OPTION = 'qmcp_instructions_content';
 
 const LEGACY_PRO_INSTRUCTIONS_ENABLED_OPTION = 'nvp_instructions_enabled';
 
 const LEGACY_PRO_INSTRUCTIONS_CONTENT_OPTION = 'nvp_instructions_content';
 
-const OPTION_MISSING = '__novamira_option_missing__';
+const OPTION_MISSING = '__qmcp_option_missing__';
 
 function context_page_slug(): string
 {
-    return 'novamira-context';
+    return 'qmcp-context';
 }
 
 /** @param array<string, scalar> $query */
@@ -90,8 +90,8 @@ function instructions_update_content(string $content): void
 function legacy_pro_context_loaded(): bool
 {
     return (
-        function_exists('\\Novamira\\Pro\\instructions_get_content')
-        && function_exists('\\Novamira\\Pro\\instructions_is_enabled')
+        function_exists('\\QMCP\\Pro\\instructions_get_content')
+        && function_exists('\\QMCP\\Pro\\instructions_is_enabled')
     );
 }
 
@@ -153,11 +153,11 @@ function instructions_post_string(string $key): string
 
 function register_context_menu(): void
 {
-    if (!defined('NOVAMIRA_VERSION')) {
+    if (!defined('QMCP_VERSION')) {
         return;
     }
 
-    // Stay out while a Novamira Pro that still manages custom instructions is
+    // Stay out while a QMCP Pro that still manages custom instructions is
     // active: that Pro owns the instructions UI (its "Memory & Instructions"
     // page) until it is removed or updated to a version that hands context to
     // the base. The base then takes over automatically — see
@@ -167,10 +167,10 @@ function register_context_menu(): void
     }
 
     add_submenu_page(
-        parent_slug: 'novamira-connect',
-        page_title: __('Novamira Context', domain: 'novamira'),
-        menu_title: __('Context', domain: 'novamira'),
-        capability: \novamira_manage_capability(),
+        parent_slug: 'qmcp-connect',
+        page_title: __('QMCP Context', domain: 'qmcp'),
+        menu_title: __('Context', domain: 'qmcp'),
+        capability: \qmcp_manage_capability(),
         menu_slug: context_page_slug(),
         callback: __NAMESPACE__ . '\\render_context_page',
     );
@@ -183,15 +183,15 @@ function context_handle_post(): ?array
         return null;
     }
 
-    $action = instructions_post_string('novamira_context_action');
+    $action = instructions_post_string('qmcp_context_action');
     if (!in_array($action, ['toggle_context', 'save_context'], strict: true)) {
         return null;
     }
 
-    check_admin_referer('novamira_context');
+    check_admin_referer('qmcp_context');
 
-    if (!\novamira_current_user_can_manage()) {
-        wp_die(esc_html__('You are not allowed to manage context.', domain: 'novamira'));
+    if (!\qmcp_current_user_can_manage()) {
+        wp_die(esc_html__('You are not allowed to manage context.', domain: 'qmcp'));
     }
 
     if ($action === 'toggle_context') {
@@ -213,8 +213,8 @@ function instructions_handle_toggle(): array
     return [
         'type' => 'success',
         'message' => $enable
-            ? __('User context enabled for agents.', domain: 'novamira')
-            : __('User context disabled for agents. Content is kept.', domain: 'novamira'),
+            ? __('User context enabled for agents.', domain: 'qmcp')
+            : __('User context disabled for agents. Content is kept.', domain: 'qmcp'),
     ];
 }
 
@@ -226,22 +226,22 @@ function instructions_handle_save(): array
 
     return [
         'type' => 'success',
-        'message' => __('User context saved.', domain: 'novamira'),
+        'message' => __('User context saved.', domain: 'qmcp'),
     ];
 }
 
 function context_system_instructions_preview(): string
 {
-    if (!function_exists('novamira_build_server_instructions')) {
-        return __('System instructions are unavailable until the base Novamira plugin has loaded.', domain: 'novamira');
+    if (!function_exists('qmcp_build_server_instructions')) {
+        return __('System instructions are unavailable until the base QMCP plugin has loaded.', domain: 'qmcp');
     }
 
     $previous = instructions_custom_injection_suppression_state(action: 'suppress');
 
     try {
         return (string) apply_filters(
-            'novamira_discover_abilities_instructions',
-            \novamira_build_server_instructions(),
+            'qmcp_discover_abilities_instructions',
+            \qmcp_build_server_instructions(),
         );
     } finally {
         instructions_custom_injection_suppression_state(action: $previous ? 'restore_enabled' : 'restore_disabled');
@@ -269,31 +269,31 @@ function context_system_instructions_excerpt(string $instructions, int $line_cou
 
 function render_context_page(): void
 {
-    if (!\novamira_current_user_can_manage()) {
+    if (!\qmcp_current_user_can_manage()) {
         return;
     }
 
     $notice = context_handle_post();
 
-    if (function_exists('novamira_render_admin_header')) {
-        novamira_render_admin_header();
+    if (function_exists('qmcp_render_admin_header')) {
+        qmcp_render_admin_header();
     }
 
     ?>
     <div class="wrap">
-        <h1 class="wp-heading-inline"><?php esc_html_e('Context', domain: 'novamira'); ?></h1>
+        <h1 class="wp-heading-inline"><?php esc_html_e('Context', domain: 'qmcp'); ?></h1>
         <hr class="wp-header-end">
 
-        <p class="description novamira-context-intro"><?php esc_html_e(
+        <p class="description qmcp-context-intro"><?php esc_html_e(
             'Review the system instructions connected agents receive, then add site-specific context that should apply in every conversation.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ); ?></p>
 
         <?php render_context_notice($notice); ?>
         <?php render_context_styles(); ?>
         <?php render_context_system_section(); ?>
         <?php render_user_context_section(); ?>
-        <?php do_action('novamira_context_page_sections'); ?>
+        <?php do_action('qmcp_context_page_sections'); ?>
     </div>
     <?php
 }
@@ -301,26 +301,26 @@ function render_context_page(): void
 function render_context_styles(): void
 { ?>
     <style>
-        .novamira-context-intro { margin-top:8px; max-width:800px; }
-        .novamira-context-section { margin-top:24px; max-width:1100px; }
-        .novamira-context-section h2 { margin-bottom:4px; font-size:16px; }
-        .novamira-context-panel { background:#fff; border:1px solid #dcdcde; border-radius:12px; padding:16px 20px; margin-top:12px; }
-        .novamira-context-status { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-        .novamira-context-status .status-text { display:flex; align-items:center; gap:10px; }
-        .novamira-context-status .status-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-weight:600; font-size:12px; }
-        .novamira-context-status .status-pill.is-on { background:#edf7ed; color:#0a5c1b; }
-        .novamira-context-status .status-pill.is-off { background:#fcf0f1; color:#8a2424; }
-        .novamira-context-status .status-hint { color:#50575e; margin:6px 0 0; max-width:680px; }
-        .novamira-system-box summary { cursor:pointer; font-weight:600; }
-        .novamira-system-preview-wrap { position:relative; margin-top:12px; }
-        .novamira-system-preview { box-sizing:border-box; width:100%; max-height:none; overflow:auto; margin:0; padding:14px 16px; background:#f6f7f7; border:1px solid #dcdcde; border-radius:8px; white-space:pre-wrap; font-family:ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size:12px; line-height:1.55; }
-        .novamira-system-preview.is-excerpt { margin-top:12px; }
-        .novamira-system-details[open] + .novamira-system-preview.is-excerpt { display:none; }
-        .novamira-context-guidance { margin-top:12px; color:#1d2327; }
-        .novamira-context-guidance ul { list-style:disc; margin-left:20px; max-width:780px; }
-        .novamira-context-guidance li { margin:4px 0; }
-        .novamira-context-form { margin-top:12px; }
-        .novamira-context-form textarea { font-family:ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size:13px; }
+        .qmcp-context-intro { margin-top:8px; max-width:800px; }
+        .qmcp-context-section { margin-top:24px; max-width:1100px; }
+        .qmcp-context-section h2 { margin-bottom:4px; font-size:16px; }
+        .qmcp-context-panel { background:#fff; border:1px solid #dcdcde; border-radius:12px; padding:16px 20px; margin-top:12px; }
+        .qmcp-context-status { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+        .qmcp-context-status .status-text { display:flex; align-items:center; gap:10px; }
+        .qmcp-context-status .status-pill { display:inline-flex; align-items:center; gap:6px; padding:4px 12px; border-radius:999px; font-weight:600; font-size:12px; }
+        .qmcp-context-status .status-pill.is-on { background:#edf7ed; color:#0a5c1b; }
+        .qmcp-context-status .status-pill.is-off { background:#fcf0f1; color:#8a2424; }
+        .qmcp-context-status .status-hint { color:#50575e; margin:6px 0 0; max-width:680px; }
+        .qmcp-system-box summary { cursor:pointer; font-weight:600; }
+        .qmcp-system-preview-wrap { position:relative; margin-top:12px; }
+        .qmcp-system-preview { box-sizing:border-box; width:100%; max-height:none; overflow:auto; margin:0; padding:14px 16px; background:#f6f7f7; border:1px solid #dcdcde; border-radius:8px; white-space:pre-wrap; font-family:ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size:12px; line-height:1.55; }
+        .qmcp-system-preview.is-excerpt { margin-top:12px; }
+        .qmcp-system-details[open] + .qmcp-system-preview.is-excerpt { display:none; }
+        .qmcp-context-guidance { margin-top:12px; color:#1d2327; }
+        .qmcp-context-guidance ul { list-style:disc; margin-left:20px; max-width:780px; }
+        .qmcp-context-guidance li { margin:4px 0; }
+        .qmcp-context-form { margin-top:12px; }
+        .qmcp-context-form textarea { font-family:ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace; font-size:13px; }
     </style>
     <?php }
 
@@ -329,23 +329,23 @@ function render_context_system_section(): void
     $preview = context_system_instructions_preview();
     $excerpt = context_system_instructions_excerpt($preview);
     ?>
-    <section class="novamira-context-section" aria-labelledby="novamira-system-context-heading">
-        <h2 id="novamira-system-context-heading"><?php esc_html_e('System context', domain: 'novamira'); ?></h2>
+    <section class="qmcp-context-section" aria-labelledby="qmcp-system-context-heading">
+        <h2 id="qmcp-system-context-heading"><?php esc_html_e('System context', domain: 'qmcp'); ?></h2>
         <p class="description"><?php esc_html_e(
-            'Read-only instructions Novamira generates for this site, adapting them to the plugins you have active. Shown here for visibility and not editable from this page.',
-            domain: 'novamira',
+            'Read-only instructions QMCP generates for this site, adapting them to the plugins you have active. Shown here for visibility and not editable from this page.',
+            domain: 'qmcp',
         ); ?></p>
 
-        <div class="novamira-context-panel novamira-system-box">
-            <details class="novamira-system-details">
-                <summary><?php esc_html_e('Show full system context', domain: 'novamira'); ?></summary>
-                <div class="novamira-system-preview-wrap" aria-label="<?php echo
-                    esc_attr__('Read-only system context preview', domain: 'novamira')
+        <div class="qmcp-context-panel qmcp-system-box">
+            <details class="qmcp-system-details">
+                <summary><?php esc_html_e('Show full system context', domain: 'qmcp'); ?></summary>
+                <div class="qmcp-system-preview-wrap" aria-label="<?php echo
+                    esc_attr__('Read-only system context preview', domain: 'qmcp')
                 ; ?>">
-                    <pre class="novamira-system-preview is-full"><?php echo esc_html($preview); ?></pre>
+                    <pre class="qmcp-system-preview is-full"><?php echo esc_html($preview); ?></pre>
                 </div>
             </details>
-            <pre class="novamira-system-preview is-excerpt"><?php echo esc_html($excerpt); ?></pre>
+            <pre class="qmcp-system-preview is-excerpt"><?php echo esc_html($excerpt); ?></pre>
         </div>
     </section>
     <?php
@@ -357,30 +357,30 @@ function render_user_context_section(): void
     $content = instructions_get_content();
     $submit_value = $is_enabled ? '0' : '1';
     $toggle_label = $is_enabled
-        ? __('Disable user context', domain: 'novamira')
-        : __('Enable user context', domain: 'novamira');
+        ? __('Disable user context', domain: 'qmcp')
+        : __('Enable user context', domain: 'qmcp');
     $toggle_class = $is_enabled ? 'button button-secondary' : 'button button-primary';
     $status_class = $is_enabled ? 'is-on' : 'is-off';
-    $status_label = $is_enabled ? __('On', domain: 'novamira') : __('Off', domain: 'novamira');
+    $status_label = $is_enabled ? __('On', domain: 'qmcp') : __('Off', domain: 'qmcp');
     $hint = $is_enabled
-        ? __('User-added context is prepended to the system context shown to agents.', domain: 'novamira')
+        ? __('User-added context is prepended to the system context shown to agents.', domain: 'qmcp')
         : __(
             'User-added context is hidden from agents. Content stays in place and is used again when you re-enable.',
-            domain: 'novamira',
+            domain: 'qmcp',
         );
     $form_url = context_page_url();
     ?>
-    <section class="novamira-context-section" aria-labelledby="novamira-user-context-heading">
-        <h2 id="novamira-user-context-heading"><?php esc_html_e('User context', domain: 'novamira'); ?></h2>
+    <section class="qmcp-context-section" aria-labelledby="qmcp-user-context-heading">
+        <h2 id="qmcp-user-context-heading"><?php esc_html_e('User context', domain: 'qmcp'); ?></h2>
         <p class="description"><?php esc_html_e(
             'Additional instructions provided by this site owner for all connected agents.',
-            domain: 'novamira',
+            domain: 'qmcp',
         ); ?></p>
 
-        <div class="novamira-context-panel novamira-context-status">
+        <div class="qmcp-context-panel qmcp-context-status">
             <div>
                 <div class="status-text">
-                    <strong><?php esc_html_e('User context:', domain: 'novamira'); ?></strong>
+                    <strong><?php esc_html_e('User context:', domain: 'qmcp'); ?></strong>
                     <span class="status-pill <?php echo esc_attr($status_class); ?>"><?php
 
                     echo esc_html($status_label); ?></span>
@@ -388,8 +388,8 @@ function render_user_context_section(): void
                 <p class="status-hint"><?php echo esc_html($hint); ?></p>
             </div>
             <form method="post" action="<?php echo esc_url($form_url); ?>">
-                <?php wp_nonce_field('novamira_context'); ?>
-                <input type="hidden" name="novamira_context_action" value="toggle_context">
+                <?php wp_nonce_field('qmcp_context'); ?>
+                <input type="hidden" name="qmcp_context_action" value="toggle_context">
                 <input type="hidden" name="instructions_enabled" value="<?php echo esc_attr($submit_value); ?>">
                 <button type="submit" class="<?php echo esc_attr($toggle_class); ?>"><?php echo
                     esc_html($toggle_label)
@@ -397,33 +397,33 @@ function render_user_context_section(): void
             </form>
         </div>
 
-        <div class="novamira-context-panel novamira-context-guidance">
+        <div class="qmcp-context-panel qmcp-context-guidance">
             <p style="margin-top:0;"><?php esc_html_e(
                 'Stable context agents should apply on this site without asking again.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p>
             <ul>
                 <li><?php esc_html_e(
                     'Site goals, brand voice, audience, and naming conventions.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></li>
                 <li><?php esc_html_e(
                     'Constraints: what to avoid, what needs approval, and preferred workflows.',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></li>
             </ul>
             <p style="margin-bottom:0;"><?php esc_html_e(
                 'No passwords, API keys, private data, or one-off notes. Keep it stable and site-wide.',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></p>
         </div>
 
-        <form method="post" action="<?php echo esc_url($form_url); ?>" class="novamira-context-form">
-            <?php wp_nonce_field('novamira_context'); ?>
-            <input type="hidden" name="novamira_context_action" value="save_context">
+        <form method="post" action="<?php echo esc_url($form_url); ?>" class="qmcp-context-form">
+            <?php wp_nonce_field('qmcp_context'); ?>
+            <input type="hidden" name="qmcp_context_action" value="save_context">
             <label for="instructions_content" class="screen-reader-text"><?php esc_html_e(
                 'User context',
-                domain: 'novamira',
+                domain: 'qmcp',
             ); ?></label>
             <textarea
                 id="instructions_content"
@@ -433,14 +433,14 @@ function render_user_context_section(): void
                 placeholder="<?php echo
                     esc_attr__(
                         'Write site-level context for connected agents. Markdown is supported.',
-                        domain: 'novamira',
+                        domain: 'qmcp',
                     )
                 ; ?>"
             ><?php echo esc_textarea($content); ?></textarea>
             <p style="margin-top:8px;">
                 <button type="submit" class="button button-primary"><?php esc_html_e(
                     'Save context',
-                    domain: 'novamira',
+                    domain: 'qmcp',
                 ); ?></button>
             </p>
         </form>

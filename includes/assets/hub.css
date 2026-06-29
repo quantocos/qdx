@@ -2,11 +2,11 @@
  * Abilities Hub admin styles. Mirrors Skills and Sandbox: collapsible card
  * sections, compact rows, restrained pills, and hover-revealed row actions.
  *
- * Design tokens are scoped to .novamira-hub so they cascade to every section
+ * Design tokens are scoped to .qmcp-hub so they cascade to every section
  * without leaking into the rest of wp-admin.
  */
 
-.novamira-hub {
+.qmcp-hub {
     /* Text */
     --nm-text: #1d2327;
     --nm-text-soft: #646970;
@@ -58,7 +58,7 @@
     --nm-transition: 120ms ease;
 }
 
-.novamira-hub .wrap-title {
+.qmcp-hub .wrap-title {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
@@ -66,20 +66,20 @@
     margin: var(--nm-space-3) 0 20px;
 }
 
-.novamira-hub .wrap-title h1 {
+.qmcp-hub .wrap-title h1 {
     margin: 0;
     font-size: 23px;
     font-weight: 400;
     color: var(--nm-text);
 }
 
-.novamira-hub .wrap-title .description {
+.qmcp-hub .wrap-title .description {
     max-width: 1200px;
     margin: var(--nm-space-2) 0 0;
     color: var(--nm-text-soft);
 }
 
-.novamira-hub-section {
+.qmcp-hub-section {
     background: var(--nm-bg);
     border: 1px solid var(--nm-border);
     border-radius: var(--nm-radius-lg);
@@ -88,8 +88,8 @@
     margin-bottom: 20px;
 }
 
-/* Boundary between Novamira's abilities and the other plugins' groups. */
-.novamira-hub-divider {
+/* Boundary between QMCP's abilities and the other plugins' groups. */
+.qmcp-hub-divider {
     display: flex;
     align-items: center;
     gap: var(--nm-space-3);
@@ -102,7 +102,7 @@
     color: var(--nm-muted-2);
 }
 
-.novamira-hub-divider::after {
+.qmcp-hub-divider::after {
     content: "";
     flex: 1;
     height: 1px;
@@ -110,7 +110,7 @@
 }
 
 /* Provider header (group level) */
-.novamira-hub-header {
+.qmcp-hub-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -121,20 +121,20 @@
     list-style: none;
 }
 
-.novamira-hub-header::-webkit-details-marker {
+.qmcp-hub-header::-webkit-details-marker {
     display: none;
 }
 
-.novamira-hub-header:hover {
+.qmcp-hub-header:hover {
     background: var(--nm-bg-hover);
 }
 
-.novamira-hub-header:focus-visible {
+.qmcp-hub-header:focus-visible {
     outline: 2px solid var(--nm-focus);
     outline-offset: -2px;
 }
 
-.novamira-hub-header::after {
+.qmcp-hub-header::after {
     content: "";
     flex: none;
     width: 7px;
@@ -146,15 +146,15 @@
     transition: transform var(--nm-transition);
 }
 
-.novamira-hub-section[open] > .novamira-hub-header::after {
+.qmcp-hub-section[open] > .qmcp-hub-header::after {
     transform: rotate(45deg);
 }
 
-.novamira-hub-section:not([open]) > .novamira-hub-header {
+.qmcp-hub-section:not([open]) > .qmcp-hub-header {
     border-bottom: none;
 }
 
-.novamira-hub-header h2 {
+.qmcp-hub-header h2 {
     margin: 0 auto 0 0;
     font-size: 15px;
     font-weight: 600;
@@ -162,7 +162,7 @@
     letter-spacing: -0.01em;
 }
 
-.novamira-hub-header h2 .count {
+.qmcp-hub-header h2 .count {
     margin-left: var(--nm-space-2);
     color: var(--nm-muted-2);
     font-weight: 400;
@@ -170,15 +170,15 @@
 }
 
 /* Category sub-section */
-.novamira-hub-subsection {
+.qmcp-hub-subsection {
     border-top: 1px solid var(--nm-border-faint);
 }
 
-.novamira-hub-subsection:first-of-type {
+.qmcp-hub-subsection:first-of-type {
     border-top: none;
 }
 
-.novamira-hub-subheader {
+.qmcp-hub-subheader {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -189,20 +189,20 @@
     list-style: none;
 }
 
-.novamira-hub-subheader::-webkit-details-marker {
+.qmcp-hub-subheader::-webkit-details-marker {
     display: none;
 }
 
-.novamira-hub-subheader:hover {
+.qmcp-hub-subheader:hover {
     background: var(--nm-cat-hover);
 }
 
-.novamira-hub-subheader:focus-visible {
+.qmcp-hub-subheader:focus-visible {
     outline: 2px solid var(--nm-focus);
     outline-offset: -2px;
 }
 
-.novamira-hub-subheader h3 {
+.qmcp-hub-subheader h3 {
     margin: 0 auto 0 0;
     font-size: 12px;
     font-weight: 600;
@@ -211,7 +211,7 @@
     color: var(--nm-muted-2);
 }
 
-.novamira-hub-subheader h3 .count {
+.qmcp-hub-subheader h3 .count {
     margin-left: var(--nm-space-2);
     font-weight: 400;
     text-transform: none;
@@ -219,7 +219,7 @@
     color: var(--nm-muted-3);
 }
 
-.novamira-hub-subheader::after {
+.qmcp-hub-subheader::after {
     content: "";
     flex: none;
     width: 6px;
@@ -231,14 +231,14 @@
     transition: transform var(--nm-transition);
 }
 
-.novamira-hub-subsection[open] > .novamira-hub-subheader::after {
+.qmcp-hub-subsection[open] > .qmcp-hub-subheader::after {
     transform: rotate(45deg);
 }
 
 /* "All disabled" pill in a provider/category header. The base .pill rules are
  * scoped to row pill containers, so the header variant is styled on its own. */
-.novamira-hub-header h2 .novamira-hub-alloff,
-.novamira-hub-subheader h3 .novamira-hub-alloff {
+.qmcp-hub-header h2 .qmcp-hub-alloff,
+.qmcp-hub-subheader h3 .qmcp-hub-alloff {
     margin-left: var(--nm-space-2);
     padding: 2px var(--nm-space-2);
     border-radius: var(--nm-radius-sm);
@@ -254,22 +254,22 @@
 
 /* Select-all checkbox in section headers. The heading takes the auto margin so
  * the chevron stays pinned right while checkbox + title group on the left. */
-.novamira-hub-select-all {
+.qmcp-hub-select-all {
     display: flex;
     align-items: center;
     margin: 0 var(--nm-space-3) 0 0;
 }
 
-.novamira-hub-select-all input[type="checkbox"] {
+.qmcp-hub-select-all input[type="checkbox"] {
     margin: 0;
 }
 
 /* Rows */
-.novamira-hub-rows {
+.qmcp-hub-rows {
     display: block;
 }
 
-.novamira-hub-row {
+.qmcp-hub-row {
     display: grid;
     grid-template-columns: 28px minmax(0, 1fr) max-content max-content;
     align-items: center;
@@ -282,52 +282,52 @@
 
 /* Only an expanded row needs its controls pinned to the top, next to the slug;
  * collapsed rows (the common case) keep everything vertically centered. */
-.novamira-hub-row:has(.novamira-hub-main[open]) {
+.qmcp-hub-row:has(.qmcp-hub-main[open]) {
     align-items: start;
 }
 
-.novamira-hub-row:last-child {
+.qmcp-hub-row:last-child {
     border-bottom: none;
 }
 
 /* Zebra striping (restarts inside each category). The stripe is far lighter
  * than the category bar so rows never read as headers; hover steps darker
  * still, staying visible over both white and striped rows. */
-.novamira-hub-row:nth-child(even) {
+.qmcp-hub-row:nth-child(even) {
     background: var(--nm-row-stripe);
 }
 
-.novamira-hub-row:hover {
+.qmcp-hub-row:hover {
     background: var(--nm-row-hover);
 }
 
-.novamira-hub-row.is-off .novamira-hub-main .slug,
-.novamira-hub-row.is-off .novamira-hub-main .desc {
+.qmcp-hub-row.is-off .qmcp-hub-main .slug,
+.qmcp-hub-row.is-off .qmcp-hub-main .desc {
     color: var(--nm-muted-3);
 }
 
 /* While an AJAX toggle is in flight, dim the row and block further clicks. */
-.novamira-hub-row.is-busy {
+.qmcp-hub-row.is-busy {
     opacity: 0.6;
     pointer-events: none;
 }
 
-.novamira-hub-select {
+.qmcp-hub-select {
     display: flex;
     align-items: center;
     margin: 0;
 }
 
-.novamira-hub-select input[type="checkbox"] {
+.qmcp-hub-select input[type="checkbox"] {
     margin: 0;
 }
 
-.novamira-hub-main {
+.qmcp-hub-main {
     min-width: 0;
 }
 
-.novamira-hub-main--plain,
-.novamira-hub-summary {
+.qmcp-hub-main--plain,
+.qmcp-hub-summary {
     display: flex;
     align-items: baseline;
     gap: var(--nm-space-2);
@@ -335,36 +335,36 @@
     min-width: 0;
 }
 
-.novamira-hub-summary {
+.qmcp-hub-summary {
     cursor: pointer;
     user-select: none;
     list-style: none;
 }
 
-.novamira-hub-summary::-webkit-details-marker {
+.qmcp-hub-summary::-webkit-details-marker {
     display: none;
 }
 
-.novamira-hub-summary:hover .slug {
+.qmcp-hub-summary:hover .slug {
     text-decoration: underline;
     text-decoration-color: var(--nm-hint);
     text-underline-offset: 2px;
 }
 
-.novamira-hub-summary:focus-visible {
+.qmcp-hub-summary:focus-visible {
     outline: 2px solid var(--nm-focus);
     outline-offset: 2px;
 }
 
-.novamira-hub-main[open] > .novamira-hub-summary .desc {
+.qmcp-hub-main[open] > .qmcp-hub-summary .desc {
     display: none;
 }
 
-.novamira-hub-detail {
+.qmcp-hub-detail {
     padding: var(--nm-space-1) 0 var(--nm-space-2);
 }
 
-.novamira-hub-detail .desc-full {
+.qmcp-hub-detail .desc-full {
     margin: 0;
     max-width: 70ch;
     color: var(--nm-muted);
@@ -372,7 +372,7 @@
     line-height: 1.6;
 }
 
-.novamira-hub-main .slug {
+.qmcp-hub-main .slug {
     flex: none;
     font-family: ui-monospace, "DM Mono", "JetBrains Mono", Consolas, monospace;
     font-size: 13px;
@@ -381,7 +381,7 @@
     white-space: nowrap;
 }
 
-.novamira-hub-main .desc {
+.qmcp-hub-main .desc {
     flex: 0 1 auto;
     max-width: 70ch;
     color: var(--nm-muted-2);
@@ -392,14 +392,14 @@
     min-width: 0;
 }
 
-.novamira-hub-main .desc::before {
+.qmcp-hub-main .desc::before {
     content: "-";
     margin-right: 6px;
     color: var(--nm-hint);
 }
 
 /* Pills */
-.novamira-hub-pills {
+.qmcp-hub-pills {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
@@ -407,7 +407,7 @@
     min-height: 26px;
 }
 
-.novamira-hub-pills .pill {
+.qmcp-hub-pills .pill {
     font-size: 11px;
     padding: 2px var(--nm-space-2);
     border-radius: var(--nm-radius-sm);
@@ -417,28 +417,28 @@
     line-height: 1.5;
 }
 
-.novamira-hub-pills .pill.mcp {
+.qmcp-hub-pills .pill.mcp {
     background: var(--nm-pill-mcp-bg);
     color: var(--nm-pill-mcp-text);
 }
 
-.novamira-hub-pills .pill.status.is-enabled {
+.qmcp-hub-pills .pill.status.is-enabled {
     background: var(--nm-pill-on-bg);
     color: var(--nm-pill-on-text);
 }
 
-.novamira-hub-pills .pill.status.is-disabled {
+.qmcp-hub-pills .pill.status.is-disabled {
     background: var(--nm-pill-off-bg);
     color: var(--nm-pill-off-text);
 }
 
-.novamira-hub-pills .pill.protected {
+.qmcp-hub-pills .pill.protected {
     background: var(--nm-pill-protected-bg);
     color: var(--nm-pill-protected-text);
 }
 
 /* Row actions (revealed on hover/focus) */
-.novamira-hub-actions {
+.qmcp-hub-actions {
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -449,16 +449,16 @@
     transition: opacity var(--nm-transition);
 }
 
-.novamira-hub-row:hover .novamira-hub-actions,
-.novamira-hub-row:focus-within .novamira-hub-actions {
+.qmcp-hub-row:hover .qmcp-hub-actions,
+.qmcp-hub-row:focus-within .qmcp-hub-actions {
     opacity: 1;
 }
 
-.novamira-hub-actions form {
+.qmcp-hub-actions form {
     margin: 0;
 }
 
-.novamira-hub .action-btn {
+.qmcp-hub .action-btn {
     background: transparent;
     border: 0;
     padding: var(--nm-space-1) 10px;
@@ -473,50 +473,50 @@
     box-shadow: none;
 }
 
-.novamira-hub .action-btn:focus {
+.qmcp-hub .action-btn:focus {
     outline: none;
     box-shadow: none;
 }
 
-.novamira-hub .action-btn:focus-visible {
+.qmcp-hub .action-btn:focus-visible {
     outline: 2px solid var(--nm-focus);
     outline-offset: 1px;
 }
 
-.novamira-hub .action-btn:hover,
-.novamira-hub .action-btn:focus {
+.qmcp-hub .action-btn:hover,
+.qmcp-hub .action-btn:focus {
     background: var(--nm-bg-rail);
     color: var(--nm-text);
 }
 
 /* Bulk action toolbars */
-.novamira-hub .tablenav {
+.qmcp-hub .tablenav {
     height: auto;
     margin: var(--nm-space-3) 0;
 }
 
-.novamira-hub .tablenav.bottom {
+.qmcp-hub .tablenav.bottom {
     margin-top: 0;
 }
 
-.novamira-hub .bulkactions {
+.qmcp-hub .bulkactions {
     display: flex;
     align-items: center;
     gap: var(--nm-space-2);
 }
 
 @media (max-width: 1200px) {
-    .novamira-hub-row {
+    .qmcp-hub-row {
         grid-template-columns: 28px minmax(0, 1fr) minmax(220px, auto);
     }
 
-    .novamira-hub-pills,
-    .novamira-hub-actions {
+    .qmcp-hub-pills,
+    .qmcp-hub-actions {
         grid-column: 2 / -1;
         justify-content: flex-start;
     }
 
-    .novamira-hub-actions {
+    .qmcp-hub-actions {
         opacity: 1;
     }
 }

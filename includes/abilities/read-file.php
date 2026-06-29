@@ -1,6 +1,6 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
@@ -13,11 +13,11 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-wp_register_ability('novamira/read-file', [
-    'label' => __('Read File', domain: 'novamira'),
+wp_register_ability('qmcp/read-file', [
+    'label' => __('Read File', domain: 'qmcp'),
     'description' => __(
         'Reads the contents of a file from the server filesystem. Supports text and binary files. Binary files and files with invalid UTF-8 are returned as base64-encoded. Supports partial reads via offset and limit parameters.',
-        domain: 'novamira',
+        domain: 'qmcp',
     ),
     'category' => 'filesystem',
     'input_schema' => [
@@ -58,13 +58,13 @@ wp_register_ability('novamira/read-file', [
             'mime_type' => ['type' => 'string', 'description' => 'Detected MIME type.'],
         ],
     ],
-    'execute_callback' => 'novamira_read_file',
-    'permission_callback' => 'novamira_permission_callback',
+    'execute_callback' => 'qmcp_read_file',
+    'permission_callback' => 'qmcp_permission_callback',
     'meta' => [
         'show_in_rest' => true,
         'mcp' => ['public' => true],
         'annotations' => [
-            'instructions' => 'TIP: AI-written PHP plugins live in wp-content/novamira-sandbox/. Check wp-content/novamira-sandbox/.crashed to see if safe mode is active.',
+            'instructions' => 'TIP: AI-written PHP plugins live in wp-content/qmcp-sandbox/. Check wp-content/qmcp-sandbox/.crashed to see if safe mode is active.',
             'readonly' => true,
             'destructive' => false,
             'idempotent' => true,
@@ -78,9 +78,9 @@ wp_register_ability('novamira/read-file', [
  * @param array $input Input with 'path', optional 'offset' and 'limit'.
  * @return array|WP_Error
  */
-function novamira_read_file($input)
+function qmcp_read_file($input)
 {
-    $resolved = novamira_resolve_path(path: (string) $input['path'], must_exist: true);
+    $resolved = qmcp_resolve_path(path: (string) $input['path'], must_exist: true);
     if (is_wp_error($resolved)) {
         return $resolved;
     }
@@ -122,7 +122,7 @@ function novamira_read_file($input)
     $truncated = $limit !== -1 && ($offset + $bytes_read) < $size;
 
     // Determine encoding: use base64 for binary content or invalid UTF-8.
-    $is_text = novamira_is_text_mime_type($mime_type) && mb_check_encoding(value: $content, encoding: 'UTF-8');
+    $is_text = qmcp_is_text_mime_type($mime_type) && mb_check_encoding(value: $content, encoding: 'UTF-8');
 
     if (!$is_text) {
         $content = base64_encode($content);
@@ -145,7 +145,7 @@ function novamira_read_file($input)
  * @param string $mime_type The MIME type to check.
  * @return bool
  */
-function novamira_is_text_mime_type($mime_type)
+function qmcp_is_text_mime_type($mime_type)
 {
     // MIME types and subtypes that are treated as text.
     $text_prefixes = ['text/', 'application/json', 'application/xml', 'application/javascript'];

@@ -1,15 +1,15 @@
 <?php
 
-// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@novamira.ai>
+// SPDX-FileCopyrightText: 2026 Ovation S.r.l. <dev@internal.quantocos.com>
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 declare(strict_types=1);
 
 /**
- * Ability: Discover Abilities (Novamira replacement).
+ * Ability: Discover Abilities (QMCP replacement).
  *
  * Replaces the MCP Adapter's bundled discover-abilities tool so the response
- * includes Novamira's environment/usage instructions alongside the list of
+ * includes QMCP's environment/usage instructions alongside the list of
  * abilities. These used to be sent via the MCP initialize handshake's
  * server_description, but some clients drop that; returning them here
  * guarantees the agent sees them on first tool discovery.
@@ -19,10 +19,10 @@ if (!defined('ABSPATH')) {
     exit();
 }
 
-$novamira_existing_ability = wp_has_ability('mcp-adapter/discover-abilities')
+$qmcp_existing_ability = wp_has_ability('mcp-adapter/discover-abilities')
     ? wp_get_ability('mcp-adapter/discover-abilities')
     : null;
-if ($novamira_existing_ability !== null) {
+if ($qmcp_existing_ability !== null) {
     wp_unregister_ability('mcp-adapter/discover-abilities');
 }
 
@@ -31,18 +31,18 @@ if (wp_has_ability('mcp-adapter/discover-abilities')) {
 }
 
 wp_register_ability('mcp-adapter/discover-abilities', [
-    'label' => __('Discover Abilities', domain: 'novamira'),
+    'label' => __('Discover Abilities', domain: 'qmcp'),
     'description' => __(
-        'Discover all available WordPress abilities in the system. Returns a list of all registered abilities with their basic information, plus Novamira environment instructions.',
-        domain: 'novamira',
+        'Discover all available WordPress abilities in the system. Returns a list of all registered abilities with their basic information, plus QMCP environment instructions.',
+        domain: 'qmcp',
     ),
     'category' => 'mcp-adapter',
     'output_schema' => [
         'type' => 'object',
         'properties' => [
-            'novamira_instructions' => [
+            'qmcp_instructions' => [
                 'type' => 'string',
-                'description' => 'Novamira environment and usage guidance for the agent.',
+                'description' => 'QMCP environment and usage guidance for the agent.',
             ],
             'abilities' => [
                 'type' => 'array',
@@ -57,7 +57,7 @@ wp_register_ability('mcp-adapter/discover-abilities', [
                 ],
             ],
         ],
-        'required' => ['novamira_instructions', 'abilities'],
+        'required' => ['qmcp_instructions', 'abilities'],
     ],
     'permission_callback' => static function (): bool|\WP_Error {
         if (!is_user_logged_in()) {
@@ -88,15 +88,15 @@ wp_register_ability('mcp-adapter/discover-abilities', [
         }
 
         $instructions = '';
-        if (novamira_current_user_can_manage()) {
+        if (qmcp_current_user_can_manage()) {
             $instructions = (string) apply_filters(
-                'novamira_discover_abilities_instructions',
-                novamira_build_server_instructions(),
+                'qmcp_discover_abilities_instructions',
+                qmcp_build_server_instructions(),
             );
         }
 
         return [
-            'novamira_instructions' => $instructions,
+            'qmcp_instructions' => $instructions,
             'abilities' => $ability_list,
         ];
     },
